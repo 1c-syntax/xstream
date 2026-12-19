@@ -204,32 +204,6 @@
       <properties>
         <version.java.enforced>[21,22)</version.java.enforced>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-gpg-plugin</artifactId>
-            <executions>
-              <execution>
-                <id>sign-artifacts</id>
-                <phase>verify</phase>
-                <goals>
-                  <goal>sign</goal>
-                </goals>
-              </execution>
-            </executions>
-          </plugin>
-          <plugin>
-            <groupId>org.sonatype.central</groupId>
-            <artifactId>central-publishing-maven-plugin</artifactId>
-            <configuration>
-              <autoPublish>true</autoPublish>
-              <waitUntil>published</waitUntil>
-              <deploymentName>XStream ${project.version}</deploymentName>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>parent</id>
@@ -568,11 +542,7 @@
           <artifactId>maven-enforcer-plugin</artifactId>
           <version>${version.plugin.maven.enforcer}</version>
         </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-gpg-plugin</artifactId>
-          <version>${version.plugin.maven.gpg}</version>
-        </plugin>
+
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-install-plugin</artifactId>
@@ -717,15 +687,7 @@
           <artifactId>maven-surefire-report-plugin</artifactId>
           <version>${version.plugin.maven.surefire}</version>
         </plugin>
-        <plugin>
-          <groupId>org.sonatype.central</groupId>
-          <artifactId>central-publishing-maven-plugin</artifactId>
-          <version>${version.plugin.sonatype.central-publishing}</version>
-          <extensions>true</extensions>
-          <configuration>
-            <publishingServerId>central</publishingServerId>
-          </configuration>
-        </plugin>
+
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>build-helper-maven-plugin</artifactId>
@@ -885,7 +847,7 @@
     <version.plugin.maven.compiler>3.16.0</version.plugin.maven.compiler>
     <version.plugin.maven.deploy>3.2.0</version.plugin.maven.deploy>
     <version.plugin.maven.enforcer>3.7.0</version.plugin.maven.enforcer>
-    <version.plugin.maven.gpg>3.2.8</version.plugin.maven.gpg>
+
     <version.plugin.maven.install>3.2.0</version.plugin.maven.install>
     <version.plugin.maven.jar>3.5.1</version.plugin.maven.jar>
     <version.plugin.maven.javadoc>3.12.0</version.plugin.maven.javadoc>
@@ -895,7 +857,7 @@
     <version.plugin.maven.surefire>3.7.0</version.plugin.maven.surefire>
     <version.plugin.mojo.build-helper>3.9.0</version.plugin.mojo.build-helper>
     <version.plugin.mojo.flatten>1.10.1</version.plugin.mojo.flatten>
-    <version.plugin.sonatype.central-publishing>0.12.0</version.plugin.sonatype.central-publishing>
+
     <version.plugin.io.github.git-commit-id>10.1.1</version.plugin.io.github.git-commit-id>
     <version.plugin.jacoco>0.8.16</version.plugin.jacoco>
 
