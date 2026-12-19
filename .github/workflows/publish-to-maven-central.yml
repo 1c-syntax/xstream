@@ -27,7 +27,8 @@ jobs:
       - name: Stage artifacts
         run: mvn -B -V clean deploy -pl xstream -Prelease "-DaltDeploymentRepository=local::file://${PWD}/target/staging-deploy" -DskipTests -DskipTestsJar
       - name: Deploy to Central Portal
-        run: mvn -B -V org.jreleaser:jreleaser-maven-plugin:1.27.0:deploy -pl xstream
+        # jreleaser-maven-plugin НЕ обнаруживает jreleaser.yml автоматически: явный путь обязателен
+        run: mvn -B -V org.jreleaser:jreleaser-maven-plugin:1.27.0:deploy -pl xstream "-Djreleaser.config.file=${PWD}/jreleaser.yml"
         env:
           JRELEASER_GPG_PUBLIC_KEY: ${{ secrets.GPG_SIGNING_PUBLIC_KEY }}
           JRELEASER_GPG_SECRET_KEY: ${{ secrets.GPG_SIGNING_KEY }}
@@ -50,7 +51,8 @@ jobs:
       - name: Stage artifacts
         run: mvn -B -V clean deploy -pl xstream "-DaltDeploymentRepository=local::file://${PWD}/target/staging-deploy" -DskipTests -DskipTestsJar
       - name: Deploy snapshots to Central
-        run: mvn -B -V org.jreleaser:jreleaser-maven-plugin:1.27.0:deploy -pl xstream
+        # jreleaser-maven-plugin НЕ обнаруживает jreleaser.yml автоматически: явный путь обязателен
+        run: mvn -B -V org.jreleaser:jreleaser-maven-plugin:1.27.0:deploy -pl xstream "-Djreleaser.config.file=${PWD}/jreleaser.yml"
         env:
           JRELEASER_GPG_PUBLIC_KEY: ${{ secrets.GPG_SIGNING_PUBLIC_KEY }}
           JRELEASER_GPG_SECRET_KEY: ${{ secrets.GPG_SIGNING_KEY }}
