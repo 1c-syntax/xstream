@@ -22,39 +22,18 @@ jobs:
           java-version: 21
           distribution: 'temurin'
           cache: 'maven'
-      - name: Configure Maven settings
-        run: |
-          mkdir -p ~/.m2
-          cat > ~/.m2/settings.xml <<EOF
-          <settings>
-            <servers>
-              <server>
-                <id>central</id>
-                <username>${SONATYPE_USERNAME}</username>
-                <password>${SONATYPE_PASSWORD}</password>
-              </server>
-            </servers>
-          </settings>
-          EOF
-        env:
-          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
-          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
       - name: Set version from tag
         run: mvn -B -V versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
-      - name: Import GPG secret key
-        run: |
-          echo "${GPG_SIGNING_KEY}" | base64 -d > /tmp/gpg-secret-key.asc
-          gpg --batch --yes --import /tmp/gpg-secret-key.asc
-          rm -f /tmp/gpg-secret-key.asc
+      - name: Stage artifacts
+        run: mvn -B -V clean deploy -pl xstream -Prelease "-DaltDeploymentRepository=local::file://${PWD}/target/staging-deploy" -DskipTests -DskipTestsJar
+      - name: Deploy to Central Portal
+        run: mvn -B -V org.jreleaser:jreleaser-maven-plugin:1.27.0:deploy -pl xstream
         env:
-          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
-      - name: Deploy release to Central Portal
-        run: |
-          KEY_ID="$(gpg --list-secret-keys --keyid-format=long | awk '/^sec/{print $2; exit}' | cut -d/ -f2)"
-          mvn -V -B clean deploy -pl xstream -Prelease -DskipTestsJar \
-            -Dgpg.keyname="$KEY_ID" -Dgpg.passphrase="$GPG_PASSPHRASE"
-        env:
-          GPG_PASSPHRASE: ${{ secrets.GPG_SIGNING_PASSWORD }}
+          JRELEASER_GPG_PUBLIC_KEY: ${{ secrets.GPG_SIGNING_PUBLIC_KEY }}
+          JRELEASER_GPG_SECRET_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          JRELEASER_GPG_PASSPHRASE: ${{ secrets.GPG_SIGNING_PASSWORD }}
+          JRELEASER_MAVENCENTRAL_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          JRELEASER_MAVENCENTRAL_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
   snapshot:
     if: github.event_name != 'release'
     runs-on: ubuntu-latest
@@ -68,22 +47,15 @@ jobs:
           java-version: 21
           distribution: 'temurin'
           cache: 'maven'
-      - name: Configure Maven settings
-        run: |
-          mkdir -p ~/.m2
-          cat > ~/.m2/settings.xml <<EOF
-          <settings>
-            <servers>
-              <server>
-                <id>central</id>
-                <username>${SONATYPE_USERNAME}</username>
-                <password>${SONATYPE_PASSWORD}</password>
-              </server>
-            </servers>
-          </settings>
-          EOF
-        env:
-          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
-          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+      - name: Stage artifacts
+        run: mvn -B -V clean deploy -pl xstream "-DaltDeploymentRepository=local::file://${PWD}/target/staging-deploy" -DskipTests -DskipTestsJar
       - name: Deploy snapshots to Central
-        run: mvn -V -B deploy -pl xstream -DskipTests -DskipTestsJar
+        run: mvn -B -V org.jreleaser:jreleaser-maven-plugin:1.27.0:deploy -pl xstream
+        env:
+          JRELEASER_GPG_PUBLIC_KEY: ${{ secrets.GPG_SIGNING_PUBLIC_KEY }}
+          JRELEASER_GPG_SECRET_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          JRELEASER_GPG_PASSPHRASE: ${{ secrets.GPG_SIGNING_PASSWORD }}
+          JRELEASER_MAVENCENTRAL_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          JRELEASER_MAVENCENTRAL_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+          JRELEASER_DEPLOY_MAVEN_NEXUS2_SNAPSHOT_DEPLOY_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          JRELEASER_DEPLOY_MAVEN_NEXUS2_SNAPSHOT_DEPLOY_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
