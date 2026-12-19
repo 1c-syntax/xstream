@@ -11,20 +11,20 @@
      Created on 29. July 2006 by Mauro Talevi
      -->
   <modelVersion>4.0.0</modelVersion>
-  <groupId>com.thoughtworks.xstream</groupId>
+  <groupId>io.github.1c-syntax</groupId>
   <artifactId>xstream-parent</artifactId>
   <packaging>pom</packaging>
   <version>1.5.0-SNAPSHOT</version>
   <name>XStream Parent</name>
-  <url>http://x-stream.github.io</url>
+  <url>https://github.com/1c-syntax/xstream</url>
   <description>
     XStream is a serialization library from Java objects to XML and back.
   </description>
 
   <inceptionYear>2004</inceptionYear>
   <organization>
-    <name>XStream</name>
-    <url>http://x-stream.github.io</url>
+    <name>1c-syntax</name>
+    <url>https://github.com/1c-syntax</url>
   </organization>
 
   <developers>
@@ -32,6 +32,14 @@
       <id>xstream</id>
       <name>XStream Committers</name>
       <url>http://x-stream.github.io/team.html</url>
+    </developer>
+    <developer>
+      <id>theshadowco</id>
+      <name>Valery Maximov</name>
+      <email>maximovvalery@gmail.com</email>
+      <url>https://github.com/theshadowco</url>
+      <organization>1c-syntax</organization>
+      <organizationUrl>https://github.com/1c-syntax</organizationUrl>
     </developer>
   </developers>
 
@@ -215,6 +223,11 @@
           <plugin>
             <groupId>org.sonatype.central</groupId>
             <artifactId>central-publishing-maven-plugin</artifactId>
+            <configuration>
+              <autoPublish>true</autoPublish>
+              <waitUntil>published</waitUntil>
+              <deploymentName>XStream ${project.version}</deploymentName>
+            </configuration>
           </plugin>
         </plugins>
       </build>
@@ -278,7 +291,6 @@
   <modules>
     <module>xstream</module>
     <module>xstream-hibernate</module>
-    <module>xstream-its</module>
     <module>xstream-jmh</module>
     <module>xstream-distribution</module>
   </modules>
@@ -293,11 +305,11 @@
 
   <issueManagement>
     <system>github</system>
-    <url>https://github.com/x-stream/xstream/issues/</url>
+    <url>https://github.com/1c-syntax/xstream/issues/</url>
   </issueManagement>
   <ciManagement>
-    <system>Travis</system>
-    <url>https://travis-ci.org/x-stream/xstream</url>
+    <system>GitHub Actions</system>
+    <url>https://github.com/1c-syntax/xstream/actions</url>
   </ciManagement>
   <mailingLists>
     <mailingList>
@@ -329,12 +341,12 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
         <version>1.5.0-SNAPSHOT</version>
       </dependency>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
         <version>1.5.0-SNAPSHOT</version>
         <classifier>tests</classifier>
@@ -342,31 +354,31 @@
         <scope>test</scope>
       </dependency>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
         <version>1.5.0-SNAPSHOT</version>
         <classifier>javadoc</classifier>
         <scope>provided</scope>
       </dependency>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-hibernate</artifactId>
         <version>1.5.0-SNAPSHOT</version>
       </dependency>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-hibernate</artifactId>
         <version>1.5.0-SNAPSHOT</version>
         <classifier>javadoc</classifier>
         <scope>provided</scope>
       </dependency>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-jmh</artifactId>
         <version>1.5.0-SNAPSHOT</version>
       </dependency>
       <dependency>
-        <groupId>com.thoughtworks.xstream</groupId>
+        <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-jmh</artifactId>
         <version>1.5.0-SNAPSHOT</version>
         <classifier>javadoc</classifier>
@@ -713,10 +725,6 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-gpg-plugin</artifactId>
           <version>${version.plugin.maven.gpg}</version>
-          <configuration>
-            <keyname>${gpg.keyname}</keyname>
-            <passphraseServerId>${gpg.keyname}</passphraseServerId>
-          </configuration>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -1042,19 +1050,17 @@
     </plugins>
   </build>
 
-	<!--
   <distributionManagement>
-    <site>
-      <id>github</id>
-      <url>scm:git:ssh://git@github.com/x-stream/x-stream.github.io.git</url>
-    </site>
+    <snapshotRepository>
+      <id>central</id>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    </snapshotRepository>
   </distributionManagement>
-  -->
 
   <scm>
-    <url>http://github.com/x-stream/xstream</url>
-    <developerConnection>scm:git:ssh://git@github.com/x-stream/xstream.git</developerConnection>
-    <connection>scm:git:ssh://git@github.com/x-stream/xstream.git</connection>
+    <url>https://github.com/1c-syntax/xstream</url>
+    <developerConnection>scm:git:ssh://git@github.com/1c-syntax/xstream.git</developerConnection>
+    <connection>scm:git:https://github.com/1c-syntax/xstream.git</connection>
     <tag>HEAD</tag>
   </scm>
   
@@ -1089,7 +1095,7 @@
     <version.plugin.maven.surefire>3.7.0</version.plugin.maven.surefire>
     <version.plugin.mojo.build-helper>3.9.0</version.plugin.mojo.build-helper>
     <version.plugin.mojo.flatten>1.10.1</version.plugin.mojo.flatten>
-    <version.plugin.sonatype.central-publishing>0.10.0</version.plugin.sonatype.central-publishing>
+    <version.plugin.sonatype.central-publishing>0.12.0</version.plugin.sonatype.central-publishing>
     <version.plugin.io.github.git-commit-id>10.1.1</version.plugin.io.github.git-commit-id>
     <version.plugin.io.wcm.devops.eclipse>3.3.2</version.plugin.io.wcm.devops.eclipse>
     <version.plugin.eluder.coveralls>4.3.0</version.plugin.eluder.coveralls>

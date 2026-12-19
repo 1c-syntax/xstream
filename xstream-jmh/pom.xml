@@ -11,7 +11,7 @@
      -->
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.thoughtworks.xstream</groupId>
+    <groupId>io.github.1c-syntax</groupId>
     <artifactId>xstream-parent</artifactId>
     <version>1.5.0-SNAPSHOT</version>
   </parent>
@@ -56,7 +56,7 @@
 
   <dependencies>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream</artifactId>
     </dependency>
     <dependency>

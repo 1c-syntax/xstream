@@ -12,7 +12,7 @@
      -->
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.thoughtworks.xstream</groupId>
+    <groupId>io.github.1c-syntax</groupId>
     <artifactId>xstream-parent</artifactId>
     <version>1.5.0-SNAPSHOT</version>
   </parent>
@@ -25,17 +25,17 @@
 
   <dependencies>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream</artifactId>
       <scope>runtime</scope>
     </dependency>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream-hibernate</artifactId>
       <scope>runtime</scope>
     </dependency>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream-jmh</artifactId>
       <scope>runtime</scope>
     </dependency>
@@ -104,17 +104,17 @@
       </build>
       <dependencies>
         <dependency>
-          <groupId>com.thoughtworks.xstream</groupId>
+          <groupId>io.github.1c-syntax</groupId>
           <artifactId>xstream</artifactId>
           <classifier>javadoc</classifier>
         </dependency>
         <dependency>
-          <groupId>com.thoughtworks.xstream</groupId>
+          <groupId>io.github.1c-syntax</groupId>
           <artifactId>xstream-hibernate</artifactId>
           <classifier>javadoc</classifier>
         </dependency>
         <dependency>
-          <groupId>com.thoughtworks.xstream</groupId>
+          <groupId>io.github.1c-syntax</groupId>
           <artifactId>xstream-jmh</artifactId>
           <classifier>javadoc</classifier>
         </dependency>
