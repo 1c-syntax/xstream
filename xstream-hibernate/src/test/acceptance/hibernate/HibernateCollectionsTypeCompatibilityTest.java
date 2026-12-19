@@ -12,13 +12,14 @@
 package acceptance.hibernate;
 
 import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+
+import org.hibernate.Session;
 
 import com.thoughtworks.xstream.hibernate.util.Hibernate;
 
@@ -28,55 +29,47 @@ import com.thoughtworks.xstream.hibernate.util.Hibernate;
  */
 public class HibernateCollectionsTypeCompatibilityTest extends AbstractHibernateAcceptanceTest {
 
-    public void testPersistentBag() {
+    public void testPersistentBag() throws Exception {
         assertXmlEquals(new ArrayList<>(), newHibernateCollection(Hibernate.PersistentBag, Collections
             .emptyList()));
     }
 
-    public void testPersistentList() {
+    public void testPersistentList() throws Exception {
         assertXmlEquals(new ArrayList<>(), newHibernateCollection(Hibernate.PersistentList, Collections
             .emptyList()));
     }
 
-    public void testPersistentMap() {
+    public void testPersistentMap() throws Exception {
         assertXmlEquals(new HashMap<>(), newHibernateCollection(Hibernate.PersistentMap, Collections
             .emptyMap()));
     }
 
-    public void testPersistentSet() {
+    public void testPersistentSet() throws Exception {
         assertXmlEquals(new HashSet<>(), newHibernateCollection(Hibernate.PersistentSet, Collections.emptySet()));
     }
 
-    public void testPersistentSortedMap() {
+    public void testPersistentSortedMap() throws Exception {
         assertXmlEquals(new TreeMap<>(), newHibernateCollection(Hibernate.PersistentSortedMap,
             new TreeMap<>()));
     }
 
-    public void testPersistentSortedSet() {
+    public void testPersistentSortedSet() throws Exception {
         assertXmlEquals(new TreeSet<>(), newHibernateCollection(Hibernate.PersistentSortedSet,
             new TreeSet<>()));
     }
 
-    private Object newHibernateCollection(final Class<?> type, final Object secondArg) {
-        Object instance = null;
-        final Constructor<?>[] ctors = type.getConstructors();
-        for (final Constructor<?> ctor : ctors) {
-            if (ctor.getParameterTypes().length == 2
-                && ctor.getParameterTypes()[1].isAssignableFrom(secondArg.getClass())) {
-                try {
-                    instance = ctor.newInstance(null, secondArg);
-                } catch (final InstantiationException e) {
-                    e.printStackTrace();
-                } catch (final IllegalAccessException e) {
-                    e.printStackTrace();
-                } catch (final InvocationTargetException e) {
-                    e.printStackTrace();
+    private Object newHibernateCollection(final Class<?> type, final Object secondArg) throws Exception {
+        // since Hibernate 7.4 the collection constructors dereference the session, so a real one is required
+        try (final Session session = getSessionFactory().openSession()) {
+            final Constructor<?>[] ctors = type.getConstructors();
+            for (final Constructor<?> ctor : ctors) {
+                if (ctor.getParameterTypes().length == 2
+                    && ctor.getParameterTypes()[1].isAssignableFrom(secondArg.getClass())) {
+                    return ctor.newInstance(session, secondArg);
                 }
-                break;
             }
+            throw new AssertionError("no suitable constructor found for " + type);
         }
-        assertNotNull(instance);
-        return instance;
     }
 
     private void assertXmlEquals(final Object reference, final Object hibernateCollection) {

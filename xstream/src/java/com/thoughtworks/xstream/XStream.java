@@ -435,6 +435,7 @@ public class XStream {
 
     public static final String COLLECTION_UPDATE_LIMIT = "XStreamCollectionUpdateLimit";
     public static final String COLLECTION_UPDATE_SECONDS = "XStreamCollectionUpdateSeconds";
+    public static final String COLLECTION_UPDATE_MILLIS = "XStreamCollectionUpdateMillis";
 
     private static final Pattern IGNORE_ALL = Pattern.compile(".*");
 
@@ -1424,6 +1425,7 @@ public class XStream {
                 }
                 dataHolder.put(COLLECTION_UPDATE_LIMIT, Integer.valueOf(collectionUpdateLimit));
                 dataHolder.put(COLLECTION_UPDATE_SECONDS, Integer.valueOf(0));
+            dataHolder.put(COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
             }
 
             @SuppressWarnings("unchecked")
@@ -2122,6 +2124,7 @@ public class XStream {
             }
             dataHolder.put(COLLECTION_UPDATE_LIMIT, Integer.valueOf(collectionUpdateLimit));
             dataHolder.put(COLLECTION_UPDATE_SECONDS, Integer.valueOf(0));
+            dataHolder.put(COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
         }
         final DataHolder dh = dataHolder;
         return new CustomObjectInputStream(new CustomObjectInputStream.StreamCallback() {

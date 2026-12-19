@@ -146,7 +146,6 @@
   </dependencies>
 
   <properties>
-    <version.junit>4.11</version.junit>
     <failsafe.skipITs>false</failsafe.skipITs>
     <jar.module.name>xstream.its</jar.module.name>
     <surefire.argline>

@@ -217,15 +217,19 @@ public final class RecordConverter implements Converter {
             .toArray(Object[]::new);
     }
 
-    private static Class<?> classForName(String className) {
+    private Class<?> classForName(String className) {
+        final Class<?> type;
         try {
-            return Class.forName(className);
+            // CVE-2026-154293: do not initialize the class before the permission check
+            type = Class.forName(className, false, RecordConverter.class.getClassLoader());
         } catch (ClassNotFoundException e) {
             throw new ConversionException("Class not found.", e);
         }
+        mapper.checkPermissions(type);
+        return type;
     }
 
-    private static Class<?> findClass(HierarchicalStreamReader reader) {
+    private Class<?> findClass(HierarchicalStreamReader reader) {
         String c = reader.getAttribute("class");
         String className = c != null ? c : reader.getNodeName();
         return classForName(className);

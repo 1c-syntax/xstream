@@ -42,6 +42,13 @@ public class InnerClassesTest extends AbstractAcceptanceTest {
 
     @SuppressWarnings("unused")
     public static class OuterType {
+        // JDK 18+ (JDK-8277604): javac emits the synthetic this$0 field only for inner
+        // classes that reference the enclosing instance. The forceOuterReference()
+        // accessors below keep the field (and thus the outer-class references of the
+        // expected XML) on every supported JDK release. They are never called and add
+        // no fields. They use a qualified this on purpose: reading a private final
+        // field initialized with a constant would be constant-folded by javac and
+        // would not keep the field.
         private final String outerName = "Outer Name";
         public InnerType inner = new InnerType();
         private final InnerType.Dynamic1 dyn1 = inner.new Dynamic1();
@@ -51,11 +58,23 @@ public class InnerClassesTest extends AbstractAcceptanceTest {
         public class InnerType {
             private final String innerName = "Inner Name";
 
+            private String forceOuterReference() { // keeps this$0 (JDK-8277604)
+                return String.valueOf(OuterType.this);
+            }
+
             public class Dynamic1 {
                 private final String name1 = "Name 1";
 
+                private String forceOuterReference() { // keeps this$0 (JDK-8277604)
+                    return String.valueOf(InnerType.this);
+                }
+
                 public class Dynamic2 {
                     private final String name2 = "Name 2";
+
+                    private String forceOuterReference() { // keeps this$0 (JDK-8277604)
+                        return String.valueOf(Dynamic1.this);
+                    }
                 }
             }
 
@@ -63,14 +82,26 @@ public class InnerClassesTest extends AbstractAcceptanceTest {
                 private final String name3 = "Name 3";
                 private final Dynamic1.Dynamic2 dyn4;
 
+                private String forceOuterReference() { // keeps this$0 (JDK-8277604)
+                    return String.valueOf(InnerType.this);
+                }
+
                 public Dynamic3(final Dynamic1 outer) {
                     outer.super();
                     class Dynamic4 extends Dynamic1.Dynamic2 {
                         private final String name4 = "Name 4";
                         private final Dynamic5 dyn5 = new Dynamic5();
 
+                        private String forceOuterReference() { // keeps this$0 (JDK-8277604)
+                            return String.valueOf(Dynamic3.this);
+                        }
+
                         class Dynamic5 {
                             private final String name5 = "Name 5";
+
+                            private String forceOuterReference() { // keeps this$0 (JDK-8277604)
+                                return String.valueOf(Dynamic4.this);
+                            }
                         }
 
                         Dynamic4(final Dynamic1 outer) {

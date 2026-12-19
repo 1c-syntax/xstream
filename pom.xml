@@ -195,7 +195,7 @@
     <profile>
       <id>release</id>
       <properties>
-        <version.java.enforced>[17,18)</version.java.enforced>
+        <version.java.enforced>[21,22)</version.java.enforced>
       </properties>
       <build>
         <plugins>
@@ -759,6 +759,10 @@
             <doclint>${javadoc.doclint}</doclint>
             <release>${javadoc.java.release}</release>
             <legacyMode>true</legacyMode>
+            <additionalJOptions>
+              <!-- resolves sun.misc.* references of SunLimitedUnsafeReflectionProvider -->
+              <additionalJOption>--add-modules=jdk.unsupported</additionalJOption>
+            </additionalJOptions>
             <links>
               <link>${javadoc.link.javase}</link>
             </links>
@@ -1058,43 +1062,44 @@
     <project.build.outputTimestamp>${git.commit.time}</project.build.outputTimestamp>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <version.java.target>11</version.java.target>
-    <version.java.enforced>[11,)</version.java.enforced>
-    <version.maven.enforced>[3.3.9,)</version.maven.enforced>
+    <version.java.target>21</version.java.target>
+    <version.java.release>21</version.java.release>
+    <version.java.enforced>[21,)</version.java.enforced>
+    <version.maven.enforced>[3.9.0,)</version.maven.enforced>
 
     <version.plugin.codehaus.xsite>1.4</version.plugin.codehaus.xsite>
     <version.plugin.felix.bundle>3.5.1</version.plugin.felix.bundle>
-    <version.plugin.maven.antrun>1.8</version.plugin.maven.antrun>
+    <version.plugin.maven.antrun>3.2.0</version.plugin.maven.antrun>
     <version.plugin.maven.assembly>3.8.0</version.plugin.maven.assembly>
     <version.plugin.maven.clean>3.5.0</version.plugin.maven.clean>
-    <version.plugin.maven.compiler>3.15.0</version.plugin.maven.compiler>
-    <version.plugin.maven.dependency>3.10.0</version.plugin.maven.dependency>
-    <version.plugin.maven.deploy>3.1.4</version.plugin.maven.deploy>
-    <version.plugin.maven.enforcer>3.6.2</version.plugin.maven.enforcer>
+    <version.plugin.maven.compiler>3.16.0</version.plugin.maven.compiler>
+    <version.plugin.maven.dependency>3.11.0</version.plugin.maven.dependency>
+    <version.plugin.maven.deploy>3.2.0</version.plugin.maven.deploy>
+    <version.plugin.maven.enforcer>3.7.0</version.plugin.maven.enforcer>
     <version.plugin.maven.failsafe>${version.plugin.maven.surefire}</version.plugin.maven.failsafe>
     <version.plugin.maven.gpg>3.2.8</version.plugin.maven.gpg>
-    <version.plugin.maven.install>3.1.4</version.plugin.maven.install>
-    <version.plugin.maven.jar>3.5.0</version.plugin.maven.jar>
+    <version.plugin.maven.install>3.2.0</version.plugin.maven.install>
+    <version.plugin.maven.jar>3.5.1</version.plugin.maven.jar>
     <version.plugin.maven.javadoc>3.12.0</version.plugin.maven.javadoc>
     <version.plugin.maven.jxr>3.6.0</version.plugin.maven.jxr>
     <version.plugin.maven.release>3.3.1</version.plugin.maven.release>
     <version.plugin.maven.resources>3.5.0</version.plugin.maven.resources>
     <version.plugin.maven.site>3.21.0</version.plugin.maven.site>
     <version.plugin.maven.source>3.4.0</version.plugin.maven.source>
-    <version.plugin.maven.surefire>3.5.5</version.plugin.maven.surefire>
-    <version.plugin.mojo.build-helper>3.6.1</version.plugin.mojo.build-helper>
-    <version.plugin.mojo.flatten>1.7.3</version.plugin.mojo.flatten>
+    <version.plugin.maven.surefire>3.7.0</version.plugin.maven.surefire>
+    <version.plugin.mojo.build-helper>3.9.0</version.plugin.mojo.build-helper>
+    <version.plugin.mojo.flatten>1.10.1</version.plugin.mojo.flatten>
     <version.plugin.sonatype.central-publishing>0.10.0</version.plugin.sonatype.central-publishing>
-    <version.plugin.io.github.git-commit-id>9.1.0</version.plugin.io.github.git-commit-id>
-    <version.plugin.io.wcm.devops.eclipse>3.3.0</version.plugin.io.wcm.devops.eclipse>
+    <version.plugin.io.github.git-commit-id>10.1.1</version.plugin.io.github.git-commit-id>
+    <version.plugin.io.wcm.devops.eclipse>3.3.2</version.plugin.io.wcm.devops.eclipse>
     <version.plugin.eluder.coveralls>4.3.0</version.plugin.eluder.coveralls>
-    <version.plugin.jacoco>0.8.14</version.plugin.jacoco>
+    <version.plugin.jacoco>0.8.16</version.plugin.jacoco>
 
     <version.cglib.nodep>2.2.2</version.cglib.nodep>
     <version.com.brsanthu.migbase64>2.2</version.com.brsanthu.migbase64>
     <version.com.megginson.sax.xml-writer>0.2</version.com.megginson.sax.xml-writer>
-    <version.commons.codec>1.21.0</version.commons.codec>
-    <version.commons.lang3>3.20.0</version.commons.lang3>
+    <version.commons.codec>1.23.0</version.commons.codec>
+    <version.commons.lang3>3.22.0</version.commons.lang3>
     <version.hsqldb>2.7.4</version.hsqldb>
     <version.io.github.x-stream.mxparser>1.2.3</version.io.github.x-stream.mxparser>
     <version.jakarta.activation.api>2.1.4</version.jakarta.activation.api>
@@ -1104,27 +1109,27 @@
     <version.javax.xml.bind.api>2.3.1</version.javax.xml.bind.api>
     <version.javax.xml.ws.jaxws.rt>2.3.7</version.javax.xml.ws.jaxws.rt>
     <version.jmock>1.2.0</version.jmock>
-    <version.junit>3.8.2</version.junit>
+    <version.junit>4.13.2</version.junit>
     <version.net.sf.kxml.kxml2>2.3.0</version.net.sf.kxml.kxml2>
     <version.org.apache.felix>7.0.5</version.org.apache.felix>
-    <version.org.codehaus.jettison>1.5.4</version.org.codehaus.jettison>
+    <version.org.codehaus.jettison>1.5.8</version.org.codehaus.jettison>
     <version.com.fasterxml.woodstox.core>6.7.0</version.com.fasterxml.woodstox.core>
     <version.org.dom4j>2.2.0</version.org.dom4j>
-    <version.org.hibernate.orm.core>7.2.6.Final</version.org.hibernate.orm.core>
+    <version.org.hibernate.orm.core>7.4.18.Final</version.org.hibernate.orm.core>
     <version.org.hibernate.orm.envers>${version.org.hibernate.orm.core}</version.org.hibernate.orm.envers>
     <version.org.jdom>1.1.3</version.org.jdom>
     <version.org.jdom2>2.0.6.1</version.org.jdom2>
-    <version.org.json>20180813</version.org.json>
+    <version.org.json>20261213</version.org.json>
     <version.org.openjdk.jmh>1.37</version.org.openjdk.jmh>
     <version.org.ops4j.pax.exam>4.14.0</version.org.ops4j.pax.exam>
     <version.org.slf4j>1.7.36</version.org.slf4j>
     <version.stax>1.2.0</version.stax>
     <version.xmlpull>1.1.3.4a</version.xmlpull>
-    <version.xom>1.3.9</version.xom>
+    <version.xom>1.4.6</version.xom>
     <version.xpp3>1.1.4c</version.xpp3>
 
     <jar.module.name>${project.artifactId}</jar.module.name>
-    <javadoc.java.release>17</javadoc.java.release>
+    <javadoc.java.release>21</javadoc.java.release>
     <javadoc.link.javase>https://docs.oracle.com/en/java/javase/${javadoc.java.release}/docs/api/</javadoc.link.javase>
     <surefire.skipDoSAttackTests>false</surefire.skipDoSAttackTests>
 

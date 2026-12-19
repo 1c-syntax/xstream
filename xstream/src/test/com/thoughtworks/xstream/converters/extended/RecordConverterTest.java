@@ -14,6 +14,7 @@ package com.thoughtworks.xstream.converters.extended;
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.ConversionException;
+import com.thoughtworks.xstream.security.ForbiddenClassException;
 
 import java.util.stream.IntStream;
 
@@ -282,6 +283,29 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var e = expectThrows(IllegalArgumentException.class, () -> xstream.fromXML(xml));
         assertEquals("negative y:-2", e.getMessage());
+    }
+
+    /**
+     * Regression test for CVE-2026-154293: the class attribute of a record component must be checked by the
+     * security framework BEFORE the class is loaded, and loading must not initialize the static block of a
+     * forbidden class.
+     */
+    public void testComponentClassAttributeIsSecurityChecked() {
+        SecurityEvilGadget.initialized = false;
+        final var xstream = new XStream();
+        xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
+        final String xml = """
+                <com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordRectangle>
+                  <height class="com.thoughtworks.xstream.converters.extended.SecurityEvilGadget">10</height>
+                </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordRectangle>
+                """.strip();
+        try {
+            xstream.fromXML(xml);
+            fail("ForbiddenClassException expected");
+        } catch (final ForbiddenClassException e) {
+            // expected: SecurityEvilGadget is not covered by the allow-list
+        }
+        assertFalse("Static initializer of a forbidden class must not be executed", SecurityEvilGadget.initialized);
     }
 
     static <T extends Throwable> T expectThrows(Class<T> throwableClass, Runnable task) {
