@@ -12,16 +12,16 @@
 package com.thoughtworks.acceptance;
 
 import java.io.File;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
 
 import com.thoughtworks.xstream.mapper.CannotResolveClassException;
+import com.thoughtworks.xstream.testutil.TestFixtureJar;
 
 
 public class ClassLoaderTest extends AbstractAcceptanceTest {
 
-    public void testAllowsClassLoaderToBeOverriden() throws MalformedURLException {
+    public void testAllowsClassLoaderToBeOverriden() throws Exception {
         final String name = "com.thoughtworks.proxy.kit.SimpleReference";
         final String xml = "<com.thoughtworks.proxy.kit.SimpleReference/>";
         xstream.allowTypes(name);
@@ -32,9 +32,9 @@ public class ClassLoaderTest extends AbstractAcceptanceTest {
             assertEquals(name, e.getMessage());
         }
 
-        final File proxyToys = new File("target/lib/proxytoys-0.2.1.jar");
+        final File fixtureJar = TestFixtureJar.get();
         @SuppressWarnings("resource")
-        final ClassLoader classLoader = new URLClassLoader(new URL[]{proxyToys.toURI().toURL()}, getClass()
+        final ClassLoader classLoader = new URLClassLoader(new URL[]{fixtureJar.toURI().toURL()}, getClass()
             .getClassLoader());
         // will not work, since class has already been cached
         xstream.setClassLoader(classLoader);

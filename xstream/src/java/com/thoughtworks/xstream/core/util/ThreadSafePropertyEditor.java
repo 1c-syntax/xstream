@@ -11,6 +11,7 @@
 package com.thoughtworks.xstream.core.util;
 
 import java.beans.PropertyEditor;
+import java.lang.reflect.InvocationTargetException;
 
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.ErrorWritingException;
@@ -47,8 +48,8 @@ public class ThreadSafePropertyEditor {
             public PropertyEditor newInstance() {
                 ErrorWritingException ex = null;
                 try {
-                    return editorType.newInstance();
-                } catch (final InstantiationException e) {
+                    return editorType.getDeclaredConstructor().newInstance();
+                } catch (final InstantiationException | NoSuchMethodException | InvocationTargetException e) {
                     ex = new ConversionException("Faild to call default constructor", e);
                 } catch (final IllegalAccessException e) {
                     ex = new ObjectAccessException("Cannot call default constructor", e);

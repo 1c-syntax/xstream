@@ -56,7 +56,7 @@ public class JsonWriterModeTest extends TestCase {
         x.innerObj.yField = "Y";
 
         target = new ArrayList<Object>(Arrays.asList(new Object[]{
-            new Object[][]{new Object[0]}, null, new Integer(42), new Long(Long.MAX_VALUE), new Y(), x.innerObj,
+            new Object[][]{new Object[0]}, null, Integer.valueOf(42), Long.valueOf(Long.MAX_VALUE), new Y(), x.innerObj,
             new ArrayList<Object>(), new CharSequence[]{
                 "JUnit", "XStream", new StringBuffer("JSON"), new StringBuffer("JScript")}, x,}));
 

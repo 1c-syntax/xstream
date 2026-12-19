@@ -203,7 +203,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
             try {
-                writer.setValue(new Character(c).toString());
+                writer.setValue(Character.toString(c));
                 if (c != '\t' && c != '\n' && c != '\r' && c < '\u007f') {
                     fail("Thrown " + StreamException.class.getName() + " expected");
                 }
@@ -236,7 +236,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
             try {
-                writer.setValue(new Character(c).toString());
+                writer.setValue(Character.toString(c));
                 if (c == 0) {
                     fail("Thrown " + StreamException.class.getName() + " expected");
                 }
@@ -271,7 +271,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             + "";
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
-            writer.setValue(new Character(c).toString());
+            writer.setValue(Character.toString(c));
         }
         writer.endNode();
 
@@ -302,7 +302,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             + "";
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
-            writer.setValue(new Character(c).toString());
+            writer.setValue(Character.toString(c));
         }
         writer.endNode();
         assertXmlProducedIs("<tag>&#xfffd;&#x1;&#x2;&#x3;&#x4;&#x5;&#x6;&#x7;"
@@ -321,7 +321,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         final String ctrl = "\ud7ff\ud800\udfff\ue000\ufffd\ufffe\uffff";
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
-            writer.setValue(new Character(c).toString());
+            writer.setValue(Character.toString(c));
         }
         writer.endNode();
         assertXmlProducedIs("<tag>&#xd7ff;\ud800\udfff\ue000\ufffd&#xfffe;&#xffff;</tag>");
@@ -334,7 +334,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
             try {
-                writer.setValue(new Character(c).toString());
+                writer.setValue(Character.toString(c));
                 if (c >= '\ud800' && c < '\udfff' || c == '\ufffe' || c == '\uffff') {
                     fail("Thrown "
                         + StreamException.class.getName()
@@ -357,7 +357,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
             try {
-                writer.setValue(new Character(c).toString());
+                writer.setValue(Character.toString(c));
                 if (c >= '\ud800' && c < '\udfff' || c == '\ufffe' || c == '\uffff') {
                     fail("Thrown "
                         + StreamException.class.getName()
@@ -379,7 +379,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         final String ctrl = "\ud7ff\ud800\udfff\ue000\ufffd\ufffe\uffff";
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
-            writer.setValue(new Character(c).toString());
+            writer.setValue(Character.toString(c));
         }
         writer.endNode();
         assertXmlProducedIs("<tag>&#xd7ff;&#xfffd;&#xfffd;\ue000\ufffd&#xfffd;&#xfffd;</tag>");
@@ -391,7 +391,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         final String ctrl = "\ud7ff\ud800\udfff\ue000\ufffd\ufffe\uffff";
         for (int i = 0; i < ctrl.length(); i++) {
             final char c = ctrl.charAt(i);
-            writer.setValue(new Character(c).toString());
+            writer.setValue(Character.toString(c));
         }
         writer.endNode();
         assertXmlProducedIs("<tag>&#xd7ff;&#xfffd;&#xfffd;\ue000\ufffd&#xfffd;&#xfffd;</tag>");

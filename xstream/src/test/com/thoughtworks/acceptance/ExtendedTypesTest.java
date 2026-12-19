@@ -39,9 +39,10 @@ import java.util.regex.Pattern;
 import javax.security.auth.Subject;
 import javax.security.auth.x500.X500Principal;
 
-import org.jdom.Element;
+import org.jdom2.Element;
 
 import com.thoughtworks.xstream.converters.extended.SqlTimestampConverter;
+import com.thoughtworks.xstream.testutil.TestFixtureJar;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
 
@@ -142,27 +143,34 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
     }
 
     public void testCanHandleJDomElement() {
+        // The jdom2 serialization form references the Content superclass state and the
+        // Namespace serialization proxy, so those types have to be allowed as well.
+        xstream.allowTypes(org.jdom2.Content.class);
+        xstream.allowTypes("org.jdom2.Namespace$NamespaceSerializationProxy");
+
         final Element element = new Element("JUnit");
 
         final String expected = ""
-            + "<org.jdom.Element serialization=\"custom\">\n"
-            + "  <org.jdom.Element>\n"
+            + "<org.jdom2.Element serialization=\"custom\">\n"
+            + "  <unserializable-parents/>\n"
+            + "  <org.jdom2.Content>\n"
             + "    <default>\n"
-            + "      <attributes>\n"
-            + "        <size>0</size>\n"
-            + "        <parent reference=\"../../../..\"/>\n"
-            + "      </attributes>\n"
-            + "      <content>\n"
-            + "        <size>0</size>\n"
-            + "        <parent class=\"org.jdom.Element\" reference=\"../../../..\"/>\n"
-            + "      </content>\n"
-            + "      <name>JUnit</name>\n"
+            + "      <ctype>Element</ctype>\n"
             + "    </default>\n"
-            + "    <string></string>\n"
-            + "    <string></string>\n"
-            + "    <byte>0</byte>\n"
-            + "  </org.jdom.Element>\n"
-            + "</org.jdom.Element>";
+            + "  </org.jdom2.Content>\n"
+            + "  <org.jdom2.Element>\n"
+            + "    <default>\n"
+            + "      <name>JUnit</name>\n"
+            + "      <namespace resolves-to=\"org.jdom2.Namespace$NamespaceSerializationProxy\">\n"
+            + "        <pprefix></pprefix>\n"
+            + "        <puri></puri>\n"
+            + "      </namespace>\n"
+            + "    </default>\n"
+            + "    <int>0</int>\n"
+            + "    <int>0</int>\n"
+            + "    <int>0</int>\n"
+            + "  </org.jdom2.Element>\n"
+            + "</org.jdom2.Element>";
 
         assertBothWays(element, expected);
     }
@@ -274,7 +282,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         final Map<String, String> env = new HashMap<>();
         env.put("create", "true");
         final URI uri = URI
-            .create("jar:" + Paths.get("target/lib/proxytoys-0.2.1.jar").toAbsolutePath().toUri().toString());
+            .create("jar:" + TestFixtureJar.get().toPath().toUri().toString());
 
         try (final FileSystem zipfs = FileSystems.newFileSystem(uri, env)) {
             final String entry = "/com/thoughtworks/proxy/kit/SimpleReference.class";

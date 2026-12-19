@@ -22,11 +22,9 @@ import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.converters.collections.CollectionConverter;
 import com.thoughtworks.xstream.io.binary.BinaryStreamDriver;
 import com.thoughtworks.xstream.io.json.JettisonMappedXmlDriver;
-import com.thoughtworks.xstream.io.xml.BEAStaxDriver;
 import com.thoughtworks.xstream.io.xml.Dom4JDriver;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import com.thoughtworks.xstream.io.xml.JDom2Driver;
-import com.thoughtworks.xstream.io.xml.JDomDriver;
 import com.thoughtworks.xstream.io.xml.KXml2DomDriver;
 import com.thoughtworks.xstream.io.xml.KXml2Driver;
 import com.thoughtworks.xstream.io.xml.MXParserDomDriver;
@@ -55,11 +53,9 @@ public class DriverEndToEndTestSuite extends TestSuite {
 
     public DriverEndToEndTestSuite() {
         super(DriverEndToEndTestSuite.class.getName());
-        addDriverTest(new BEAStaxDriver());
         addDriverTest(new BinaryStreamDriver());
         addDriverTest(new Dom4JDriver());
         addDriverTest(new DomDriver());
-        addDriverTest(new JDomDriver());
         addDriverTest(new JDom2Driver());
         addDriverTest(new KXml2DomDriver());
         addDriverTest(new KXml2Driver());

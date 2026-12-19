@@ -155,9 +155,9 @@ public class JsonWriterFormatTest extends TestCase {
 
     public static Test suite() {
         final Map<String, Integer> modes = new LinkedHashMap<String, Integer>();
-        modes.put("optimized", new Integer(0));
-        modes.put("noRoot", new Integer(AbstractJsonWriter.DROP_ROOT_MODE));
-        modes.put("explicit", new Integer(AbstractJsonWriter.EXPLICIT_MODE));
+        modes.put("optimized", Integer.valueOf(0));
+        modes.put("noRoot", Integer.valueOf(AbstractJsonWriter.DROP_ROOT_MODE));
+        modes.put("explicit", Integer.valueOf(AbstractJsonWriter.EXPLICIT_MODE));
 
         final Map<String, JsonWriter.Format> formats = new LinkedHashMap<String, JsonWriter.Format>();
         formats.put("Minimal", new JsonWriter.Format(new char[0], new char[0],

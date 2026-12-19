@@ -50,7 +50,7 @@ public class XmlArrayListTest extends TestCase {
     public void testWritesASingleObjectInFirstPosition() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertTrue(strategy.map.containsKey(new Integer(0)));
+        assertTrue(strategy.map.containsKey(Integer.valueOf(0)));
     }
 
     public void testWritesTwoObjects() {
@@ -59,16 +59,16 @@ public class XmlArrayListTest extends TestCase {
         xmlList.add("silveira");
         assertTrue(strategy.map.containsValue("guilherme"));
         assertTrue(strategy.map.containsValue("silveira"));
-        assertTrue(strategy.map.containsKey(new Integer(0)));
-        assertTrue(strategy.map.containsKey(new Integer(1)));
+        assertTrue(strategy.map.containsKey(Integer.valueOf(0)));
+        assertTrue(strategy.map.containsKey(Integer.valueOf(1)));
     }
 
     public void testWritesTwoObjectsGuaranteesItsEnumerationOrder() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
-        assertEquals("guilherme", strategy.map.get(new Integer(0)));
-        assertEquals("silveira", strategy.map.get(new Integer(1)));
+        assertEquals("guilherme", strategy.map.get(Integer.valueOf(0)));
+        assertEquals("silveira", strategy.map.get(Integer.valueOf(1)));
     }
 
     public void testWritesASecondObjectInAPositionHigherThanTheListsSize() {

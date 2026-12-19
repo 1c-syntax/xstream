@@ -10,6 +10,7 @@
  */
 package com.thoughtworks.acceptance.annotations;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -352,8 +353,8 @@ public class AliasTest extends AbstractAcceptanceTest {
             public Object fromString(final String str) {
                 final Class<?> realClass = mapper.realClass(str);
                 try {
-                    return realClass.newInstance();
-                } catch (final InstantiationException | IllegalAccessException e) {
+                    return realClass.getDeclaredConstructor().newInstance();
+                } catch (final InstantiationException | NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
                     throw new ConversionException(e);
                 }
             }

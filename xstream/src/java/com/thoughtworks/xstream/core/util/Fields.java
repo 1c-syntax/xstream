@@ -40,7 +40,7 @@ public class Fields {
                 field.setAccessible(true);
             }
         } catch (final SecurityException | NoClassDefFoundError e) {
-            // active SecurityManager
+            // ignore: field not accessible or class unavailable
         }
 		// restricted type in GAE
         return field;

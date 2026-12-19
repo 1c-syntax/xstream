@@ -42,11 +42,9 @@ import com.thoughtworks.xstream.io.HierarchicalStreamDriver;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.io.binary.BinaryStreamDriver;
 import com.thoughtworks.xstream.io.json.JettisonMappedXmlDriver;
-import com.thoughtworks.xstream.io.xml.BEAStaxDriver;
 import com.thoughtworks.xstream.io.xml.Dom4JDriver;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import com.thoughtworks.xstream.io.xml.JDom2Driver;
-import com.thoughtworks.xstream.io.xml.JDomDriver;
 import com.thoughtworks.xstream.io.xml.KXml2Driver;
 import com.thoughtworks.xstream.io.xml.MXParserDriver;
 import com.thoughtworks.xstream.io.xml.PrettyPrintWriter;
@@ -124,12 +122,6 @@ public class ParserBenchmark {
             }
         }), //
         /**
-         * Factory for the {@link BEAStaxDriver}.
-         *
-         * @since 1.4.9
-         */
-        BEAStax(new BEAStaxDriver()), //
-        /**
          * Factory for the {@link DomDriver}.
          *
          * @since 1.4.9
@@ -146,12 +138,6 @@ public class ParserBenchmark {
                 return new PrettyPrintWriter(out, getNameCoder());
             }
         }), //
-        /**
-         * Factory for the {@link JDomDriver}.
-         *
-         * @since 1.4.9
-         */
-        JDom(new JDomDriver()), //
         /**
          * Factory for the {@link JDom2Driver}.
          *

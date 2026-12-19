@@ -11,6 +11,8 @@
  */
 package com.thoughtworks.xstream.converters.collections;
 
+import java.lang.reflect.InvocationTargetException;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.Converter;
 import com.thoughtworks.xstream.converters.ErrorWritingException;
@@ -158,8 +160,8 @@ public abstract class AbstractCollectionConverter implements Converter {
         ErrorWritingException ex = null;
         final Class<?> defaultType = mapper().defaultImplementationOf(type);
         try {
-            return defaultType.newInstance();
-        } catch (final InstantiationException e) {
+            return defaultType.getDeclaredConstructor().newInstance();
+        } catch (final InstantiationException | NoSuchMethodException | InvocationTargetException e) {
             ex = new ConversionException("Cannot instantiate default collection", e);
         } catch (final IllegalAccessException e) {
             ex = new ObjectAccessException("Cannot instantiate default collection", e);
