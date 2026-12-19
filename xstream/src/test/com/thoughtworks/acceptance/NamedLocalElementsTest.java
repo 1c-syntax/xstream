@@ -148,8 +148,8 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         final SampleMaps<Object, Number, ?, ?> maps = new SampleMaps<>();
         maps.bad = null;
         maps.good = new LinkedHashMap<>();
-        maps.good.put("SiteMesh", new Integer(42));
-        maps.good.put(new StringBuffer("XStream"), new Double(42));
+        maps.good.put("SiteMesh", Integer.valueOf(42));
+        maps.good.put(new StringBuffer("XStream"), Double.valueOf(42));
 
         final String expected = (""
             + "<maps>\n"

@@ -31,7 +31,6 @@
     <developer>
       <id>xstream</id>
       <name>XStream Committers</name>
-      <url>http://x-stream.github.io/team.html</url>
     </developer>
     <developer>
       <id>theshadowco</id>
@@ -258,47 +257,18 @@
         </plugins>
       </build>
     </profile>
-    <profile>
-      <id>coveralls</id>
-      <activation>
-        <file>
-          <exists>profiles/coveralls</exists>
-        </file>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.eluder.coveralls</groupId>
-            <artifactId>coveralls-maven-plugin</artifactId>
-          </plugin>
-          <plugin>
-            <groupId>org.jacoco</groupId>
-            <artifactId>jacoco-maven-plugin</artifactId>
-            <executions>
-                <execution>
-                    <id>prepare-agent</id>
-                    <goals>
-                        <goal>prepare-agent</goal>
-                    </goals>
-                </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
   </profiles>
 
   <modules>
     <module>xstream</module>
     <module>xstream-hibernate</module>
     <module>xstream-jmh</module>
-    <module>xstream-distribution</module>
   </modules>
 
   <licenses>
     <license>
       <name>BSD-3-Clause</name>
-      <url>http://x-stream.github.io/license.html</url>
+      <url>https://opensource.org/licenses/BSD-3-Clause</url>
       <distribution>repo</distribution>
     </license>
   </licenses>
@@ -392,22 +362,11 @@
       </dependency>
 
       <dependency>
-        <groupId>cglib</groupId>
-        <artifactId>cglib-nodep</artifactId>
-        <version>${version.cglib.nodep}</version>
-      </dependency>
-
-      <dependency>
         <groupId>org.dom4j</groupId>
         <artifactId>dom4j</artifactId>
         <version>${version.org.dom4j}</version>
       </dependency>
 
-      <dependency>
-        <groupId>org.jdom</groupId>
-        <artifactId>jdom</artifactId>
-        <version>${version.org.jdom}</version>
-      </dependency>
       <dependency>
         <groupId>org.jdom</groupId>
         <artifactId>jdom2</artifactId>
@@ -422,18 +381,6 @@
           <exclusion>
             <groupId>xml-apis</groupId>
             <artifactId>xml-apis</artifactId>
-          </exclusion>
-        </exclusions>
-      </dependency>
-
-      <dependency>
-        <groupId>stax</groupId>
-        <artifactId>stax</artifactId>
-        <version>${version.stax}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>stax</groupId>
-            <artifactId>stax-api</artifactId>
           </exclusion>
         </exclusions>
       </dependency>
@@ -511,34 +458,6 @@
         <version>${version.javax.activation}</version>
       </dependency>
       <dependency>
-        <groupId>javax.annotation</groupId>
-        <artifactId>javax.annotation-api</artifactId>
-        <version>${version.javax.annotation.api}</version>
-      </dependency>
-      <dependency>
-        <groupId>javax.xml.bind</groupId>
-        <artifactId>jaxb-api</artifactId>
-        <version>${version.javax.xml.bind.api}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>javax.activation</groupId>
-            <artifactId>javax.activation-api</artifactId>
-          </exclusion>
-        </exclusions>
-      </dependency>
-      <dependency>
-        <groupId>com.sun.xml.ws</groupId>
-        <artifactId>jaxws-rt</artifactId>
-        <version>${version.javax.xml.ws.jaxws.rt}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>org.codehaus.woodstox</groupId>
-            <artifactId>wstx-asl</artifactId>
-          </exclusion>
-        </exclusions>
-      </dependency>
-
-      <dependency>
         <groupId>org.hibernate.orm</groupId>
         <artifactId>hibernate-core</artifactId>
         <version>${version.org.hibernate.orm.core}</version>
@@ -587,68 +506,6 @@
         <groupId>jmock</groupId>
         <artifactId>jmock</artifactId>
         <version>${version.jmock}</version>
-        <scope>test</scope>
-      </dependency>
-
-      <!-- Pax Exam Dependencies -->
-      <dependency>
-        <groupId>org.apache.felix</groupId>
-        <artifactId>org.apache.felix.framework</artifactId>
-        <version>${version.org.apache.felix}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.glassfish.hk2.external</groupId>
-        <artifactId>javax.inject</artifactId>
-        <version>${version.javax.inject}</version>
-        <scope>provided</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-container-native</artifactId>
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-extender-service</artifactId>
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-inject</artifactId>
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-invoker-junit</artifactId>
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-junit4</artifactId>
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-link-assembly</artifactId>
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.ops4j.pax.exam</groupId>
-        <artifactId>pax-exam-link-mvn</artifactId><!-- Preferred link because it does not require an mvn url handler implicitly. -->
-        <version>${version.org.ops4j.pax.exam}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.slf4j</groupId>
-        <artifactId>slf4j-simple</artifactId>
-        <version>${version.org.slf4j}</version>
         <scope>test</scope>
       </dependency>
     </dependencies>
@@ -703,11 +560,6 @@
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-dependency-plugin</artifactId>
-          <version>${version.plugin.maven.dependency}</version>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-deploy-plugin</artifactId>
           <version>${version.plugin.maven.deploy}</version>
         </plugin>
@@ -715,11 +567,6 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-enforcer-plugin</artifactId>
           <version>${version.plugin.maven.enforcer}</version>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-failsafe-plugin</artifactId>
-          <version>${version.plugin.maven.failsafe}</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -788,11 +635,6 @@
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-jxr-plugin</artifactId>
-          <version>${version.plugin.maven.jxr}</version>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-release-plugin</artifactId>
           <version>${version.plugin.maven.release}</version>
           <configuration>
@@ -808,11 +650,6 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-resources-plugin</artifactId>
           <version>${version.plugin.maven.resources}</version>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-site-plugin</artifactId>
-          <version>${version.plugin.maven.site}</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -903,18 +740,6 @@
           </configuration>
         </plugin>
         <plugin>
-          <groupId>org.codehaus.xsite</groupId>
-          <artifactId>xsite-maven-plugin</artifactId>
-          <version>${version.plugin.codehaus.xsite}</version>
-          <dependencies>
-            <dependency>
-                <groupId>com.thoughtworks.xstream</groupId>
-                <artifactId>xstream</artifactId>
-                <version>1.4.16</version>
-            </dependency>
-          </dependencies>
-        </plugin>
-        <plugin>
           <groupId>org.apache.felix</groupId>
           <artifactId>maven-bundle-plugin</artifactId>
           <version>${version.plugin.felix.bundle}</version>
@@ -947,26 +772,6 @@
               <includeOnlyProperty>git.commit.time</includeOnlyProperty>
             </includeOnlyProperties>
           </configuration>
-        </plugin>
-        <plugin>
-          <groupId>io.wcm.devops.maven.plugins</groupId>
-          <artifactId>eclipse-maven-plugin</artifactId>
-          <version>${version.plugin.io.wcm.devops.eclipse}</version>
-          <configuration>
-            <downloadSources>true</downloadSources>
-          </configuration>
-        </plugin>
-        <plugin>
-          <groupId>org.eluder.coveralls</groupId>
-          <artifactId>coveralls-maven-plugin</artifactId>
-          <version>${version.plugin.eluder.coveralls}</version>
-          <dependencies>
-            <dependency>
-              <groupId>jakarta.xml.bind</groupId>
-              <artifactId>jakarta.xml.bind-api</artifactId>
-              <version>${version.jakarta.xml.bind.api}</version>
-            </dependency>
-          </dependencies>
         </plugin>
         <plugin>
           <groupId>org.jacoco</groupId>
@@ -1073,35 +878,27 @@
     <version.java.enforced>[21,)</version.java.enforced>
     <version.maven.enforced>[3.9.0,)</version.maven.enforced>
 
-    <version.plugin.codehaus.xsite>1.4</version.plugin.codehaus.xsite>
-    <version.plugin.felix.bundle>3.5.1</version.plugin.felix.bundle>
+    <version.plugin.felix.bundle>5.1.9</version.plugin.felix.bundle>
     <version.plugin.maven.antrun>3.2.0</version.plugin.maven.antrun>
     <version.plugin.maven.assembly>3.8.0</version.plugin.maven.assembly>
     <version.plugin.maven.clean>3.5.0</version.plugin.maven.clean>
     <version.plugin.maven.compiler>3.16.0</version.plugin.maven.compiler>
-    <version.plugin.maven.dependency>3.11.0</version.plugin.maven.dependency>
     <version.plugin.maven.deploy>3.2.0</version.plugin.maven.deploy>
     <version.plugin.maven.enforcer>3.7.0</version.plugin.maven.enforcer>
-    <version.plugin.maven.failsafe>${version.plugin.maven.surefire}</version.plugin.maven.failsafe>
     <version.plugin.maven.gpg>3.2.8</version.plugin.maven.gpg>
     <version.plugin.maven.install>3.2.0</version.plugin.maven.install>
     <version.plugin.maven.jar>3.5.1</version.plugin.maven.jar>
     <version.plugin.maven.javadoc>3.12.0</version.plugin.maven.javadoc>
-    <version.plugin.maven.jxr>3.6.0</version.plugin.maven.jxr>
     <version.plugin.maven.release>3.3.1</version.plugin.maven.release>
     <version.plugin.maven.resources>3.5.0</version.plugin.maven.resources>
-    <version.plugin.maven.site>3.21.0</version.plugin.maven.site>
     <version.plugin.maven.source>3.4.0</version.plugin.maven.source>
     <version.plugin.maven.surefire>3.7.0</version.plugin.maven.surefire>
     <version.plugin.mojo.build-helper>3.9.0</version.plugin.mojo.build-helper>
     <version.plugin.mojo.flatten>1.10.1</version.plugin.mojo.flatten>
     <version.plugin.sonatype.central-publishing>0.12.0</version.plugin.sonatype.central-publishing>
     <version.plugin.io.github.git-commit-id>10.1.1</version.plugin.io.github.git-commit-id>
-    <version.plugin.io.wcm.devops.eclipse>3.3.2</version.plugin.io.wcm.devops.eclipse>
-    <version.plugin.eluder.coveralls>4.3.0</version.plugin.eluder.coveralls>
     <version.plugin.jacoco>0.8.16</version.plugin.jacoco>
 
-    <version.cglib.nodep>2.2.2</version.cglib.nodep>
     <version.com.brsanthu.migbase64>2.2</version.com.brsanthu.migbase64>
     <version.com.megginson.sax.xml-writer>0.2</version.com.megginson.sax.xml-writer>
     <version.commons.codec>1.23.0</version.commons.codec>
@@ -1110,26 +907,17 @@
     <version.io.github.x-stream.mxparser>1.2.3</version.io.github.x-stream.mxparser>
     <version.jakarta.activation.api>2.1.4</version.jakarta.activation.api>
     <version.javax.activation>1.1.1</version.javax.activation>
-    <version.javax.annotation.api>1.3.2</version.javax.annotation.api>
-    <version.javax.inject>2.4.0</version.javax.inject>
-    <version.javax.xml.bind.api>2.3.1</version.javax.xml.bind.api>
-    <version.javax.xml.ws.jaxws.rt>2.3.7</version.javax.xml.ws.jaxws.rt>
     <version.jmock>1.2.0</version.jmock>
     <version.junit>4.13.2</version.junit>
     <version.net.sf.kxml.kxml2>2.3.0</version.net.sf.kxml.kxml2>
-    <version.org.apache.felix>7.0.5</version.org.apache.felix>
     <version.org.codehaus.jettison>1.5.8</version.org.codehaus.jettison>
-    <version.com.fasterxml.woodstox.core>6.7.0</version.com.fasterxml.woodstox.core>
+    <version.com.fasterxml.woodstox.core>7.3.0</version.com.fasterxml.woodstox.core>
     <version.org.dom4j>2.2.0</version.org.dom4j>
     <version.org.hibernate.orm.core>7.4.18.Final</version.org.hibernate.orm.core>
     <version.org.hibernate.orm.envers>${version.org.hibernate.orm.core}</version.org.hibernate.orm.envers>
-    <version.org.jdom>1.1.3</version.org.jdom>
     <version.org.jdom2>2.0.6.1</version.org.jdom2>
     <version.org.json>20261213</version.org.json>
     <version.org.openjdk.jmh>1.37</version.org.openjdk.jmh>
-    <version.org.ops4j.pax.exam>4.14.0</version.org.ops4j.pax.exam>
-    <version.org.slf4j>1.7.36</version.org.slf4j>
-    <version.stax>1.2.0</version.stax>
     <version.xmlpull>1.1.3.4a</version.xmlpull>
     <version.xom>1.4.6</version.xom>
     <version.xpp3>1.1.4c</version.xpp3>

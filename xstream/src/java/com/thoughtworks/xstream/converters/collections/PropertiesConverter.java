@@ -31,9 +31,7 @@ import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
  * attributes; one for key and one for value.
  * </p>
  * <p>
- * Additionally, default properties are also serialized, if they are present or if a SecurityManager is set, and it has
- * permissions for SecurityManager.checkPackageAccess, SecurityManager.checkMemberAccess(this, EnumSet.MEMBER) and
- * ReflectPermission("suppressAccessChecks").
+ * Additionally, default properties are also serialized, if they are present.
  * </p>
  *
  * @author Joe Walnes

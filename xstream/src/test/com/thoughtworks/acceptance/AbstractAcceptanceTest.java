@@ -56,7 +56,7 @@ public abstract class AbstractAcceptanceTest extends TestCase {
             if (driver != null) {
                 System.out.println("Using driver: " + driver);
                 final Class<?> type = Class.forName(driver);
-                return (HierarchicalStreamDriver)type.newInstance();
+                return (HierarchicalStreamDriver)type.getDeclaredConstructor().newInstance();
             }
         } catch (final Exception e) {
             throw new RuntimeException("Could not load driver: " + driver, e);

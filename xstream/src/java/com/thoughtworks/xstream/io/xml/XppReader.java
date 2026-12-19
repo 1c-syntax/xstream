@@ -13,6 +13,7 @@ package com.thoughtworks.xstream.io.xml;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.lang.reflect.InvocationTargetException;
 
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
@@ -100,8 +101,8 @@ public class XppReader extends AbstractPullReader {
         try {
             return (XmlPullParser)Class
                 .forName("org.xmlpull.mxp1.MXParser", true, XmlPullParser.class.getClassLoader())
-                .newInstance();
-        } catch (final InstantiationException | IllegalAccessException | ClassNotFoundException e) {
+                .getDeclaredConstructor().newInstance();
+        } catch (final InstantiationException | NoSuchMethodException | IllegalAccessException | ClassNotFoundException | InvocationTargetException e) {
             exception = e;
         }
         throw new StreamException("Cannot create Xpp3 parser instance.", exception);

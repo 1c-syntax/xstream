@@ -29,19 +29,19 @@ public class ReflectionConverterTest extends TestCase {
     public static class World extends StandardObject {
         private static final long serialVersionUID = 200501L;
         int anInt = 1;
-        Integer anInteger = new Integer(2);
+        Integer anInteger = Integer.valueOf(2);
         char anChar = 'a';
-        Character anCharacter = new Character('w');
+        Character anCharacter = Character.valueOf('w');
         boolean anBool = true;
-        Boolean anBoolean = new Boolean(false);
+        Boolean anBoolean = Boolean.valueOf(false);
         byte aByte = 4;
-        Byte aByteClass = new Byte("5");
+        Byte aByteClass = Byte.decode("5");
         short aShort = 6;
-        Short aShortClass = new Short("7");
+        Short aShortClass = Short.decode("7");
         float aFloat = 8f;
-        Float aFloatClass = new Float("9");
+        Float aFloatClass = Float.valueOf("9");
         long aLong = 10;
-        Long aLongClass = new Long("11");
+        Long aLongClass = Long.valueOf("11");
         String anString = new String("XStream programming!");
     }
 

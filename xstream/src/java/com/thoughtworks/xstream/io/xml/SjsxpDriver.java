@@ -10,6 +10,8 @@
  */
 package com.thoughtworks.xstream.io.xml;
 
+import java.lang.reflect.InvocationTargetException;
+
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLOutputFactory;
 
@@ -66,10 +68,10 @@ public class SjsxpDriver extends StaxDriver {
     protected XMLInputFactory createInputFactory() {
         Exception exception = null;
         try {
-            final XMLInputFactory instance = (XMLInputFactory)Class.forName("com.sun.xml.internal.stream.XMLInputFactoryImpl").newInstance();
+            final XMLInputFactory instance = (XMLInputFactory)Class.forName("com.sun.xml.internal.stream.XMLInputFactoryImpl").getDeclaredConstructor().newInstance();
             instance.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
             return instance;
-        } catch (final InstantiationException | IllegalAccessException | ClassNotFoundException e) {
+        } catch (final InstantiationException | NoSuchMethodException | IllegalAccessException | ClassNotFoundException | InvocationTargetException e) {
             exception = e;
         }
         throw new StreamException("Cannot create SJSXP (Sun JDK 6 StAX) XMLInputFactory instance.", exception);
@@ -83,8 +85,8 @@ public class SjsxpDriver extends StaxDriver {
     protected XMLOutputFactory createOutputFactory() {
         Exception exception = null;
         try {
-            return (XMLOutputFactory)Class.forName("com.sun.xml.internal.stream.XMLOutputFactoryImpl").newInstance();
-        } catch (final InstantiationException | IllegalAccessException | ClassNotFoundException e) {
+            return (XMLOutputFactory)Class.forName("com.sun.xml.internal.stream.XMLOutputFactoryImpl").getDeclaredConstructor().newInstance();
+        } catch (final InstantiationException | NoSuchMethodException | IllegalAccessException | ClassNotFoundException | InvocationTargetException e) {
             exception = e;
         }
         throw new StreamException("Cannot create SJSXP (Sun JDK 6 StAX) XMLOutputFactory instance.", exception);

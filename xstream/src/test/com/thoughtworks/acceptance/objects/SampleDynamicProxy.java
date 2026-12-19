@@ -47,7 +47,7 @@ public class SampleDynamicProxy implements InvocationHandler {
         if (method.getName().equals("equals")) {
             return recursion || equals(args[0]) ? Boolean.TRUE : Boolean.FALSE;
         } else if (method.getName().equals("hashCode")) {
-            return new Integer(System.identityHashCode(proxy));
+            return Integer.valueOf(System.identityHashCode(proxy));
         } else {
             return aField;
         }

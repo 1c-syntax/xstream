@@ -83,7 +83,7 @@ public class JettisonMappedXmlDriverTest extends TestCase {
     public void testJettisonConfigured()
             throws ClassNotFoundException, InstantiationException, IllegalAccessException, NoSuchMethodException,
             InvocationTargetException {
-        final Object typeConverter = Class.forName("org.codehaus.jettison.mapped.SimpleConverter").newInstance();
+        final Object typeConverter = Class.forName("org.codehaus.jettison.mapped.SimpleConverter").getDeclaredConstructor().newInstance();
         final Method setTypeConverter = Configuration.class.getMethod("setTypeConverter", new Class[]{
             typeConverter.getClass().getInterfaces()[0]});
         final Configuration config = new Configuration();
@@ -266,9 +266,9 @@ public class JettisonMappedXmlDriverTest extends TestCase {
 
     public void testArrayList() {
         final ArrayList<Object> list1 = new ArrayList<Object>();
-        list1.add(new Integer(12));
+        list1.add(Integer.valueOf(12));
         list1.add("string");
-        list1.add(new Integer(13));
+        list1.add(Integer.valueOf(13));
         final String json = xstream.toXML(list1);
         final ArrayList<?> list2 = xstream.<ArrayList<?>>fromXML(json);
         assertEquals(json, xstream.toXML(list2));

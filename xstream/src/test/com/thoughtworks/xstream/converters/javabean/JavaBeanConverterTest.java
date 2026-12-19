@@ -37,19 +37,19 @@ public class JavaBeanConverterTest extends TestCase {
         private static final long serialVersionUID = 200504L;
 
         int anInt = 1;
-        Integer anInteger = new Integer(2);
+        Integer anInteger = Integer.valueOf(2);
         char aChar = 'a';
-        Character aCharacter = new Character('w');
+        Character aCharacter = Character.valueOf('w');
         boolean aBool = true;
-        Boolean aBoolean = new Boolean(false);
+        Boolean aBoolean = Boolean.valueOf(false);
         byte aByte = 4;
-        Byte aByteClass = new Byte("5");
+        Byte aByteClass = Byte.decode("5");
         short aShort = 6;
-        Short aShortClass = new Short("7");
+        Short aShortClass = Short.decode("7");
         float aFloat = 8f;
-        Float aFloatClass = new Float("9");
+        Float aFloatClass = Float.valueOf("9");
         long aLong = 10;
-        Long aLongClass = new Long("11");
+        Long aLongClass = Long.valueOf("11");
         String aString = new String("XStream programming!");
 
         public byte getAByte() {

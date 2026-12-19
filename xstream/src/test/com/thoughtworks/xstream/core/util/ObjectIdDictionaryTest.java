@@ -31,6 +31,8 @@ public class ObjectIdDictionaryTest extends TestCase {
 
     public void testTreatsObjectsThatAreEqualButNotSameInstanceAsDifferentReference() {
         final ObjectIdDictionary<String> dict = new ObjectIdDictionary<String>();
+        // Намеренно конструкторы: два РАЗНЫХ объекта Integer (разная identity),
+        // valueOf вернул бы один и тот же кэшированный объект.
         final Integer a = new Integer(3);
         final Integer b = new Integer(3);
         dict.associateId(a, "id a");

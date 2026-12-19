@@ -234,7 +234,7 @@ public class DependencyInjectionFactory {
         try {
             final T instance;
             if (bestMatchingCtor == null) {
-                instance = type.newInstance();
+                instance = type.getDeclaredConstructor().newInstance();
             } else {
                 @SuppressWarnings("unchecked")
                 final T obj = (T)bestMatchingCtor.newInstance(matchingDependencies.toArray());
@@ -251,7 +251,7 @@ public class DependencyInjectionFactory {
             }
 
             return instance;
-        } catch (final InstantiationException | IllegalAccessException | SecurityException | ExceptionInInitializerError e) {
+        } catch (final InstantiationException | NoSuchMethodException | IllegalAccessException | SecurityException | ExceptionInInitializerError e) {
             th = e;
         } catch (final InvocationTargetException e) {
             th = e.getCause();

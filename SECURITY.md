@@ -30,4 +30,4 @@ Provide there all details to reproduce the problem with the latest XStream versi
 
 Note, that XStream cares about security issues with XStream itself or in combination with the Java runtime, but not with
 3rd party libraries. It is in the resposibility of each developer who brings those libraries together to setup the
-[XStream Security Framework](https://x-stream.github.io/security.html#framework) properly.
+XStream Security Framework properly.

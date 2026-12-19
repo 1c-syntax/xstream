@@ -68,13 +68,22 @@ public class BeanProvider implements JavaBeanProvider {
             ex = new ConversionException("Security alert: Marshalling rejected");
         } else {
             try {
-                return type.newInstance();
-            } catch (final InstantiationException | ExceptionInInitializerError e) {
+                return type.getDeclaredConstructor().newInstance();
+            } catch (final InstantiationException | NoSuchMethodException | ExceptionInInitializerError e) {
                 ex = new ConversionException("Cannot construct type", e);
             } catch (final IllegalAccessException e) {
                 ex = new ObjectAccessException("Cannot construct type", e);
             } catch (final SecurityException e) {
                 ex = new ObjectAccessException("Cannot construct type", e);
+            } catch (final InvocationTargetException e) {
+                final Throwable targetException = e.getTargetException();
+                if (targetException instanceof RuntimeException) {
+                    throw (RuntimeException)targetException;
+                }
+                if (targetException instanceof Error) {
+                    throw (Error)targetException;
+                }
+                ex = new ConversionException("Cannot construct type", targetException);
             }
         }
         ex.add("construction-type", type.getName());

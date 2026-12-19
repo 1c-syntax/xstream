@@ -15,7 +15,6 @@ import java.lang.ref.PhantomReference;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.reflect.Field;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Collections;
@@ -25,6 +24,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import junit.framework.TestCase;
+
+import com.thoughtworks.xstream.testutil.TestFixtureJar;
 
 
 /**
@@ -132,12 +133,10 @@ public class WeakCacheTest extends TestCase {
         assertEquals(0, map.size());
     }
 
-    public void testSelfReferencingEntriesWithObjectsFromPermSpace()
-            throws MalformedURLException, ClassNotFoundException, SecurityException, NoSuchFieldException,
-            InterruptedException {
-        final File proxyToys = new File("target/lib/proxytoys-0.2.1.jar");
+    public void testSelfReferencingEntriesWithObjectsFromPermSpace() throws Exception {
+        final File fixtureJar = TestFixtureJar.get();
         @SuppressWarnings("resource")
-        final ClassLoader classLoader = new URLClassLoader(new URL[]{proxyToys.toURI().toURL()}, getClass()
+        final ClassLoader classLoader = new URLClassLoader(new URL[]{fixtureJar.toURI().toURL()}, getClass()
             .getClassLoader());
         Class<?> simpleReferenceType = Class.forName("com.thoughtworks.proxy.kit.SimpleReference", true, classLoader);
         Field instance = simpleReferenceType.getDeclaredField("instance");

@@ -15,8 +15,6 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.concurrent.TimeUnit;
 
-import javax.xml.bind.DatatypeConverter;
-
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -86,22 +84,6 @@ public class Base64Benchmark {
             public String encode(final byte[] data) {
                 return codec.encode(data);
             }
-        },
-        /**
-         * Codec of JAXB, part of the Java runtime since 1.6.
-         */
-        dataTypeConverter {
-
-            @Override
-            public byte[] decode(final String base64) {
-                return DatatypeConverter.parseBase64Binary(base64);
-            }
-
-            @Override
-            public String encode(final byte[] data) {
-                return DatatypeConverter.printBase64Binary(data);
-            }
-
         },
         /**
          * Official codec of the Java runtime since 1.8.

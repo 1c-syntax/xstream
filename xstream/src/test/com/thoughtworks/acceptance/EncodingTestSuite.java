@@ -15,21 +15,15 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
-import java.util.Properties;
-
-import javax.xml.stream.XMLInputFactory;
 
 import org.apache.commons.lang3.SystemUtils;
 
-import com.bea.xml.stream.MXParserFactory;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.HierarchicalStreamDriver;
-import com.thoughtworks.xstream.io.xml.BEAStaxDriver;
 import com.thoughtworks.xstream.io.xml.Dom4JDriver;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import com.thoughtworks.xstream.io.xml.JDom2Driver;
-import com.thoughtworks.xstream.io.xml.JDomDriver;
 import com.thoughtworks.xstream.io.xml.KXml2DomDriver;
 import com.thoughtworks.xstream.io.xml.KXml2Driver;
 import com.thoughtworks.xstream.io.xml.StandardStaxDriver;
@@ -61,12 +55,10 @@ public class EncodingTestSuite extends TestSuite {
         super(EncodingTestSuite.class.getName());
         addDriverTest(new Dom4JDriver());
         addDriverTest(new DomDriver());
-        addDriverTest(new JDomDriver());
         addDriverTest(new JDom2Driver());
         addDriverTest(new StaxDriver());
-        if (!SystemUtils.IS_OS_WINDOWS) { // see comment below for Windows
+        if (!SystemUtils.IS_OS_WINDOWS) {
             addDriverTest(new StandardStaxDriver());
-            addDriverTest(new BEAStaxDriver());
             addDriverTest(new WstxDriver());
         }
         addDriverTest(new KXml2DomDriver());
@@ -121,16 +113,7 @@ public class EncodingTestSuite extends TestSuite {
             addTest(new TestCase(testName + "With" + systemEncoding + "SystemEncoding") {
                 @Override
                 protected void runTest() throws Throwable {
-                    final Properties systemProperties = new Properties();
-                    systemProperties.putAll(System.getProperties());
-                    try {
-                        // Use BEA reference implementation for StAX
-                        // (Woodstox will fail on Windows because of unknown system encoding)
-                        System.setProperty(XMLInputFactory.class.getName(), MXParserFactory.class.getName());
-                        test(driver, systemEncoding);
-                    } finally {
-                        System.setProperties(systemProperties);
-                    }
+                    test(driver, systemEncoding);
                 }
             });
         }

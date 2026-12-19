@@ -27,10 +27,6 @@ import com.thoughtworks.xstream.mapper.Mapper;
 
 /**
  * Converts an {@link EnumSet}.
- * <p>
- * If a SecurityManager is set, the converter will only work with permissions for SecurityManager.checkPackageAccess,
- * SecurityManager.checkMemberAccess(this, EnumSet.MEMBER) and ReflectPermission("suppressAccessChecks").
- * </p>
  *
  * @author Joe Walnes
  * @author J&ouml;rg Schaible
