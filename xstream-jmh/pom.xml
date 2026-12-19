@@ -11,7 +11,7 @@
      -->
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.thoughtworks.xstream</groupId>
+    <groupId>io.github.1c-syntax</groupId>
     <artifactId>xstream-parent</artifactId>
     <version>1.5.0-SNAPSHOT</version>
   </parent>
@@ -19,47 +19,6 @@
   <packaging>jar</packaging>
   <name>XStream JMH Benchmark</name>
   <description>JMH Benchmark suite of XStream.</description>
-
-  <profiles>
-    <profile>
-      <id>jdk17</id>
-      <activation>
-        <jdk>17</jdk>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-javadoc-plugin</artifactId>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-    <profile>
-      <id>jdk11-ge</id>
-      <activation>
-        <jdk>[11,)</jdk>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <configuration>
-              <fork>true</fork>
-            </configuration>
-            <dependencies>
-              <dependency>
-                <groupId>javax.annotation</groupId>
-                <artifactId>javax.annotation-api</artifactId>
-                <version>${version.javax.annotation.api}</version>
-              </dependency>
-            </dependencies>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-  </profiles>
 
   <build>
     <plugins>
@@ -97,7 +56,7 @@
 
   <dependencies>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream</artifactId>
     </dependency>
     <dependency>

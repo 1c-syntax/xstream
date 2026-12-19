@@ -1,4 +1,4 @@
-For Java 11 or higher build with Maven 3
+For Java 21 or higher build with Maven 3.9 or higher
 
 Before building:
 
@@ -8,8 +8,15 @@ mvn clean install
 
 Before deploying:
 
-copy settings-template.xml to ~/.m2/settings.xml adding your Sonatype OSSRH
-username and passwords and also your GPG key and password.
+copy settings-template.xml to ~/.m2/settings.xml adding your Central Portal
+user token username/password (https://central.sonatype.com) and your GPG key
+name for release signing (the passphrase is passed via -Dgpg.passphrase).
 
-To deploy (optionally adding sources and javadoc jars):
-mvn deploy
+To deploy a release (only the xstream module is published to Maven Central;
+the version in the poms must be a release version, e.g. 1.5.0):
+
+mvn clean deploy -Prelease -pl xstream -DskipTestsJar
+
+Snapshot versions are deployed to the Central snapshots repository
+(https://central.sonatype.com/repository/maven-snapshots/) by the publish
+workflow on push to master; the namespace must have SNAPSHOTs enabled.

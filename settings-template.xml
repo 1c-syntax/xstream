@@ -11,22 +11,16 @@
      -->
 <settings>
   <servers>
+    <!-- Central Portal user token: https://central.sonatype.com -> your account -> user token -->
     <server>
-      <id>ossrh-snapshots</id>
-      <username>your-sonatype.org-id</username>
-      <password>your-sonatype.org-pwd</password>
-    </server>
-    <server>
-      <id>ossrh-staging</id>
-      <username>your-sonatype.org-id</username>
-      <password>your-sonatype.org-pwd</password>
-    </server>
-    <server>
-      <id>${gpg.keyname}</id>
-      <password>your-gpg-key-pwd</password>
+      <id>central</id>
+      <username>your-sonatype-username</username>
+      <password>your-sonatype-user-token-password</password>
     </server>
   </servers>
   <properties>
+    <!-- GPG key name/fingerprint used for signing releases;
+         passphrase is passed on the command line via -Dgpg.passphrase -->
     <gpg.keyname>your-gpg-keyname</gpg.keyname>
   </properties>
 </settings>

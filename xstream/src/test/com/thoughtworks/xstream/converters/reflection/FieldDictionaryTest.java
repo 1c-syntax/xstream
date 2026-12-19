@@ -81,6 +81,12 @@ public class FieldDictionaryTest extends TestCase {
     @SuppressWarnings("unused")
     class InnerClass { // note: no static makes this an inner class, not nested class.
         private String someThing;
+
+        // JDK 18+ (JDK-8277604): javac emits the synthetic this$0 field only for inner
+        // classes that reference the enclosing instance; this accessor keeps the field.
+        private String usingOuter() {
+            return fieldDictionary.toString();
+        }
     }
 
     public void testIncludesOuterClassReferenceForInnerClass() {

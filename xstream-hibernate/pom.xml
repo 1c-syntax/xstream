@@ -11,7 +11,7 @@
      -->
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.thoughtworks.xstream</groupId>
+    <groupId>io.github.1c-syntax</groupId>
     <artifactId>xstream-parent</artifactId>
     <version>1.5.0-SNAPSHOT</version>
   </parent>
@@ -21,32 +21,6 @@
   <description>
     XStream extension for Hibernate to untie Java objects from Hibernate.
   </description>
-
-  <profiles>
-    <profile>
-      <id>jdk17</id>
-      <activation>
-        <jdk>17</jdk>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-javadoc-plugin</artifactId>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-    <profile>
-      <id>jdk16-le</id>
-      <activation>
-        <jdk>(,17)</jdk>
-      </activation>
-      <properties>
-        <version.org.hibernate.orm.core>6.6.28.Final</version.org.hibernate.orm.core>
-      </properties>
-    </profile>
-  </profiles>
 
   <build>
     <plugins>
@@ -95,7 +69,7 @@
 
   <dependencies>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream</artifactId>
     </dependency>
     <dependency>
@@ -109,7 +83,7 @@
       <optional>true</optional>
     </dependency>
     <dependency>
-      <groupId>com.thoughtworks.xstream</groupId>
+      <groupId>io.github.1c-syntax</groupId>
       <artifactId>xstream</artifactId>
       <classifier>tests</classifier>
       <type>test-jar</type>

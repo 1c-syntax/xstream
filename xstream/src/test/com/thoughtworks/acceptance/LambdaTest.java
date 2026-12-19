@@ -158,7 +158,9 @@ public class LambdaTest extends AbstractAcceptanceTest {
             + "    <implClass>com/thoughtworks/acceptance/LambdaTest</implClass>\n"
             + "    <implMethodName>lambda$0</implMethodName>\n"
             + "    <implMethodSignature>()V</implMethodSignature>\n"
-            + "    <implMethodKind>7</implMethodKind>\n"
+            // javac 16+ emits REF_invokeVirtual (5) as the impl-method handle kind for
+            // capturing lambdas; javac 11..14 emitted REF_invokeSpecial (7).
+            + "    <implMethodKind>5</implMethodKind>\n"
             + "    <instantiatedMethodType>()V</instantiatedMethodType>\n"
             + "    <capturedArgs>\n"
             + "      <com.thoughtworks.acceptance.LambdaTest>\n"
