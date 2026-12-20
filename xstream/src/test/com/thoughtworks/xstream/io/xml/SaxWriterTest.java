@@ -29,7 +29,6 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
-import com.megginson.sax.DataWriter;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.someobjects.X;
 import com.thoughtworks.acceptance.someobjects.Y;
@@ -96,7 +95,7 @@ public class SaxWriterTest extends TestCase {
 
         final Writer buffer = new StringWriter();
         try (final SaxWriter writer = new SaxWriter()) {
-            final DataWriter outputter = new DataWriter(writer, buffer);
+            final IndentingDataWriter outputter = new IndentingDataWriter(buffer);
             outputter.setIndentStep(2);
 
             writer.setContentHandler(outputter);
@@ -115,7 +114,7 @@ public class SaxWriterTest extends TestCase {
 
         final Writer buffer = new StringWriter();
         try (final SaxWriter writer = new SaxWriter(false)) {
-            final DataWriter outputter = new DataWriter(writer, buffer);
+            final IndentingDataWriter outputter = new IndentingDataWriter(buffer);
             outputter.setIndentStep(2);
 
             writer.setContentHandler(outputter);

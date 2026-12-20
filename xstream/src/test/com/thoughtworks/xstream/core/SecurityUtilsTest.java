@@ -65,7 +65,6 @@ public class SecurityUtilsTest extends TestCase {
     private StubContext newContextWithLimit(final int limitSeconds) {
         final StubContext context = new StubContext();
         context.put(XStream.COLLECTION_UPDATE_LIMIT, Integer.valueOf(limitSeconds));
-        context.put(XStream.COLLECTION_UPDATE_SECONDS, Integer.valueOf(0));
         context.put(XStream.COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
         return context;
     }

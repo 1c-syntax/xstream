@@ -28,11 +28,16 @@ import sun.misc.Unsafe;
  * Dalvik).
  * <p>
  *
+ * @deprecated sun.misc.Unsafe-based instantiation is deprecated for removal (Unsafe memory-access methods are
+ *             deprecated for removal since JDK 23). This provider may be removed in a future version of XStream.
+ *             Use {@link PureJavaReflectionProvider} or the default reflection provider selection of
+ *             {@link com.thoughtworks.xstream.XStream} instead.
  * @author J&ouml;rg Schaible
  * @author Joe Walnes
  * @author Brian Slesinsky
  * @since 1.4.7
  */
+@Deprecated
 public class SunLimitedUnsafeReflectionProvider extends PureJavaReflectionProvider {
 
     protected static final Unsafe unsafe;

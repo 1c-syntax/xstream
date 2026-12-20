@@ -6,17 +6,25 @@ To build:
 
 mvn clean install
 
-Before deploying:
+Deploying:
 
-copy settings-template.xml to ~/.m2/settings.xml adding your Central Portal
-user token username/password (https://central.sonatype.com) and your GPG key
-name for release signing (the passphrase is passed via -Dgpg.passphrase).
+Releases and snapshots are published to Maven Central by the GitHub Actions
+workflow .github/workflows/publish-to-maven-central.yml; no local
+credentials are required:
 
-To deploy a release (only the xstream module is published to Maven Central;
-the version in the poms must be a release version, e.g. 1.5.0):
+- publish a GitHub Release with a tag of the form vMajor.Minor.Patch — the
+  workflow sets the pom versions from the tag and deploys the xstream
+  module (only it is published to Maven Central);
+- snapshot versions are deployed to the Central snapshots repository
+  (https://central.sonatype.com/repository/maven-snapshots/) on every push
+  to master; the namespace must have SNAPSHOTs enabled.
 
-mvn clean deploy -Prelease -pl xstream -DskipTestsJar
+Release signing uses JReleaser with organization-level GitHub secrets
+(GPG_SIGNING_PUBLIC_KEY, GPG_SIGNING_KEY, GPG_SIGNING_PASSWORD,
+SONATYPE_USERNAME, SONATYPE_PASSWORD). The jreleaser-maven-plugin does not
+auto-detect jreleaser.yml; the workflow passes it explicitly via
+-Djreleaser.config.file=${PWD}/jreleaser.yml.
 
-Snapshot versions are deployed to the Central snapshots repository
-(https://central.sonatype.com/repository/maven-snapshots/) by the publish
-workflow on push to master; the namespace must have SNAPSHOTs enabled.
+Manual staging of the release artifacts (troubleshooting):
+
+mvn clean deploy -pl xstream -Prelease -DaltDeploymentRepository=local::file://${PWD}/target/staging-deploy -DskipTests -DskipTestsJar
