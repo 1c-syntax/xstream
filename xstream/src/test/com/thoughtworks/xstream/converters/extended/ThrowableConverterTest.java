@@ -15,8 +15,13 @@ import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.math.BigDecimal;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -24,36 +29,42 @@ import com.thoughtworks.xstream.XStream;
  */
 public class ThrowableConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testDeserializesThrowable() {
         final Throwable expected = new Throwable();
         final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(expected));
         assertThrowableEquals(expected, result);
     }
 
+    @Test
     public void testDeserializesException() {
         final Exception expected = new Exception();
         final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(expected));
         assertThrowableEquals(expected, result);
     }
 
+    @Test
     public void testIncludesMessage() {
         final Throwable expected = new IOException("A MESSAGE");
         final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(expected));
         assertThrowableEquals(expected, result);
     }
 
+    @Test
     public void testIncludesCause() {
         final Throwable expected = new Throwable(new Throwable());
         final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(expected));
         assertThrowableEquals(expected, result);
     }
 
+    @Test
     public void testIncludesCauseAndMessage() {
         final Throwable expected = new Throwable("MESSAGE", new Throwable("CAUSE MESSAGE"));
         final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(expected));
         assertThrowableEquals(expected, result);
     }
 
+    @Test
     public void testIncludesSuppressedExceptions() {
         final Throwable expected = new Throwable("MESSAGE");
         expected.addSuppressed(new Throwable("SUPPRESSED MESSAGE"));
@@ -61,6 +72,7 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
         assertThrowableEquals(expected, result);
     }
 
+    @Test
     public void testIncludesStackTrace() {
         try {
             throw new Exception();
@@ -91,6 +103,7 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testSerializesExtraFields() {
         try {
             throw new MyException("A MESSAGE", new BigDecimal(123.4));
@@ -130,6 +143,7 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testSupportsSerializationMethods() {
         try {
             throw new OtherException("A MESSAGE", new BigDecimal(123.4));
@@ -139,6 +153,7 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testSerializesWithNoSelfReferenceForUninitializedCauseInPureMode() {
         xstream.setMode(XStream.NO_REFERENCES);
         try {
@@ -146,11 +161,12 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
         } catch (final RuntimeException exception) {
             final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(exception));
             assertThrowableEquals(exception, result);
-            assertNull(exception.getCause());
-            assertNull(result.getCause());
+            assertThat(exception.getCause()).isNull();
+            assertThat(result.getCause()).isNull();
         }
     }
 
+    @Test
     public void testSerializesWithInitializedCauseInPureMode() {
         xstream.setMode(XStream.NO_REFERENCES);
         try {
@@ -158,11 +174,12 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
         } catch (final RuntimeException exception) {
             final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(exception));
             assertThrowableEquals(exception, result);
-            assertNull(exception.getCause());
-            assertNull(result.getCause());
+            assertThat(exception.getCause()).isNull();
+            assertThat(result.getCause()).isNull();
         }
     }
 
+    @Test
     public void testCanUnmarshalFormatOf14() {
         final String xml = ""
             + "<java.lang.Throwable>\n"
@@ -184,10 +201,11 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
             + "  </stackTrace>\n"
             + "</java.lang.Throwable>\n";
         final Throwable result = xstream.<Throwable>fromXML(xml);
-        assertEquals("A MESSAGE", result.getMessage());
-        assertEquals(13, result.getStackTrace().length);
+        assertThat(result.getMessage()).isEqualTo("A MESSAGE");
+        assertThat(result.getStackTrace().length).isEqualTo(13);
     }
 
+    @Test
     public void testCanAddSuppressedExceptionsLater() {
         final Exception expected = new Exception();
         final Throwable result = xstream.<Throwable>fromXML(xstream.toXML(expected));
@@ -200,8 +218,8 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
             @Override
             public void assertMoreSafely(final Object a, final Object b) {
                 final Throwable ta = (Throwable)a, tb = (Throwable)b;
-                assertEquals(ta.getClass(), tb.getClass());
-                assertEquals(ta.getMessage(), tb.getMessage());
+                assertThat(tb.getClass()).isEqualTo(ta.getClass());
+                assertThat(tb.getMessage()).isEqualTo(ta.getMessage());
                 assertThrowableEquals(ta.getCause(), tb.getCause());
                 assertArrayEquals(ta.getStackTrace(), tb.getStackTrace());
                 assertArrayEquals(ta.getSuppressed(), tb.getSuppressed());
@@ -219,7 +237,7 @@ public class ThrowableConverterTest extends AbstractAcceptanceTest {
             // JRockit adds ":???" for invalid line number
             actualJoined.append(element.toString().replaceFirst(":\\?\\?\\?", "")).append('\n');
         }
-        assertEquals(expectedJoined.toString(), actualJoined.toString());
+        assertThat(actualJoined.toString()).isEqualTo(expectedJoined.toString());
     }
 
     private static void assertBoth(final Object a, final Object b, final MoreAssertions moreAssertions) {

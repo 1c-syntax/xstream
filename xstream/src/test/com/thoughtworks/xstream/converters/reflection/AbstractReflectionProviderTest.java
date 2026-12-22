@@ -11,6 +11,12 @@
  */
 package com.thoughtworks.xstream.converters.reflection;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
@@ -18,26 +24,23 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-import org.mockito.InOrder;
-
-import junit.framework.TestCase;
-
-public abstract class AbstractReflectionProviderTest extends TestCase {
+public abstract class AbstractReflectionProviderTest {
 
     protected ReflectionProvider reflectionProvider;
 
     public abstract ReflectionProvider createReflectionProvider();
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         reflectionProvider = createReflectionProvider();
     }
 
+    @Test
     public void testConstructsStandardClass() {
         assertCanCreate(OuterClass.class);
     }
 
+    @Test
     public void testConstructsStaticInnerClass() {
         assertCanCreate(PublicStaticInnerClass.class);
     }
@@ -52,6 +55,7 @@ public abstract class AbstractReflectionProviderTest extends TestCase {
         }
     }
 
+    @Test
     public void testVisitsEachFieldInClass() {
         // setup
         final ReflectionProvider.Visitor visitor = mock(ReflectionProvider.Visitor.class);
@@ -70,6 +74,7 @@ public abstract class AbstractReflectionProviderTest extends TestCase {
         private int c;
     }
 
+    @Test
     public void testVisitsEachFieldInHeirarchy() {
         // setup
         final ReflectionProvider.Visitor visitor = mock(ReflectionProvider.Visitor.class);
@@ -92,6 +97,7 @@ public abstract class AbstractReflectionProviderTest extends TestCase {
         }
     }
 
+    @Test
     public void testVisitsFieldsHiddenBySubclass() {
         // setup
         final ReflectionProvider.Visitor visitor = mock(ReflectionProvider.Visitor.class);
@@ -107,17 +113,18 @@ public abstract class AbstractReflectionProviderTest extends TestCase {
         verifyNoMoreInteractions(visitor);
     }
 
+    @Test
     public void testWritesHiddenFields() {
         final SubClassWithHiddenFields o = new SubClassWithHiddenFields();
         reflectionProvider.writeField(o, "b", Integer.valueOf(10), null);
         reflectionProvider.writeField(o, "b", Integer.valueOf(20), WithFields.class);
-        assertEquals(10, o.getChildB());
-        assertEquals(20, o.getParentB());
+        assertThat(o.getChildB()).isEqualTo(10);
+        assertThat(o.getParentB()).isEqualTo(20);
     }
 
     protected void assertCanCreate(final Class<?> type) {
         final Object result = reflectionProvider.newInstance(type);
-        assertEquals(type, result.getClass());
+        assertThat(result.getClass()).isEqualTo(type);
     }
 
     protected void assertCannotCreate(final Class<?> type) {

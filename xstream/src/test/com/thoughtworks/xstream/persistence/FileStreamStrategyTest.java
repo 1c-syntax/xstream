@@ -16,28 +16,30 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author Guilherme Silveira
  */
-public class FileStreamStrategyTest extends TestCase {
+public class FileStreamStrategyTest {
 
     private final File baseDir = new File("target/tmp");
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         if (baseDir.exists()) {
             clear(baseDir);
         }
         baseDir.mkdirs();
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
-        super.tearDown();
         clear(baseDir);
     }
 
@@ -55,149 +57,174 @@ public class FileStreamStrategyTest extends TestCase {
         dir.delete();
     }
 
+    @Test
     public void testConcatenatesXmlExtensionWhileGettingAFilename() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("guilherme.xml", strategy.getName("guilherme"));
+        assertThat(strategy.getName("guilherme")).isEqualTo("guilherme.xml");
     }
 
+    @Test
     public void testConcatenatesXmlExtensionWhileExtractingAKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("guilherme", strategy.extractKey("guilherme.xml"));
+        assertThat(strategy.extractKey("guilherme.xml")).isEqualTo("guilherme");
     }
 
+    @Test
     public void testEscapesNonAcceptableCharacterWhileExtractingAKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("../guilherme", strategy.extractKey("_2e__2e__2f_guilherme.xml"));
+        assertThat(strategy.extractKey("_2e__2e__2f_guilherme.xml")).isEqualTo("../guilherme");
     }
 
+    @Test
     public void testEscapesNonAcceptableCharacterWhileGettingAFilename() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("_2e__2e__2f_guilherme.xml", strategy.getName("../guilherme"));
+        assertThat(strategy.getName("../guilherme")).isEqualTo("_2e__2e__2f_guilherme.xml");
     }
 
+    @Test
     public void testEscapesUTF8NonAcceptableCharacterWhileGettingAFilename() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("_5377_guilherme.xml", strategy.getName("\u5377guilherme"));
+        assertThat(strategy.getName("\u5377guilherme")).isEqualTo("_5377_guilherme.xml");
     }
 
+    @Test
     public void testEscapesUTF8NonAcceptableCharacterWhileExtractingAKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("\u5377guilherme", strategy.extractKey("_5377_guilherme.xml"));
+        assertThat(strategy.extractKey("_5377_guilherme.xml")).isEqualTo("\u5377guilherme");
     }
 
+    @Test
     public void testEscapesUnderlineWhileGettingAFilename() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("__guilherme.xml", strategy.getName("_guilherme"));
+        assertThat(strategy.getName("_guilherme")).isEqualTo("__guilherme.xml");
     }
 
+    @Test
     public void testEscapesUnderlineWhileExtractingAKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("_guilherme", strategy.extractKey("__guilherme.xml"));
+        assertThat(strategy.extractKey("__guilherme.xml")).isEqualTo("_guilherme");
     }
 
+    @Test
     public void testEscapesNullKeyWhileGettingAFileName() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("_0_.xml", strategy.getName(null));
+        assertThat(strategy.getName(null)).isEqualTo("_0_.xml");
     }
 
+    @Test
     public void testEscapesNullKeyWhileExtractingKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertNull(strategy.extractKey("_0_.xml"));
+        assertThat(strategy.extractKey("_0_.xml")).isNull();
     }
 
+    @Test
     public void testWritesASingleFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         final File file = new File(baseDir, "guilherme.xml");
-        assertTrue(file.exists());
+        assertThat(file.exists()).isTrue();
     }
 
+    @Test
     public void testWritesTwoFiles() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         strategy.put("silveira", "anotherCuteString");
-        assertTrue(new File(baseDir, "guilherme.xml").exists());
-        assertTrue(new File(baseDir, "silveira.xml").exists());
+        assertThat(new File(baseDir, "guilherme.xml").exists()).isTrue();
+        assertThat(new File(baseDir, "silveira.xml").exists()).isTrue();
     }
 
+    @Test
     public void testRemovesAWrittenFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertTrue(new File(baseDir, "guilherme.xml").exists());
+        assertThat(new File(baseDir, "guilherme.xml").exists()).isTrue();
         final String aCuteString = strategy.remove("guilherme");
-        assertEquals("aCuteString", aCuteString);
-        assertFalse(new File(baseDir, "guilherme.xml").exists());
+        assertThat(aCuteString).isEqualTo("aCuteString");
+        assertThat(new File(baseDir, "guilherme.xml").exists()).isFalse();
     }
 
+    @Test
     public void testRemovesAnInvalidFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         final String aCuteString = strategy.remove("guilherme");
-        assertNull(aCuteString);
+        assertThat(aCuteString).isNull();
     }
 
+    @Test
     public void testHasZeroLength() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals(0, strategy.size());
+        assertThat(strategy.size()).isEqualTo(0);
     }
 
+    @Test
     public void testHasOneItem() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertEquals(1, strategy.size());
+        assertThat(strategy.size()).isEqualTo(1);
     }
 
+    @Test
     public void testHasTwoItems() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         strategy.put("silveira", "anotherCuteString");
-        assertEquals(2, strategy.size());
+        assertThat(strategy.size()).isEqualTo(2);
     }
 
+    @Test
     public void testIsNotEmpty() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertEquals("Map should not be empty", 1, strategy.size());
+        assertThat(strategy.size()).as("Map should not be empty").isEqualTo(1);
     }
 
+    @Test
     public void testDoesNotContainKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertFalse(strategy.containsKey("guilherme"));
+        assertThat(strategy.containsKey("guilherme")).isFalse();
     }
 
+    @Test
     public void testContainsKey() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertTrue(strategy.containsKey("guilherme"));
+        assertThat(strategy.containsKey("guilherme")).isTrue();
     }
 
+    @Test
     public void testGetsAFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertTrue(new File(baseDir, "guilherme.xml").exists());
+        assertThat(new File(baseDir, "guilherme.xml").exists()).isTrue();
         final String aCuteString = strategy.get("guilherme");
-        assertEquals("aCuteString", aCuteString);
+        assertThat(aCuteString).isEqualTo("aCuteString");
     }
 
+    @Test
     public void testGetsAnInvalidFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         final String aCuteString = strategy.get("guilherme");
-        assertNull(aCuteString);
+        assertThat(aCuteString).isNull();
     }
 
+    @Test
     public void testRewritesASingleFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         final File file = new File(baseDir, "guilherme.xml");
-        assertTrue(file.exists());
+        assertThat(file.exists()).isTrue();
         strategy.put("guilherme", "anotherCuteString");
-        assertEquals("anotherCuteString", strategy.get("guilherme"));
+        assertThat(strategy.get("guilherme")).isEqualTo("anotherCuteString");
     }
 
+    @Test
     public void testIsEmpty() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
-        assertEquals("Map should be empty", 0, strategy.size());
+        assertThat(strategy.size()).as("Map should be empty").isEqualTo(0);
     }
 
+    @Test
     public void testContainsAllItems() {
         final Map<String, String> original = new HashMap<String, String>();
         original.put("guilherme", "aCuteString");
@@ -206,11 +233,12 @@ public class FileStreamStrategyTest extends TestCase {
         strategy.put("guilherme", "aCuteString");
         strategy.put("silveira", "anotherCuteString");
         for (final String key : original.keySet()) {
-            assertTrue(strategy.containsKey(key));
+            assertThat(strategy.containsKey(key)).isTrue();
         }
     }
 
     // actually an acceptance test?
+    @Test
     public void testIteratesOverEntryAndChecksItsKeyWithAnotherInstance() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
@@ -218,10 +246,11 @@ public class FileStreamStrategyTest extends TestCase {
         final FileStreamStrategy<String> built = new FileStreamStrategy<String>(baseDir);
         for (final Iterator<Map.Entry<String, String>> iter = strategy.iterator(); iter.hasNext();) {
             final Map.Entry<String, String> entry = iter.next();
-            assertTrue(built.containsKey(entry.getKey()));
+            assertThat(built.containsKey(entry.getKey())).isTrue();
         }
     }
 
+    @Test
     public void testRemovesAnItemThroughIteration() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
@@ -232,20 +261,22 @@ public class FileStreamStrategyTest extends TestCase {
                 iter.remove();
             }
         }
-        assertFalse(strategy.containsKey("guilherme"));
+        assertThat(strategy.containsKey("guilherme")).isFalse();
     }
 
+    @Test
     public void testRewritesAFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         strategy.put("guilherme", "anotherCuteString");
-        assertEquals("anotherCuteString", strategy.get("guilherme"));
+        assertThat(strategy.get("guilherme")).isEqualTo("anotherCuteString");
     }
 
+    @Test
     public void testPutReturnsTheOldValueWhenRewritingAFile() {
         final FileStreamStrategy<String> strategy = new FileStreamStrategy<String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertEquals("aCuteString", strategy.put("guilherme", "anotherCuteString"));
+        assertThat(strategy.put("guilherme", "anotherCuteString")).isEqualTo("aCuteString");
     }
 
 }

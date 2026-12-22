@@ -285,6 +285,13 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${version.junit.jupiter}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
         <version>1.5.0-SNAPSHOT</version>
@@ -454,9 +461,9 @@
 
       <!-- always test-scoped -->
       <dependency>
-        <groupId>junit</groupId>
-        <artifactId>junit</artifactId>
-        <version>${version.junit}</version>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-core</artifactId>
+        <version>${version.assertj}</version>
         <scope>test</scope>
       </dependency>
       <dependency>
@@ -850,7 +857,8 @@
     <version.io.github.x-stream.mxparser>1.2.3</version.io.github.x-stream.mxparser>
     <version.jakarta.activation.api>2.1.4</version.jakarta.activation.api>
     <version.javax.activation>1.1.1</version.javax.activation>
-    <version.junit>4.13.2</version.junit>
+    <version.junit.jupiter>5.14.5</version.junit.jupiter>
+    <version.assertj>3.27.7</version.assertj>
     <version.mockito>5.25.0</version.mockito>
     <version.net.sf.kxml.kxml2>2.3.0</version.net.sf.kxml.kxml2>
     <version.org.codehaus.jettison>1.5.8</version.org.codehaus.jettison>

@@ -8,11 +8,14 @@
  */
 package com.thoughtworks.xstream.mapper;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.security.ForbiddenClassException;
 import com.thoughtworks.xstream.security.NoTypePermission;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Regression tests for CachingMapper: the success marker cached by checkPermissions caused
@@ -21,7 +24,7 @@ import junit.framework.TestCase;
  * reachable in the fork by the CVE-2026-154293 fix (RecordConverter calls
  * mapper.checkPermissions for record classes).
  */
-public class CachingMapperTest extends TestCase {
+public class CachingMapperTest {
 
     public static class Bean {
         private String value;
@@ -45,28 +48,31 @@ public class CachingMapperTest extends TestCase {
     }
 
     /** F1 (T1): checkPermissions success followed by realClass for the same name must not throw CCE. */
+    @Test
     public void testCheckPermissionsThenRealClassSameName() {
         final XStream xs = new XStream();
         xs.allowTypes(Bean.class);
         final Mapper mapper = xs.getMapper();
         mapper.checkPermissions(Bean.class);
         final Class<?> resolved = mapper.realClass(Bean.class.getName());
-        assertSame(Bean.class, resolved);
+        assertThat(resolved).isSameAs(Bean.class);
     }
 
     /** F1 (T2): two documents on the same XStream instance — the second must not throw CCE. */
+    @Test
     public void testTwoDocumentsOnSameInstance() {
         final XStream xs = new XStream();
         xs.allowTypes(RecA.class, RecB.class);
         final String doc1 = xs.toXML(new RecA(new RecB("hi")));
         final Object o1 = xs.fromXML(doc1);
-        assertEquals(new RecA(new RecB("hi")), o1);
+        assertThat(o1).isEqualTo(new RecA(new RecB("hi")));
         final String doc2 = xs.toXML(new RecB("there"));
         final Object o2 = xs.fromXML(doc2);
-        assertEquals(new RecB("there"), o2);
+        assertThat(o2).isEqualTo(new RecB("there"));
     }
 
     /** F2 (T5): permission revocation must not be bypassed via the cache (nested-record path). */
+    @Test
     public void testPermissionRevocationNotBypassedByCache() {
         final XStream xs = new XStream();
         xs.allowTypes(RecA.class, RecB.class);

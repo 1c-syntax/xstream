@@ -11,13 +11,17 @@
  */
 package com.thoughtworks.xstream.core;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class JVMTest extends TestCase {
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
+public class JVMTest {
+
+    @Test
     public void testDoesIgnoreLinkageErrors() {
         try {
-            assertNull(JVM.loadClassForName("com.thoughtworks.xstream.core.EvilClass"));
+            assertThat(JVM.loadClassForName("com.thoughtworks.xstream.core.EvilClass")).isNull();
         } catch (LinkageError error) {
             fail("Error thrown");
         }

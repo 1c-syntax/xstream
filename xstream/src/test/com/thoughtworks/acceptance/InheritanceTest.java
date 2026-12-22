@@ -16,11 +16,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.OpenSourceSoftware;
 import com.thoughtworks.acceptance.objects.StandardObject;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class InheritanceTest extends AbstractAcceptanceTest {
+    @Test
     public void testHandlesInheritanceHierarchies() {
         final OpenSourceSoftware openSourceSoftware = new OpenSourceSoftware("apache", "geronimo", "license");
         final String xml = ""//
@@ -74,14 +79,15 @@ public class InheritanceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testInheritanceHidingPrivateFieldOfSameName() {
         xstream.alias("parent", ParentClass.class);
         xstream.alias("child", ChildClass.class);
 
         final ChildClass child = new ChildClass("PARENT", "CHILD");
         // sanity checks
-        assertEquals("PARENT", child.getParentName());
-        assertEquals("CHILD", child.getChildName());
+        assertThat(child.getParentName()).isEqualTo("PARENT");
+        assertThat(child.getChildName()).isEqualTo("CHILD");
 
         final String expected = ""
             + "<child>\n"
@@ -100,6 +106,7 @@ public class InheritanceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testHandlesStaticFieldInChildDoesNotHideFieldInParent() {
         xstream.alias("child", StaticChildClass.class);
 
@@ -107,8 +114,8 @@ public class InheritanceTest extends AbstractAcceptanceTest {
         final String expected = "" + "<child>\n" + "  <name>PARENT</name>\n" + "</child>";
 
         assertBothWays(child, expected);
-        assertEquals("PARENT", child.getParentName());
-        assertEquals("CHILD", StaticChildClass.name);
+        assertThat(child.getParentName()).isEqualTo("PARENT");
+        assertThat(StaticChildClass.name).isEqualTo("CHILD");
     }
 
     public static class ParentA<T> extends StandardObject {
@@ -141,6 +148,7 @@ public class InheritanceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testHiddenFieldsWithDifferentType() {
         xstream.alias("child-a", ChildA.class);
         xstream.alias("parent-a", ParentA.class);

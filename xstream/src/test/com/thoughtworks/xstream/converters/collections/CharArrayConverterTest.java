@@ -11,10 +11,13 @@
  */
 package com.thoughtworks.xstream.converters.collections;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 public class CharArrayConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testMarshallsCharArrayAsSingleString() {
         char[] input = new char[] {'h','e','l','l','o'};
 

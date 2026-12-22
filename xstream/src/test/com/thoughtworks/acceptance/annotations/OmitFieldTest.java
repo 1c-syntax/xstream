@@ -10,6 +10,8 @@
  */
 package com.thoughtworks.acceptance.annotations;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
@@ -44,6 +46,7 @@ public class OmitFieldTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotation() {
         Apartment ap = new Apartment(5);
         String expectedXml = "<apartment/>";

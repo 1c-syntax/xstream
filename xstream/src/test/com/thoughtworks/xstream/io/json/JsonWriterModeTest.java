@@ -17,19 +17,22 @@ import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.thoughtworks.acceptance.someobjects.X;
 import com.thoughtworks.acceptance.someobjects.Y;
 import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.json.JsonWriter.Format;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 
 /**
@@ -37,19 +40,15 @@ import junit.framework.TestSuite;
  *
  * @author J&ouml;rg Schaible
  */
-public class JsonWriterModeTest extends TestCase {
+public class JsonWriterModeTest {
 
-    private final XStream xstream;
-    private final Object target;
-    private final int mode;
-    private final Format format;
+    private XStream xstream;
+    private Object target;
 
-    public JsonWriterModeTest(
-            final String name, final int xstreamMode, final int writerMode, final JsonWriter.Format format) {
-        super(name);
-        mode = writerMode;
-        this.format = format;
-
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("modeData")
+    void test(final String name, final int xstreamMode, final int writerMode, final JsonWriter.Format format)
+            throws JSONException {
         final X x = new X(42);
         x.aStr = "Codehaus";
         x.innerObj = new Y();
@@ -65,18 +64,15 @@ public class JsonWriterModeTest extends TestCase {
         xstream.alias("X", X.class);
         xstream.alias("Y", Y.class);
         xstream.alias("CharSequence", CharSequence.class);
-    }
 
-    @Override
-    protected void runTest() throws Throwable {
         // toConsole(mode, format);
-        final String json = toJSON(mode, format);
+        final String json = toJSON(writerMode, format);
         assertValidJSON(json);
     }
 
     private static void assertValidJSON(final String json) throws JSONException {
         final JSONObject jsonObject = new JSONObject(json);
-        assertTrue(equals(jsonObject, new JSONObject(jsonObject.toString())));
+        assertThat(equals(jsonObject, new JSONObject(jsonObject.toString()))).isTrue();
     }
 
     private static boolean equals(final JSONObject object1, final JSONObject object2) {
@@ -159,30 +155,30 @@ public class JsonWriterModeTest extends TestCase {
         }
     }
 
-    public static Test suite() {
+    private static Stream<Arguments> modeData() {
         final JsonWriter.Format compactFormat = new JsonWriter.Format(new char[0], new char[0],
             JsonWriter.Format.COMPACT_EMPTY_ELEMENT);
         final JsonWriter.Format prettyFormat = new JsonWriter.Format("  ".toCharArray(), "\n".toCharArray(),
             JsonWriter.Format.SPACE_AFTER_LABEL);
 
-        final TestSuite suite = new TestSuite(JsonWriterModeTest.class.getName());
-        suite.addTest(new JsonWriterModeTest("optimizedCompact", XStream.NO_REFERENCES, 0, compactFormat));
-        suite.addTest(new JsonWriterModeTest("optimizedPretty", XStream.NO_REFERENCES, 0, prettyFormat));
-        suite.addTest(new JsonWriterModeTest("optimizedCompactIEEE754", XStream.NO_REFERENCES,
+        final List<Arguments> result = new ArrayList<>();
+        result.add(arguments("optimizedCompact", XStream.NO_REFERENCES, 0, compactFormat));
+        result.add(arguments("optimizedPretty", XStream.NO_REFERENCES, 0, prettyFormat));
+        result.add(arguments("optimizedCompactIEEE754", XStream.NO_REFERENCES,
             AbstractJsonWriter.IEEE_754_MODE, compactFormat));
-        suite.addTest(new JsonWriterModeTest("explicitCompact", XStream.NO_REFERENCES, AbstractJsonWriter.EXPLICIT_MODE,
+        result.add(arguments("explicitCompact", XStream.NO_REFERENCES, AbstractJsonWriter.EXPLICIT_MODE,
             compactFormat));
-        suite.addTest(new JsonWriterModeTest("explicitCompactIEEE754", XStream.NO_REFERENCES,
+        result.add(arguments("explicitCompactIEEE754", XStream.NO_REFERENCES,
             AbstractJsonWriter.EXPLICIT_MODE | AbstractJsonWriter.IEEE_754_MODE, compactFormat));
-        suite.addTest(new JsonWriterModeTest("explicitPretty", XStream.NO_REFERENCES, AbstractJsonWriter.EXPLICIT_MODE,
+        result.add(arguments("explicitPretty", XStream.NO_REFERENCES, AbstractJsonWriter.EXPLICIT_MODE,
             prettyFormat));
-        suite.addTest(new JsonWriterModeTest("optimizedCompactWithIds", XStream.ID_REFERENCES, 0, compactFormat));
-        suite.addTest(new JsonWriterModeTest("optimizedPrettyWithIds", XStream.ID_REFERENCES, 0, prettyFormat));
-        suite.addTest(new JsonWriterModeTest("explicitCompactWithIds", XStream.ID_REFERENCES,
+        result.add(arguments("optimizedCompactWithIds", XStream.ID_REFERENCES, 0, compactFormat));
+        result.add(arguments("optimizedPrettyWithIds", XStream.ID_REFERENCES, 0, prettyFormat));
+        result.add(arguments("explicitCompactWithIds", XStream.ID_REFERENCES,
             AbstractJsonWriter.EXPLICIT_MODE, compactFormat));
-        suite.addTest(new JsonWriterModeTest("explicitPrettyWithIds", XStream.ID_REFERENCES,
+        result.add(arguments("explicitPrettyWithIds", XStream.ID_REFERENCES,
             AbstractJsonWriter.EXPLICIT_MODE, prettyFormat));
 
-        return suite;
+        return result.stream();
     }
 }

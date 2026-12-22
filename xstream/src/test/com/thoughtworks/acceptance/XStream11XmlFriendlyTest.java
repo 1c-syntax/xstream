@@ -11,6 +11,8 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.core.util.DefaultDriver;
@@ -40,6 +42,7 @@ public class XStream11XmlFriendlyTest extends AbstractAcceptanceTest {
         String fi$$eld;
     }
 
+    @Test
     public void testSupportsFieldsWithDollarChar() {
         xstream.alias("dollar", WithDollarCharField.class);
 
@@ -76,6 +79,7 @@ public class XStream11XmlFriendlyTest extends AbstractAcceptanceTest {
         String fi__eld;
     }
 
+    @Test
     public void testSupportsFieldsWithUnderscoreChar() {
         xstream.alias("underscore", WithUnderscoreCharField.class);
 
@@ -96,6 +100,7 @@ public class XStream11XmlFriendlyTest extends AbstractAcceptanceTest {
         assertWithAsymmetricalXml(in, expected11, expected11);
     }
 
+    @Test
     public void testSupportsAliasWithDashChar() {
         xstream.alias("under-score", WithUnderscoreCharField.class);
 
@@ -126,6 +131,7 @@ public class XStream11XmlFriendlyTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testSupportsUnderscoreInShortClassName() {
         final String expected11 = ""
             + "<com.thoughtworks.acceptance.XStream11XmlFriendlyTest-A_B>\n"

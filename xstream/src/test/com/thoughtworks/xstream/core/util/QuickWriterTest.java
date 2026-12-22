@@ -12,63 +12,69 @@ package com.thoughtworks.xstream.core.util;
 
 import java.io.StringWriter;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class QuickWriterTest extends TestCase {
+public class QuickWriterTest {
 
+    @Test
     public void testUnbuffered() {
         final StringWriter stringWriter = new StringWriter();
         try (QuickWriter writer = new QuickWriter(stringWriter, 0)) {
             writer.write("Joe");
-            assertEquals(stringWriter.toString(), "Joe");
+            assertThat(stringWriter.toString()).isEqualTo("Joe");
             writer.write(' ');
-            assertEquals(stringWriter.toString(), "Joe ");
+            assertThat(stringWriter.toString()).isEqualTo("Joe ");
             writer.write("Walnes".toCharArray());
-            assertEquals(stringWriter.toString(), "Joe Walnes");
+            assertThat(stringWriter.toString()).isEqualTo("Joe Walnes");
         }
     }
 
+    @Test
     public void testBufferingChar() {
         final StringWriter stringWriter = new StringWriter();
         try (QuickWriter writer = new QuickWriter(stringWriter, 1024)) {
             final char[] filler = new char[1023];
             writer.write(filler);
-            assertEquals("not flushed yet", 0, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("not flushed yet").isEqualTo(0);
             writer.write(' ');
-            assertEquals("not flushed yet", 0, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("not flushed yet").isEqualTo(0);
             writer.write(' ');
-            assertEquals("flushed", 1024, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("flushed").isEqualTo(1024);
         }
     }
 
+    @Test
     public void testBufferingCharArray() {
         final StringWriter stringWriter = new StringWriter();
         try (QuickWriter writer = new QuickWriter(stringWriter, 1024)) {
             final char[] filler = new char[1023];
             writer.write(filler);
-            assertEquals("not flushed yet", 0, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("not flushed yet").isEqualTo(0);
             final char[] one = {' '};
             writer.write(one);
-            assertEquals("not flushed yet", 0, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("not flushed yet").isEqualTo(0);
             writer.write(one);
-            assertEquals("flushed", 1024, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("flushed").isEqualTo(1024);
         }
     }
 
+    @Test
     public void testBufferingString() {
         final StringWriter stringWriter = new StringWriter();
         try (QuickWriter writer = new QuickWriter(stringWriter, 1024)) {
             final char[] filler = new char[1023];
             writer.write(filler);
-            assertEquals("not flushed yet", 0, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("not flushed yet").isEqualTo(0);
             writer.write(" ");
-            assertEquals("not flushed yet", 0, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("not flushed yet").isEqualTo(0);
             writer.write(" ");
-            assertEquals("flushed", 1024, stringWriter.getBuffer().length());
+            assertThat(stringWriter.getBuffer().length()).as("flushed").isEqualTo(1024);
         }
     }
 }

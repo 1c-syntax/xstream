@@ -17,29 +17,31 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  * @author Guilherme Silveira
  */
-public class FilePersistenceStrategyTest extends TestCase {
+public class FilePersistenceStrategyTest {
 
     private final File baseDir = new File("target/tmp");
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         if (baseDir.exists()) {
             clear(baseDir);
         }
         baseDir.mkdirs();
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
-        super.tearDown();
         clear(baseDir);
     }
 
@@ -57,155 +59,185 @@ public class FilePersistenceStrategyTest extends TestCase {
         dir.delete();
     }
 
+    @Test
     public void testConcatenatesXmlExtensionWhileGettingAFilename() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("string@guilherme.xml", strategy.getName("guilherme"));
+        assertThat(strategy.getName("guilherme")).isEqualTo("string@guilherme.xml");
     }
 
+    @Test
     public void testConcatenatesXmlExtensionWhileExtractingAKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("guilherme", strategy.extractKey("string@guilherme.xml"));
+        assertThat(strategy.extractKey("string@guilherme.xml")).isEqualTo("guilherme");
     }
 
+    @Test
     public void testEscapesNonAcceptableCharacterWhileExtractingAKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("../guilherme", strategy.extractKey("string@..%2Fguilherme.xml"));
+        assertThat(strategy.extractKey("string@..%2Fguilherme.xml")).isEqualTo("../guilherme");
     }
 
+    @Test
     public void testEscapesNonAcceptableCharacterWhileGettingAFilename() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("string@..%2Fguilherme.xml", strategy.getName("../guilherme"));
+        assertThat(strategy.getName("../guilherme")).isEqualTo("string@..%2Fguilherme.xml");
     }
 
+    @Test
     public void testEscapesUTF8NonAcceptableCharacterWhileGettingAFilename() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("string@\u5377guilherme.xml", strategy.getName("\u5377guilherme"));
+        assertThat(strategy.getName("\u5377guilherme")).isEqualTo("string@\u5377guilherme.xml");
     }
 
+    @Test
     public void testEscapesUTF8NonAcceptableCharacterWhileExtractingAKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("\u5377guilherme", strategy.extractKey("string@\u5377guilherme.xml"));
+        assertThat(strategy.extractKey("string@\u5377guilherme.xml")).isEqualTo("\u5377guilherme");
     }
 
+    @Test
     public void testEscapesPercentageWhileGettingAFilename() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("string@%25guilherme.xml", strategy.getName("%guilherme"));
+        assertThat(strategy.getName("%guilherme")).isEqualTo("string@%25guilherme.xml");
     }
 
+    @Test
     public void testEscapesPercentageWhileExtractingAKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("%guilherme", strategy.extractKey("string@%25guilherme.xml"));
+        assertThat(strategy.extractKey("string@%25guilherme.xml")).isEqualTo("%guilherme");
     }
 
+    @Test
     public void testEscapesNullKeyWhileGettingAFileName() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("null@null.xml", strategy.getName(null));
+        assertThat(strategy.getName(null)).isEqualTo("null@null.xml");
     }
 
+    @Test
     public void testRestoresTypeOfKey() throws MalformedURLException {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals(new URL("http://xstream.codehaus.org"), strategy.extractKey(
-            "url@http%3A%2F%2Fxstream.codehaus.org.xml"));
+        // extractKey's static type is K=String but it returns a URL at runtime (the
+        // strategy casts the converter result unchecked); cast to Object so that no
+        // checkcast to String is emitted, exactly like the former junit3
+        // assertEquals(Object, Object) comparison
+        assertThat((Object) strategy.extractKey(
+            "url@http%3A%2F%2Fxstream.codehaus.org.xml")).isEqualTo(new URL("http://xstream.codehaus.org"));
     }
 
+    @Test
     public void testEscapesNullKeyWhileExtractingKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertNull(strategy.extractKey("null@null.xml"));
+        assertThat(strategy.extractKey("null@null.xml")).isNull();
     }
 
+    @Test
     public void testWritesASingleFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         final File file = new File(baseDir, "string@guilherme.xml");
-        assertTrue(file.isFile());
+        assertThat(file.isFile()).isTrue();
     }
 
+    @Test
     public void testWritesTwoFiles() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         strategy.put("silveira", "anotherCuteString");
-        assertTrue(new File(baseDir, "string@guilherme.xml").isFile());
-        assertTrue(new File(baseDir, "string@silveira.xml").isFile());
+        assertThat(new File(baseDir, "string@guilherme.xml").isFile()).isTrue();
+        assertThat(new File(baseDir, "string@silveira.xml").isFile()).isTrue();
     }
 
+    @Test
     public void testRemovesAWrittenFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertTrue(new File(baseDir, "string@guilherme.xml").isFile());
+        assertThat(new File(baseDir, "string@guilherme.xml").isFile()).isTrue();
         final String aCuteString = strategy.remove("guilherme");
-        assertEquals("aCuteString", aCuteString);
-        assertFalse(new File(baseDir, "string@guilherme.xml").exists());
+        assertThat(aCuteString).isEqualTo("aCuteString");
+        assertThat(new File(baseDir, "string@guilherme.xml").exists()).isFalse();
     }
 
+    @Test
     public void testRemovesAnInvalidFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         final String aCuteString = strategy.remove("guilherme");
-        assertNull(aCuteString);
+        assertThat(aCuteString).isNull();
     }
 
+    @Test
     public void testHasZeroLength() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals(0, strategy.size());
+        assertThat(strategy.size()).isEqualTo(0);
     }
 
+    @Test
     public void testHasOneItem() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertEquals(1, strategy.size());
+        assertThat(strategy.size()).isEqualTo(1);
     }
 
+    @Test
     public void testHasTwoItems() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         strategy.put("silveira", "anotherCuteString");
-        assertEquals(2, strategy.size());
+        assertThat(strategy.size()).isEqualTo(2);
     }
 
+    @Test
     public void testIsNotEmpty() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertEquals("Map should not be empty", 1, strategy.size());
+        assertThat(strategy.size()).as("Map should not be empty").isEqualTo(1);
     }
 
+    @Test
     public void testDoesNotContainKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertFalse(strategy.containsKey("guilherme"));
+        assertThat(strategy.containsKey("guilherme")).isFalse();
     }
 
+    @Test
     public void testContainsKey() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertTrue(strategy.containsKey("guilherme"));
+        assertThat(strategy.containsKey("guilherme")).isTrue();
     }
 
+    @Test
     public void testGetsAFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertTrue(new File(baseDir, "string@guilherme.xml").isFile());
+        assertThat(new File(baseDir, "string@guilherme.xml").isFile()).isTrue();
         final String aCuteString = strategy.get("guilherme");
-        assertEquals("aCuteString", aCuteString);
+        assertThat(aCuteString).isEqualTo("aCuteString");
     }
 
+    @Test
     public void testGetsAnInvalidFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         final String aCuteString = strategy.get("guilherme");
-        assertNull(aCuteString);
+        assertThat(aCuteString).isNull();
     }
 
+    @Test
     public void testRewritesASingleFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         final File file = new File(baseDir, "string@guilherme.xml");
-        assertTrue(file.isFile());
+        assertThat(file.isFile()).isTrue();
         strategy.put("guilherme", "anotherCuteString");
-        assertEquals("anotherCuteString", strategy.get("guilherme"));
+        assertThat(strategy.get("guilherme")).isEqualTo("anotherCuteString");
     }
 
+    @Test
     public void testIsEmpty() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
-        assertEquals("Map should be empty", 0, strategy.size());
+        assertThat(strategy.size()).as("Map should be empty").isEqualTo(0);
     }
 
+    @Test
     public void testContainsAllItems() {
         final Map<String, String> original = new HashMap<String, String>();
         original.put("guilherme", "aCuteString");
@@ -214,10 +246,11 @@ public class FilePersistenceStrategyTest extends TestCase {
         strategy.put("guilherme", "aCuteString");
         strategy.put("silveira", "anotherCuteString");
         for (final String key : original.keySet()) {
-            assertTrue(strategy.containsKey(key));
+            assertThat(strategy.containsKey(key)).isTrue();
         }
     }
 
+    @Test
     public void testIteratesOverEntryAndChecksItsKeyWithAnotherInstance() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
@@ -225,10 +258,11 @@ public class FilePersistenceStrategyTest extends TestCase {
         final FilePersistenceStrategy<String, String> built = new FilePersistenceStrategy<String, String>(baseDir);
         for (final Iterator<Map.Entry<String, String>> iter = strategy.iterator(); iter.hasNext();) {
             final Map.Entry<String, String> entry = iter.next();
-            assertTrue(built.containsKey(entry.getKey()));
+            assertThat(built.containsKey(entry.getKey())).isTrue();
         }
     }
 
+    @Test
     public void testRemovesAnItemThroughIteration() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
@@ -239,20 +273,22 @@ public class FilePersistenceStrategyTest extends TestCase {
                 iter.remove();
             }
         }
-        assertFalse(strategy.containsKey("guilherme"));
+        assertThat(strategy.containsKey("guilherme")).isFalse();
     }
 
+    @Test
     public void testRewritesAFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
         strategy.put("guilherme", "anotherCuteString");
-        assertEquals("anotherCuteString", strategy.get("guilherme"));
+        assertThat(strategy.get("guilherme")).isEqualTo("anotherCuteString");
     }
 
+    @Test
     public void testPutReturnsTheOldValueWhenRewritingAFile() {
         final FilePersistenceStrategy<String, String> strategy = new FilePersistenceStrategy<String, String>(baseDir);
         strategy.put("guilherme", "aCuteString");
-        assertEquals("aCuteString", strategy.put("guilherme", "anotherCuteString"));
+        assertThat(strategy.put("guilherme", "anotherCuteString")).isEqualTo("aCuteString");
     }
 
 }

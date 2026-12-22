@@ -10,6 +10,8 @@
  */
 package com.thoughtworks.xstream.converters.extended;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 
@@ -17,6 +19,7 @@ abstract class AbstractActivationDataFlavorConverterTest extends AbstractAccepta
     
     protected abstract Object newActivationDataFlavor(String mimeType, String humanPresentableName, Class type);
 
+    @Test
     public void testMimeTypeOnly() {
         final String expected = ""
             + "<activation-data-flavor>\n"
@@ -26,6 +29,7 @@ abstract class AbstractActivationDataFlavorConverterTest extends AbstractAccepta
         assertBothWays(newActivationDataFlavor("application/x-junit", null, null), expected);
     }
 
+    @Test
     public void testMimeTypeAndRepresentation() {
         final String expected = ""
             + "<activation-data-flavor>\n"
@@ -36,6 +40,7 @@ abstract class AbstractActivationDataFlavorConverterTest extends AbstractAccepta
         assertBothWays(newActivationDataFlavor("application/x-junit", "JUnit", null), expected);
     }
 
+    @Test
     public void testWithAllArguments() {
         final String expected = ""
             + "<activation-data-flavor>\n"

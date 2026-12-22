@@ -12,6 +12,9 @@ package com.thoughtworks.xstream.core;
 
 import java.util.ArrayList;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.someobjects.WithNamedList;
 import com.thoughtworks.xstream.XStream;
@@ -20,11 +23,13 @@ import com.thoughtworks.xstream.XStream;
 public class ReferenceByIDMarshallingStrategyTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.setMode(XStream.ID_REFERENCES);
     }
 
+    @Test
     public void testIgnoresImplicitCollection() {
         xstream.alias("strings", WithNamedList.class);
         xstream.addImplicitCollection(WithNamedList.class, "things");
@@ -47,6 +52,7 @@ public class ReferenceByIDMarshallingStrategyTest extends AbstractAcceptanceTest
         public ArrayList<Object> list = new ArrayList<Object>();
     }
 
+    @Test
     public void testIgnoresImplicitCollectionAtAnyFieldPosition() {
         final List another = new List();
         another.o = new Object();

@@ -10,7 +10,11 @@
  */
 package com.thoughtworks.xstream.io.xml;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class StandardStaxReaderTest extends AbstractStaxReaderTest {
@@ -21,27 +25,32 @@ public class StandardStaxReaderTest extends AbstractStaxReaderTest {
     }
 
     @Override
-    protected HierarchicalStreamReader createReader(final String xml) throws Exception {
-        final String prefix = getName().endsWith("ISOControlCharactersInValue") ? XML_1_1_HEADER : "";
-        return super.createReader(prefix + xml);
-    }
-
-    @Override
     protected String getSpecialCharsInJavaNamesForXml10() {
         return super.getSpecialCharsInJavaNamesForXml10_4th();
     }
 
     @Override
+    @Test
+    public void testISOControlCharactersInValue() throws Exception {
+        final HierarchicalStreamReader xmlReader = createReader(XML_1_1_HEADER + "<string>hello&#x4;-&#x96;world</string>");
+        assertThat(xmlReader.getValue()).isEqualTo("hello\u0004-\u0096world");
+        xmlReader.close();
+    }
+
+    @Override
+    @Test
     public void testNullCharacterInValue() throws Exception {
         // not possible, null value is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInValue() throws Exception {
         // not possible, character is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInCDATA() throws Exception {
         // not possible, character is invalid in XML
     }

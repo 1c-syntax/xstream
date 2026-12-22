@@ -14,6 +14,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
@@ -37,6 +39,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         return xstream;
     }
 
+    @Test
     public void testAnnotation() {
         final String expected = ""
             + "<root>\n"
@@ -55,6 +58,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(implicitRoot, expected);
     }
 
+    @Test
     public void testAnnotationWithItemFieldName() {
         final String expected = ""
             + "<root>\n"
@@ -122,6 +126,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotationHandlesParameterizedTypes() {
         final String xml = ""
             + "<implicit>\n"
@@ -141,6 +146,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         private final Map<String, Code> map = new LinkedHashMap<>();
     }
 
+    @Test
     public void testWorksForTypesThatAreInterfaces() {
         final ParametrizedTypeIsInterface type = new ParametrizedTypeIsInterface();
         type.map.put("Windows", new Software("Microsoft", "Windows"));
@@ -166,6 +172,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanHandleUntypedCollections() {
         final Untyped untyped = new Untyped();
         final String xml = "" //

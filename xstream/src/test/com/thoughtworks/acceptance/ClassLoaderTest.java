@@ -15,12 +15,18 @@ import java.io.File;
 import java.net.URL;
 import java.net.URLClassLoader;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.mapper.CannotResolveClassException;
 import com.thoughtworks.xstream.testutil.TestFixtureJar;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class ClassLoaderTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testAllowsClassLoaderToBeOverriden() throws Exception {
         final String name = "com.thoughtworks.proxy.kit.SimpleReference";
         final String xml = "<com.thoughtworks.proxy.kit.SimpleReference/>";
@@ -29,7 +35,7 @@ public class ClassLoaderTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + CannotResolveClassException.class.getName() + " expected");
         } catch (final CannotResolveClassException e) {
-            assertEquals(name, e.getMessage());
+            assertThat(e.getMessage()).isEqualTo(name);
         }
 
         final File fixtureJar = TestFixtureJar.get();
@@ -43,13 +49,13 @@ public class ClassLoaderTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + CannotResolveClassException.class.getName() + " expected");
         } catch (final CannotResolveClassException e) {
-            assertEquals(name, e.getMessage());
+            assertThat(e.getMessage()).isEqualTo(name);
         }
 
         xstream = createXStream();
         xstream.setClassLoader(classLoader);
         xstream.allowTypes(name);
-        assertEquals(name, xstream.fromXML(xml).getClass().getName());
+        assertThat(xstream.fromXML(xml).getClass().getName()).isEqualTo(name);
 
         xstream = createXStream();
         xstream.allowTypes(name);
@@ -57,7 +63,7 @@ public class ClassLoaderTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + CannotResolveClassException.class.getName() + " expected");
         } catch (final CannotResolveClassException e) {
-            assertEquals(name, e.getMessage());
+            assertThat(e.getMessage()).isEqualTo(name);
         }
     }
 }

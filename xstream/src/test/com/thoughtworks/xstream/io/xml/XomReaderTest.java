@@ -13,11 +13,15 @@ package com.thoughtworks.xstream.io.xml;
 
 import java.io.StringReader;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 
 import nu.xom.Builder;
 import nu.xom.Document;
 import nu.xom.Element;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class XomReaderTest extends AbstractXMLReaderTest {
@@ -33,6 +37,7 @@ public class XomReaderTest extends AbstractXMLReaderTest {
         return super.getSpecialCharsInJavaNamesForXml10_4th();
     }
 
+    @Test
     public void testCanReadFromElementOfLargerDocument() throws Exception {
         final String xml = ""
             + "<big>"
@@ -46,45 +51,52 @@ public class XomReaderTest extends AbstractXMLReaderTest {
         final Element element = document.getRootElement().getFirstChildElement("small");
 
         try (final HierarchicalStreamReader xmlReader = new XomReader(element)) {
-            assertEquals("small", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("small");
             xmlReader.moveDown();
-            assertEquals("tiny", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("tiny");
         }
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalGeneralEntity() throws Exception {
         // No possibility to suppress support for external entities in XOM?
         // super.testIsXXEVulnerableWithExternalGeneralEntity();
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalParameterEntity() throws Exception {
         // No possibility to suppress support for external entities in XOM?
         // super.testIsXXEVulnerableWithExternalParameterEntity();
     }
 
     @Override
+    @Test
     public void testNullCharacterInValue() throws Exception {
         // Is not possible, null value is invalid in XML
     }
     
     @Override
+    @Test
     public void testSupportsFieldsWithSpecialCharsInXml11() throws Exception {
         // no support for XML 1.1
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInValue() throws Exception {
         // not possible, character is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInCDATA() throws Exception {
         // not possible, character is invalid in XML
     }
     
     @Override
+    @Test
     public void testISOControlCharactersInValue() throws Exception {
         // not possible, only supported in XML 1.1
     }

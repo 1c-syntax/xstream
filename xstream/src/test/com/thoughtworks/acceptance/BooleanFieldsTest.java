@@ -13,6 +13,8 @@ package com.thoughtworks.acceptance;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.basic.BooleanConverter;
 
 
@@ -33,6 +35,7 @@ public class BooleanFieldsTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testTrueFalseValues() {
         final List<Musican> jazzIcons = new ArrayList<>();
         jazzIcons.add(new Musican("Miles Davis", "jazz", false));
@@ -57,6 +60,7 @@ public class BooleanFieldsTest extends AbstractAcceptanceTest {
         assertBothWays(jazzIcons, expectedXml);
     }
 
+    @Test
     public void testYesNoValues() {
         final List<Musican> jazzIcons = new ArrayList<>();
         jazzIcons.add(new Musican("Miles Davis", "jazz", false));
@@ -82,6 +86,7 @@ public class BooleanFieldsTest extends AbstractAcceptanceTest {
         assertBothWays(jazzIcons, expectedXml);
     }
 
+    @Test
     public void testBinaryValues() {
         final List<Musican> jazzIcons = new ArrayList<>();
         jazzIcons.add(new Musican("Miles Davis", "jazz", false));

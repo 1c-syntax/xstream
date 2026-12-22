@@ -6,6 +6,10 @@
  * Created on 08. January 2014 by Joerg Schaible, factored out from SunUnsafeReflectionProviderTest
  */
 package com.thoughtworks.xstream.converters.reflection;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Offset.offset;
 
 public class SunLimitedUnsafeReflectionProviderTest extends AbstractReflectionProviderTest {
 
@@ -41,37 +45,38 @@ public class SunLimitedUnsafeReflectionProviderTest extends AbstractReflectionPr
 
     }
 
+    @Test
     public void testCanWriteFinalFields() {
         final WithFinalFields thingy = new WithFinalFields();
         reflectionProvider.writeField(thingy, "finalField", "zero", WithFinalFields.class);
-        assertEquals("zero", thingy.finalField);
+        assertThat(thingy.finalField).isEqualTo("zero");
 
         reflectionProvider.writeField(thingy, "finalInt", Integer.valueOf(1), WithFinalFields.class);
-        assertEquals(1, thingy.finalInt);
+        assertThat(thingy.finalInt).isEqualTo(1);
 
         reflectionProvider.writeField(thingy, "finalLong", Long.valueOf(2), WithFinalFields.class);
-        assertEquals(2, thingy.finalLong);
+        assertThat(thingy.finalLong).isEqualTo(2);
 
         reflectionProvider.writeField(thingy, "finalShort", Short.valueOf((short)3), WithFinalFields.class);
-        assertEquals(3, thingy.finalShort);
+        assertThat(thingy.finalShort).isEqualTo((short) 3);
 
         reflectionProvider.writeField(thingy, "finalChar", Character.valueOf('4'), WithFinalFields.class);
-        assertEquals('4', thingy.finalChar);
+        assertThat(thingy.finalChar).isEqualTo('4');
 
         reflectionProvider.writeField(thingy, "finalByte", Byte.valueOf((byte)5), WithFinalFields.class);
-        assertEquals(5, thingy.finalByte);
+        assertThat(thingy.finalByte).isEqualTo((byte) 5);
 
         reflectionProvider.writeField(thingy, "finalFloat", Float.valueOf((float)0.6), WithFinalFields.class);
-        assertEquals(0.6f, thingy.finalFloat, 0.0);
+        assertThat(thingy.finalFloat).isCloseTo(0.6f, offset(0.0f));
 
         reflectionProvider.writeField(thingy, "finalDouble", Double.valueOf(0.7), WithFinalFields.class);
-        assertEquals(0.7, thingy.finalDouble, 0.0);
+        assertThat(thingy.finalDouble).isCloseTo(0.7, offset(0.0));
 
         reflectionProvider.writeField(thingy, "finalBoolean", Boolean.valueOf(true), WithFinalFields.class);
-        assertEquals(true, thingy.finalBoolean);
+        assertThat(thingy.finalBoolean).isEqualTo(true);
 
         reflectionProvider.writeField(thingy, "finalBoolean", Boolean.valueOf(false), null);
-        assertEquals(false, thingy.finalBoolean);
+        assertThat(thingy.finalBoolean).isEqualTo(false);
     }
 
     protected static class Unistantiatable {
@@ -90,6 +95,7 @@ public class SunLimitedUnsafeReflectionProviderTest extends AbstractReflectionPr
         }
     }
 
+    @Test
     public void testCanInstantiateWithoutInitializer() {
         assertCanCreate(Unistantiatable.class);
     }

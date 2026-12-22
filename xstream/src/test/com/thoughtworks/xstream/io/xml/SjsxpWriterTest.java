@@ -10,31 +10,29 @@
  */
 package com.thoughtworks.xstream.io.xml;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestResult;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public final class SjsxpWriterTest extends AbstractStaxWriterTest {
     final static String className = "com.sun.xml.internal.stream.XMLOutputFactoryImpl";
 
-    public static Test suite() {
+    private static final boolean AVAILABLE = isAvailable();
+
+    @BeforeAll
+    static void assumeAvailable() {
+        Assumptions.assumeTrue(AVAILABLE, "optional dependency not available");
+    }
+
+    private static boolean isAvailable() {
+        // Only try to run this test case if the Sjsxp XMLOutputFactoryImpl is available
         try {
             Class.forName(className);
-            return new TestSuite(SjsxpWriterTest.class);
+            return true;
         } catch (final ClassNotFoundException e) {
-            return new TestCase(SjsxpWriterTest.class.getName() + ": not available") {
-
-                @Override
-                public int countTestCases() {
-                    return 1;
-                }
-
-                @Override
-                public void run(final TestResult result) {
-                }
-            };
+            return false;
         }
     }
 
@@ -49,7 +47,7 @@ public final class SjsxpWriterTest extends AbstractStaxWriterTest {
         expected = expected.replace("&#xa;", "\n");
         expected = expected.replace("&#x9;", "\t");
         expected = getXMLHeader() + expected;
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
     @Override

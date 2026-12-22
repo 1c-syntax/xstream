@@ -12,9 +12,13 @@ package com.thoughtworks.xstream.io.xml;
 
 import java.io.StringReader;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.HierarchicalStreamDriver;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class KXml2ReaderTest extends AbstractXMLReaderTest {
@@ -32,6 +36,7 @@ public class KXml2ReaderTest extends AbstractXMLReaderTest {
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalGeneralEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalGeneralEntity();

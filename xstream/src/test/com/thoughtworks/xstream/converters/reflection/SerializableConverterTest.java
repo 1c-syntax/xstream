@@ -16,16 +16,18 @@ import java.io.ObjectOutputStream;
 import java.io.ObjectStreamField;
 import java.io.Serializable;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class SerializableConverterTest extends TestCase {
+public class SerializableConverterTest {
 
     static class SimpleType extends StandardObject {
         private static final long serialVersionUID = 200707L;
@@ -57,6 +59,7 @@ public class SerializableConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testCanOmitFieldAtSerialization() {
         final XStream xstream = new XStream();
         xstream.alias("simple", SimpleType.class);
@@ -76,9 +79,10 @@ public class SerializableConverterTest extends TestCase {
         simple.setTwo("two");
 
         final String xml = xstream.toXML(simple);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
     }
 
+    @Test
     public void testCanOmitFieldAtDeserialization() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SimpleType.class);
@@ -100,7 +104,7 @@ public class SerializableConverterTest extends TestCase {
         simple.setOne("one");
 
         final SimpleType serialized = xstream.<SimpleType>fromXML(xml);
-        assertEquals(simple, serialized);
+        assertThat(serialized).isEqualTo(simple);
     }
 
     static class ExtendedType extends SimpleType {
@@ -124,6 +128,7 @@ public class SerializableConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testCanOmitInheritedFieldAtSerialization() {
         final XStream xstream = new XStream();
         xstream.alias("extended", ExtendedType.class);
@@ -150,9 +155,10 @@ public class SerializableConverterTest extends TestCase {
         extended.setThree("three");
 
         final String xml = xstream.toXML(extended);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
     }
 
+    @Test
     public void testCanOmitInheritedFieldAtDeserialization() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SimpleType.class, ExtendedType.class);
@@ -181,7 +187,7 @@ public class SerializableConverterTest extends TestCase {
         extended.setThree("three");
 
         final SimpleType serialized = xstream.<SimpleType>fromXML(xml);
-        assertEquals(extended, serialized);
+        assertThat(serialized).isEqualTo(extended);
     }
 
     public static class SimpleNamedFieldsType extends StandardObject implements Serializable {
@@ -225,6 +231,7 @@ public class SerializableConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testCanOmitNamedFieldAtSerialization() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SimpleNamedFieldsType.class);
@@ -245,9 +252,10 @@ public class SerializableConverterTest extends TestCase {
         simple.setTwo("two");
 
         final String xml = xstream.toXML(simple);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
     }
 
+    @Test
     public void testCanOmitNamedFieldAtDeserialization() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SimpleNamedFieldsType.class);
@@ -270,9 +278,10 @@ public class SerializableConverterTest extends TestCase {
         simple.setTwo("2");
 
         final SimpleNamedFieldsType serialized = (SimpleNamedFieldsType)xstream.fromXML(xml);
-        assertEquals(simple, serialized);
+        assertThat(serialized).isEqualTo(simple);
     }
 
+    @Test
     public void testCanAliasField() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SimpleType.class);
@@ -294,11 +303,12 @@ public class SerializableConverterTest extends TestCase {
         simple.setTwo("two");
 
         final String xml = xstream.toXML(simple);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
         final SimpleType serialized = xstream.<SimpleType>fromXML(xml);
-        assertEquals(simple, serialized);
+        assertThat(serialized).isEqualTo(simple);
     }
 
+    @Test
     public void testCanAliasNamedField() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SimpleNamedFieldsType.class);
@@ -320,9 +330,9 @@ public class SerializableConverterTest extends TestCase {
         simple.setTwo("two");
 
         final String xml = xstream.toXML(simple);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
         final SimpleNamedFieldsType serialized = xstream.<SimpleNamedFieldsType>fromXML(xml);
-        assertEquals(simple, serialized);
+        assertThat(serialized).isEqualTo(simple);
     }
 
     public static class SerializableType implements Serializable {
@@ -330,6 +340,7 @@ public class SerializableConverterTest extends TestCase {
         public Serializable serializable;
     }
 
+    @Test
     public void testCanHandleFieldsDeclaredWithSerializableInterface() {
         final XStream xstream = new XStream();
         xstream.allowTypes(SerializableType.class);
@@ -345,8 +356,8 @@ public class SerializableConverterTest extends TestCase {
         s.serializable = "String";
 
         final String xml = xstream.toXML(s);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
         final SerializableType serialized = xstream.<SerializableType>fromXML(xml);
-        assertEquals(s.serializable, serialized.serializable);
+        assertThat(serialized.serializable).isEqualTo(s.serializable);
     }
 }

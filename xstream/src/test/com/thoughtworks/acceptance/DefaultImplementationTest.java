@@ -16,6 +16,10 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.TimeZone;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
@@ -48,6 +52,7 @@ public class DefaultImplementationTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         TimeZoneChanger.change("GMT");
@@ -57,11 +62,13 @@ public class DefaultImplementationTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
         super.tearDown();
     }
 
+    @Test
     public void testArrayList() {
         final Farm farm = new Farm(100, "Old McDonald's");
         farm.add(new Animal("Cow"));
@@ -93,6 +100,7 @@ public class DefaultImplementationTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCustomDate() {
         final Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         cal.clear();

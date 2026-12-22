@@ -14,11 +14,14 @@ package com.thoughtworks.xstream.converters.extended;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 
 public class JavaMethodConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testSupportsPublicMethods() throws Exception {
         final Method method = AnIntClass.class.getDeclaredMethod("setValue", Integer.TYPE);
         final String expected = "<method>\n"
@@ -31,6 +34,7 @@ public class JavaMethodConverterTest extends AbstractAcceptanceTest {
         assertBothWays(method, expected);
     }
 
+    @Test
     public void testSupportsPrivateMethods() throws NoSuchMethodException {
         final Method method = AnIntClass.class.getDeclaredMethod("privateMethod");
         final String expected = "<method>\n"
@@ -41,6 +45,7 @@ public class JavaMethodConverterTest extends AbstractAcceptanceTest {
         assertBothWays(method, expected);
     }
 
+    @Test
     public void testSupportsConstructor() throws NoSuchMethodException {
         final Constructor<?> constructor = AnIntClass.class.getDeclaredConstructor(int.class);
         final String expected = "<constructor>\n"

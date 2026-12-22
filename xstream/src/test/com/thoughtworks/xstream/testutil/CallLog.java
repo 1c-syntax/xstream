@@ -11,7 +11,7 @@
  */
 package com.thoughtworks.xstream.testutil;
 
-import junit.framework.Assert;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class CallLog {
 
@@ -27,7 +27,7 @@ public class CallLog {
     }
 
     public void verify() {
-        Assert.assertEquals(expected.toString(), actual.toString());
+        assertThat(actual.toString()).isEqualTo(expected.toString());
         reset();
     }
 

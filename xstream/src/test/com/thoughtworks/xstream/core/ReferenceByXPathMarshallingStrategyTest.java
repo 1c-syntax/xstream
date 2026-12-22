@@ -18,6 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
@@ -28,10 +31,13 @@ import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.io.path.Path;
 import com.thoughtworks.xstream.mapper.Mapper;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("thing", Thing.class);
@@ -50,6 +56,7 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         }
     }
 
+    @Test
     public void testStoresReferencesUsingRelativeXPath() {
         xstream.setMode(XStream.XPATH_RELATIVE_REFERENCES);
 
@@ -76,6 +83,7 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         assertBothWays(list, expected);
     }
 
+    @Test
     public void testStoresReferencesUsingAbsoluteXPath() {
         xstream.setMode(XStream.XPATH_ABSOLUTE_REFERENCES);
 
@@ -115,7 +123,7 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         protected ReferenceByXPathUnmarshaller createUnmarshallingContext(final Object root,
                 final HierarchicalStreamReader reader, final ConverterLookup converterLookup, final Mapper mapper) {
 
-            assertNull("strategy can only make one unmarshaller", requestedUnmarshaller);
+            assertThat(requestedUnmarshaller).as("strategy can only make one unmarshaller").isNull();
             requestedUnmarshaller = (ReferenceByXPathUnmarshaller)super.createUnmarshallingContext(root, reader,
                 converterLookup, mapper);
             return requestedUnmarshaller;
@@ -125,13 +133,14 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         protected ReferenceByXPathMarshaller createMarshallingContext(final HierarchicalStreamWriter writer,
                 final ConverterLookup converterLookup, final Mapper mapper) {
 
-            assertNull("strategy can only make one marshaller", requestedMarshaller);
+            assertThat(requestedMarshaller).as("strategy can only make one marshaller").isNull();
             requestedMarshaller = (ReferenceByXPathMarshaller)super.createMarshallingContext(writer, converterLookup,
                 mapper);
             return requestedMarshaller;
         }
     }
 
+    @Test
     public void testDoNotKeepXPathMapForImmutablesOnMarshall() throws MalformedURLException {
         // configure XStream
         final CountingXPathStrategy marshallingStrategy = new CountingXPathStrategy();
@@ -148,10 +157,11 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         // assert
         final ObjectIdDictionary<?> trackedPathsOnMarshal = getReferences(marshallingStrategy.requestedMarshaller);
 
-        assertTrue(trackedPathsOnMarshal.containsId(list));
-        assertEquals(1, trackedPathsOnMarshal.size());
+        assertThat(trackedPathsOnMarshal.containsId(list)).isTrue();
+        assertThat(trackedPathsOnMarshal.size()).isEqualTo(1);
     }
 
+    @Test
     public void testDoNotKeepXPathMapForImmutablesOnUnmarshall() {
         // configure XStream
         final CountingXPathStrategy marshallingStrategy = new CountingXPathStrategy();
@@ -169,8 +179,8 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         // assert
         final Map<Path, Object> trackedPathsOnUnmarshal = getReferences(marshallingStrategy.requestedUnmarshaller);
 
-        assertTrue(trackedPathsOnUnmarshal.containsKey(new Path("/list")));
-        assertEquals(1, trackedPathsOnUnmarshal.size());
+        assertThat(trackedPathsOnUnmarshal.containsKey(new Path("/list"))).isTrue();
+        assertThat(trackedPathsOnUnmarshal.size()).isEqualTo(1);
     }
 
     public static class DomainType extends StandardObject {
@@ -182,6 +192,7 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         }
     }
 
+    @Test
     public void testDoesKeepXPathMapForBackwardsCompatibleImmutablesOnUnmarshall() {
         // configure XStream
         final CountingXPathStrategy marshallingStrategy = new CountingXPathStrategy();
@@ -204,10 +215,10 @@ public class ReferenceByXPathMarshallingStrategyTest extends AbstractAcceptanceT
         // assert
         final Map<Path, Object> trackedPathsOnUnmarshal = getReferences(marshallingStrategy.requestedUnmarshaller);
 
-        assertTrue(trackedPathsOnUnmarshal.containsKey(new Path("/list")));
-        assertTrue(trackedPathsOnUnmarshal.containsKey(new Path("/list/thing")));
-        assertTrue(trackedPathsOnUnmarshal.containsKey(new Path("/list/thing[2]")));
-        assertEquals(3, trackedPathsOnUnmarshal.size());
+        assertThat(trackedPathsOnUnmarshal.containsKey(new Path("/list"))).isTrue();
+        assertThat(trackedPathsOnUnmarshal.containsKey(new Path("/list/thing"))).isTrue();
+        assertThat(trackedPathsOnUnmarshal.containsKey(new Path("/list/thing[2]"))).isTrue();
+        assertThat(trackedPathsOnUnmarshal.size()).isEqualTo(3);
     }
 
     @SuppressWarnings("unchecked")

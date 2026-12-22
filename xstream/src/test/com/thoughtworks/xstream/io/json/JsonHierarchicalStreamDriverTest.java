@@ -30,13 +30,17 @@ import java.util.Set;
 import java.util.TimeZone;
 import java.util.TreeMap;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Original;
 import com.thoughtworks.acceptance.objects.OwnerOfExternalizable;
 import com.thoughtworks.acceptance.objects.Replaced;
 import com.thoughtworks.acceptance.objects.SomethingExternalizable;
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -45,12 +49,11 @@ import junit.framework.TestCase;
  * @author Paul Hammant
  * @author J&ouml;rg Schaible
  */
-public class JsonHierarchicalStreamDriverTest extends TestCase {
+public class JsonHierarchicalStreamDriverTest {
     protected XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream(createDriver());
     }
 
@@ -62,6 +65,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         return expected.replace('\'', '"');
     }
 
+    @Test
     public void testDoesNotSupportReader() {
         try {
             new JsonHierarchicalStreamDriver().createReader((Reader)null);
@@ -71,6 +75,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         }
     }
 
+    @Test
     public void testDoesNotSupportInputStream() {
         try {
             new JsonHierarchicalStreamDriver().createReader((InputStream)null);
@@ -80,6 +85,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         }
     }
 
+    @Test
     public void testCanMarshalSimpleTypes() {
 
         final String expected = normalizeExpectation(""
@@ -143,7 +149,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
 
         message.innerMessage = message2;
 
-        assertEquals(expected, xstream.toXML(message));
+        assertThat(xstream.toXML(message)).isEqualTo(expected);
     }
 
     public static class Message {
@@ -209,6 +215,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         + "\n"
         + expectedMenuEnd;
 
+    @Test
     public void testCanMarshalLists() {
 
         // This from http://www.json.org/example.html
@@ -218,9 +225,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
 
         final MenuWithList menu = new MenuWithList();
 
-        assertEquals(normalizeExpectation(expected), xstream.toXML(menu));
+        assertThat(xstream.toXML(menu)).isEqualTo(normalizeExpectation(expected));
     }
 
+    @Test
     public void testCanMarshalArrays() {
 
         xstream.alias("menu", MenuWithArray.class);
@@ -228,9 +236,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
 
         final MenuWithArray menu = new MenuWithArray();
 
-        assertEquals(normalizeExpectation(expected), xstream.toXML(menu));
+        assertThat(xstream.toXML(menu)).isEqualTo(normalizeExpectation(expected));
     }
 
+    @Test
     public void testCanMarshalSets() {
 
         // This from http://www.json.org/example.html
@@ -241,11 +250,11 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         final MenuWithSet menu = new MenuWithSet();
 
         final String json = xstream.toXML(menu);
-        assertTrue(json.startsWith(normalizeExpectation(expectedMenuStart)));
-        assertTrue(json.indexOf(expectedNew.replace('\'', '"')) > 0);
-        assertTrue(json.indexOf(expectedOpen.replace('\'', '"')) > 0);
-        assertTrue(json.indexOf(expectedClose.replace('\'', '"')) > 0);
-        assertTrue(json.endsWith(expectedMenuEnd.replace('\'', '"')));
+        assertThat(json.startsWith(normalizeExpectation(expectedMenuStart))).isTrue();
+        assertThat(json.indexOf(expectedNew.replace('\'', '"')) > 0).isTrue();
+        assertThat(json.indexOf(expectedOpen.replace('\'', '"')) > 0).isTrue();
+        assertThat(json.indexOf(expectedClose.replace('\'', '"')) > 0).isTrue();
+        assertThat(json.endsWith(expectedMenuEnd.replace('\'', '"'))).isTrue();
     }
 
     public static class MenuWithList {
@@ -309,6 +318,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
 
     }
 
+    @Test
     public void testCanMarshalTypesWithPrimitives() {
 
         // This also from http://www.expected.org/example.html
@@ -348,7 +358,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
 
         final Widget widget = new Widget();
 
-        assertEquals(expected, xstream.toXML(widget));
+        assertThat(xstream.toXML(widget)).isEqualTo(expected);
 
     }
 
@@ -385,6 +395,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         String onMouseUp = "sun1.opacity = (sun1.opacity / 100) * 90;";
     }
 
+    @Test
     public void testColor() {
         final Color color = Color.black;
         final String expected = normalizeExpectation("" //
@@ -394,9 +405,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  'blue': 0,\n"
             + "  'alpha': 255\n"
             + "}}");
-        assertEquals(expected, xstream.toXML(color));
+        assertThat(xstream.toXML(color)).isEqualTo(expected);
     }
 
+    @Test
     public void testDoesHandleQuotesAndEscapes() {
         final String[] strings = new String[]{"last\"", "\"first", "\"between\"", "around \"\" it", "back\\slash",};
         final String expected = normalizeExpectation(""
@@ -407,24 +419,28 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  'around \\\"\\\" it',\n"
             + "  'back\\\\slash'\n"
             + "]}");
-        assertEquals(expected, xstream.toXML(strings));
+        assertThat(xstream.toXML(strings)).isEqualTo(expected);
     }
 
+    @Test
     public void testDoesEscapeValuesAccordingRfc4627() {
         final String expected = normalizeExpectation("{'string': '\\u0000\\u0001\\u001f \uffee'}");
-        assertEquals(expected, xstream.toXML("\u0000\u0001\u001f\u0020\uffee"));
+        assertThat(xstream.toXML("\u0000\u0001\u001f\u0020\uffee")).isEqualTo(expected);
     }
 
+    @Test
     public void testSimpleInteger() {
         final String expected = normalizeExpectation("{'int': 123}");
-        assertEquals(expected, xstream.toXML(Integer.valueOf(123)));
+        assertThat(xstream.toXML(Integer.valueOf(123))).isEqualTo(expected);
     }
 
+    @Test
     public void testBracesAndSquareBracketsAreNotEscaped() {
         final String expected = normalizeExpectation("{'string': '..{}[],,'}");
-        assertEquals(expected, xstream.toXML("..{}[],,"));
+        assertThat(xstream.toXML("..{}[],,")).isEqualTo(expected);
     }
 
+    @Test
     public void testCanMarshalSimpleTypesWithNullMembers() {
         final Msg message = new Msg("hello");
         final Msg message2 = new Msg(null);
@@ -437,7 +453,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  'greeting': 'hello',\n"
             + "  'innerMessage': {}\n"
             + "}}");
-        assertEquals(expected, xstream.toXML(message));
+        assertThat(xstream.toXML(message)).isEqualTo(expected);
     }
 
     public static class Msg {
@@ -449,6 +465,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         }
     }
 
+    @Test
     public void testCanMarshalElementWithEmptyArray() {
         xstream.alias("element", ElementWithEmptyArray.class);
 
@@ -456,13 +473,14 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "{'element': {\n"
             + "  'array': []\n"
             + "}}");
-        assertEquals(expected, xstream.toXML(new ElementWithEmptyArray()));
+        assertThat(xstream.toXML(new ElementWithEmptyArray())).isEqualTo(expected);
     }
 
     public static class ElementWithEmptyArray {
         String[] array = new String[0];
     }
 
+    @Test
     public void testCanMarshalJavaMap() {
         final String entry1 = "" // entry 1
             + "  [\n"
@@ -489,9 +507,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + (idx1 < idx2 ? entry2 : entry1)
             + "\n" // no comma
             + "]}");
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
+    @Test
     public void testCanMarshalProperties() {
         final String entry1 = "" // entry 1
             + "  {\n"
@@ -518,13 +537,14 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + (idx1 < idx2 ? entry2 : entry1)
             + "\n" // no comma
             + "]}");
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
     final static class MapHolder<K, V> {
         private final Map<K, V> map = new HashMap<K, V>();
     }
 
+    @Test
     public void testCanMarshalNestedMap() {
         xstream.alias("holder", MapHolder.class);
         final String entry1 = "" // entry 1
@@ -554,13 +574,14 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "\n"
             + "  ]\n" // no comma
             + "}}");
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
     static class CollectionKeeper<E> {
         Collection<E> coll = new ArrayList<E>();
     }
 
+    @Test
     public void testIgnoresAttributeForCollectionMember() {
         xstream.alias("keeper", CollectionKeeper.class);
         final String expected = normalizeExpectation("" //
@@ -574,10 +595,11 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         final CollectionKeeper<String> holder = new CollectionKeeper<String>();
         holder.coll.add("one");
         holder.coll.add("two");
-        assertEquals(expected, xstream.toXML(holder));
+        assertThat(xstream.toXML(holder)).isEqualTo(expected);
     }
 
     // Writing attributes, the writer has no clue about their original type.
+    @Test
     public void testDoesWriteAttributesAsStringValues() {
         xstream.alias("window", Window.class);
         xstream.useAttributeFor("width", int.class);
@@ -592,7 +614,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         final Window window = new Window();
         window.title = "JUnit";
         window.name = null;
-        assertEquals(expected, xstream.toXML(window));
+        assertThat(xstream.toXML(window)).isEqualTo(expected);
     }
 
     static class Person {
@@ -602,6 +624,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         Map<String, String> titles = new TreeMap<String, String>();
     }
 
+    @Test
     public void testCanWriteEmbeddedCalendar() {
         xstream.alias("person", Person.class);
         final String expected = normalizeExpectation(""
@@ -631,7 +654,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         person.titles.put("1", "Mr");
         final List<Person> list = new ArrayList<Person>();
         list.add(person);
-        assertEquals(expected, xstream.toXML(list));
+        assertThat(xstream.toXML(list)).isEqualTo(expected);
     }
 
     static class SingleValue {
@@ -639,6 +662,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         URL url;
     }
 
+    @Test
     public void testSupportsAllConvertersWithASingleValue() throws MalformedURLException {
         xstream.alias("sv", SingleValue.class);
         final String expected = normalizeExpectation(""
@@ -650,7 +674,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         final SingleValue value = new SingleValue();
         value.l = 4711;
         value.url = new URL("http://localhost:8888");
-        assertEquals(expected, xstream.toXML(value));
+        assertThat(xstream.toXML(value)).isEqualTo(expected);
     }
 
     static class SystemAttributes {
@@ -659,6 +683,7 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
         Original original;
     }
 
+    @Test
     public void testWillWriteTagValueAsDefaultValueIfNecessary() {
         xstream.alias("sa", SystemAttributes.class);
         xstream.alias("original", Original.class);
@@ -682,9 +707,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  }\n"
             + "}}");
 
-        assertEquals(expected, xstream.toXML(sa));
+        assertThat(xstream.toXML(sa)).isEqualTo(expected);
     }
 
+    @Test
     public void testRealTypeIsHonoredWhenWritingTheValue() {
         xstream.alias("sa", SystemAttributes.class);
 
@@ -717,9 +743,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  }\n"
             + "]}");
 
-        assertEquals(expected, xstream.toXML(sa));
+        assertThat(xstream.toXML(sa)).isEqualTo(expected);
     }
 
+    @Test
     public void testCanMarshalExternalizable() {
         xstream.alias("ext", SomethingExternalizable.class);
 
@@ -732,9 +759,10 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  'XStream'\n"
             + "]}");
 
-        assertEquals(expected, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expected);
     }
 
+    @Test
     public void testCanMarshalEmbeddedExternalizable() {
         xstream.alias("owner", OwnerOfExternalizable.class);
 
@@ -750,6 +778,6 @@ public class JsonHierarchicalStreamDriverTest extends TestCase {
             + "  ]\n"
             + "}}");
 
-        assertEquals(expected, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expected);
     }
 }

@@ -10,17 +10,20 @@
  */
 package com.thoughtworks.xstream.converters;
 
+import java.util.StringTokenizer;
+
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.mapper.CannotResolveClassException;
 
-import junit.framework.TestCase;
-
-import java.util.StringTokenizer;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class ConversionExceptionTest extends TestCase {
+public class ConversionExceptionTest {
 
+    @Test
     public void testDebugMessageIsNotNested() {
         Exception ex = new CannotResolveClassException("JUnit");
         ConversionException innerEx = new ConversionException("Inner", ex);
@@ -32,9 +35,10 @@ public class ConversionExceptionTest extends TestCase {
                 ++ends;
             }
         }
-        assertEquals(1, ends);
+        assertThat(ends).isEqualTo(1);
     }
     
+    @Test
     public void testInfoRetainsOrder() {
         ConversionException ex = new ConversionException("Message");
         ex.add("1st", "first");
@@ -43,9 +47,9 @@ public class ConversionExceptionTest extends TestCase {
         StringTokenizer tokenizer = new StringTokenizer(ex.getMessage(), "\n\r");
         tokenizer.nextToken();
         tokenizer.nextToken();
-        assertEquals("message             : Message", tokenizer.nextToken());
-        assertEquals("1st                 : first", tokenizer.nextToken());
-        assertEquals("2nd                 : second", tokenizer.nextToken());
-        assertEquals("3rd                 : third", tokenizer.nextToken());
+        assertThat(tokenizer.nextToken()).isEqualTo("message             : Message");
+        assertThat(tokenizer.nextToken()).isEqualTo("1st                 : first");
+        assertThat(tokenizer.nextToken()).isEqualTo("2nd                 : second");
+        assertThat(tokenizer.nextToken()).isEqualTo("3rd                 : third");
     }
 }

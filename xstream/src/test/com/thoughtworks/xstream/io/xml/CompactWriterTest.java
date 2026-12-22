@@ -14,13 +14,19 @@ package com.thoughtworks.xstream.io.xml;
 import java.io.StringWriter;
 import java.io.Writer;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.core.util.QuickWriter;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class CompactWriterTest extends AbstractXMLWriterTest {
     private Writer buffer;
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         buffer = new StringWriter();
@@ -29,9 +35,10 @@ public class CompactWriterTest extends AbstractXMLWriterTest {
 
     @Override
     protected void assertXmlProducedIs(final String expected) {
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
+    @Test
     public void testXmlIsIndented() {
         writer.startNode("hello");
         writer.startNode("world");
@@ -51,6 +58,7 @@ public class CompactWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs(expected);
     }
 
+    @Test
     public void testEncodesFunnyXmlChars() {
         writer.startNode("tag");
         writer.setValue("hello & this isn't \"really\" <good>");
@@ -61,6 +69,7 @@ public class CompactWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs(expected);
     }
 
+    @Test
     public void testWriteTextAsCDATA() {
         writer = new CompactWriter(buffer) {
             @Override
@@ -80,6 +89,7 @@ public class CompactWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs(expected);
     }
 
+    @Test
     public void testAttributesCanBeWritten() {
         writer.startNode("tag");
         writer.addAttribute("hello", "world");

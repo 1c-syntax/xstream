@@ -14,7 +14,11 @@ import java.io.StringReader;
 
 import javax.xml.namespace.QName;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -38,6 +42,7 @@ public abstract class AbstractStaxReaderTest extends AbstractXMLReaderTest {
         return createDriver(qnameMap).createReader(new StringReader(xml));
     }
 
+    @Test
     public void testUsingDifferentNamespacesSameAliases() {
         final QNameMap qnameMap = new QNameMap();
         qnameMap.setDefaultNamespace("uri:outer");
@@ -54,26 +59,27 @@ public abstract class AbstractStaxReaderTest extends AbstractXMLReaderTest {
             + "</handler>";
 
         try (final HierarchicalStreamReader xmlReader = createReader(qnameMap, xml)) {
-            assertEquals("handler", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("handler");
             xmlReader.moveDown();
-            assertEquals("aStr", xmlReader.getNodeName());
-            assertEquals("foo", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("aStr");
+            assertThat(xmlReader.getValue()).isEqualTo("foo");
             xmlReader.moveUp();
             xmlReader.moveDown();
-            assertEquals("anInt", xmlReader.getNodeName());
-            assertEquals("42", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("anInt");
+            assertThat(xmlReader.getValue()).isEqualTo("42");
             xmlReader.moveUp();
             xmlReader.moveDown();
-            assertEquals("protocol", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("protocol");
             xmlReader.moveDown();
-            assertEquals("yField", xmlReader.getNodeName());
-            assertEquals("YField", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("yField");
+            assertThat(xmlReader.getValue()).isEqualTo("YField");
             xmlReader.moveUp();
             xmlReader.moveUp();
             xmlReader.moveUp();
         }
     }
 
+    @Test
     public void testNamespacesAtRoot() {
         final QNameMap qnameMap = new QNameMap();
         qnameMap.registerMapping(new QName("uri:outer", "root"), "root");
@@ -88,23 +94,24 @@ public abstract class AbstractStaxReaderTest extends AbstractXMLReaderTest {
             + "</root>";
 
         try (final HierarchicalStreamReader xmlReader = createReader(qnameMap, xml)) {
-            assertEquals("root", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("root");
             xmlReader.moveDown();
-            assertEquals("aStr", xmlReader.getNodeName());
-            assertEquals("foo", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("aStr");
+            assertThat(xmlReader.getValue()).isEqualTo("foo");
             xmlReader.moveUp();
             xmlReader.moveDown();
-            assertEquals("anInt", xmlReader.getNodeName());
-            assertEquals("42", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("anInt");
+            assertThat(xmlReader.getValue()).isEqualTo("42");
             xmlReader.moveUp();
             xmlReader.moveDown();
-            assertEquals("y", xmlReader.getNodeName());
-            assertEquals("?", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("y");
+            assertThat(xmlReader.getValue()).isEqualTo("?");
             xmlReader.moveUp();
             xmlReader.moveUp();
         }
     }
 
+    @Test
     public void testPrefixDefinitionsAreIgnoredWhenReadingXML() {
         final QNameMap qnameMap = new QNameMap();
         qnameMap.registerMapping(new QName("uri:outer", "root", "A"), "root");
@@ -119,18 +126,18 @@ public abstract class AbstractStaxReaderTest extends AbstractXMLReaderTest {
             + "</root>";
 
         try (final HierarchicalStreamReader xmlReader = createReader(qnameMap, xml)) {
-            assertEquals("root", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("root");
             xmlReader.moveDown();
-            assertEquals("aStr", xmlReader.getNodeName());
-            assertEquals("foo", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("aStr");
+            assertThat(xmlReader.getValue()).isEqualTo("foo");
             xmlReader.moveUp();
             xmlReader.moveDown();
-            assertEquals("anInt", xmlReader.getNodeName());
-            assertEquals("42", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("anInt");
+            assertThat(xmlReader.getValue()).isEqualTo("42");
             xmlReader.moveUp();
             xmlReader.moveDown();
-            assertEquals("y", xmlReader.getNodeName());
-            assertEquals("?", xmlReader.getValue());
+            assertThat(xmlReader.getNodeName()).isEqualTo("y");
+            assertThat(xmlReader.getValue()).isEqualTo("?");
             xmlReader.moveUp();
             xmlReader.moveUp();
         }

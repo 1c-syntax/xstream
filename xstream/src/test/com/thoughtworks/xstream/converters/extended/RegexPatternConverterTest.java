@@ -13,11 +13,14 @@ package com.thoughtworks.xstream.converters.extended;
 
 import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 
 public class RegexPatternConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testHandlesSimplePattern() {
         final Pattern root = Pattern.compile(".*");
         final String xml = ""//
@@ -28,6 +31,7 @@ public class RegexPatternConverterTest extends AbstractAcceptanceTest {
         assertBothWays(root, xml);
     }
 
+    @Test
     public void testHandlesPatternWithStartAndEnd() {
         final Pattern root = Pattern.compile("^[a-z0-9]{8}$");
         final String xml = "" //

@@ -14,6 +14,12 @@ package com.thoughtworks.xstream.io;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.SampleLists;
@@ -39,38 +45,22 @@ import com.thoughtworks.xstream.io.xml.Xpp3Driver;
 import com.thoughtworks.xstream.io.xml.XppDomDriver;
 import com.thoughtworks.xstream.io.xml.XppDriver;
 
-import junit.framework.Assert;
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 
-public class DriverEndToEndTestSuite extends TestSuite {
+public class DriverEndToEndTestSuite {
 
-    public static Test suite() {
-        return new DriverEndToEndTestSuite();
+    @ParameterizedTest(name = "{0}_Object")
+    @MethodSource("drivers")
+    void testObject(final String testName, final HierarchicalStreamDriver driver) {
+        testObject(driver);
     }
 
-    public DriverEndToEndTestSuite() {
-        super(DriverEndToEndTestSuite.class.getName());
-        addDriverTest(new BinaryStreamDriver());
-        addDriverTest(new Dom4JDriver());
-        addDriverTest(new DomDriver());
-        addDriverTest(new JDom2Driver());
-        addDriverTest(new KXml2DomDriver());
-        addDriverTest(new KXml2Driver());
-        addDriverTest(new StaxDriver());
-        addDriverTest(new StandardStaxDriver());
-        addDriverTest(new SimpleStaxDriver());
-        addDriverTest(new WstxDriver());
-        addDriverTest(new XomDriver());
-        addDriverTest(new MXParserDomDriver());
-        addDriverTest(new MXParserDriver());
-        addDriverTest(new Xpp3DomDriver());
-        addDriverTest(new Xpp3Driver());
-        addDriverTest(new XppDomDriver());
-        addDriverTest(new XppDriver());
-        addDriverTest(new JettisonMappedXmlDriver());
+    @ParameterizedTest(name = "{0}_Stream")
+    @MethodSource("drivers")
+    void testStream(final String testName, final HierarchicalStreamDriver driver) {
+        testStream(driver);
     }
 
     private void testObject(final HierarchicalStreamDriver driver) {
@@ -99,7 +89,7 @@ public class DriverEndToEndTestSuite extends TestSuite {
         xstream.toXML(in, buffer);
         final Object out = xstream.fromXML(new ByteArrayInputStream(buffer.toByteArray()));
 
-        Assert.assertEquals(in, out);
+        assertThat(out).isEqualTo(in);
     }
 
     private void testStream(final HierarchicalStreamDriver driver) {
@@ -118,45 +108,56 @@ public class DriverEndToEndTestSuite extends TestSuite {
         writer.close();
 
         final HierarchicalStreamReader reader = driver.createReader(new ByteArrayInputStream(buffer.toByteArray()));
-        Assert.assertEquals("root", reader.getNodeName());
-        Assert.assertTrue(reader.hasMoreChildren());
+        assertThat(reader.getNodeName()).isEqualTo("root");
+        assertThat(reader.hasMoreChildren()).isTrue();
         reader.moveDown();
-        Assert.assertEquals("child1", reader.getNodeName());
-        Assert.assertEquals(0, reader.getAttributeCount());
-        Assert.assertNull(reader.getAttribute("foo"));
-        Assert.assertTrue(reader.hasMoreChildren());
+        assertThat(reader.getNodeName()).isEqualTo("child1");
+        assertThat(reader.getAttributeCount()).isEqualTo(0);
+        assertThat(reader.getAttribute("foo")).isNull();
+        assertThat(reader.hasMoreChildren()).isTrue();
         reader.moveUp();
-        Assert.assertTrue(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isTrue();
         reader.moveDown();
-        Assert.assertEquals("child2", reader.getNodeName());
-        Assert.assertEquals(1, reader.getAttributeCount());
-        Assert.assertEquals("a", reader.getAttribute("A"));
-        Assert.assertNull(reader.getAttribute("foo"));
+        assertThat(reader.getNodeName()).isEqualTo("child2");
+        assertThat(reader.getAttributeCount()).isEqualTo(1);
+        assertThat(reader.getAttribute("A")).isEqualTo("a");
+        assertThat(reader.getAttribute("foo")).isNull();
         // Assert.assertNull(reader.getAttribute(1));
         // Assert.assertNull(reader.getAttributeName(1));
-        Assert.assertFalse(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isFalse();
         reader.moveUp();
-        Assert.assertFalse(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isFalse();
         reader.close();
     }
 
-    private void addDriverTest(final HierarchicalStreamDriver driver) {
-        final String testName = getShortName(driver);
-        addTest(new TestCase(testName + "_Object") {
-            @Override
-            protected void runTest() throws Throwable {
-                testObject(driver);
-            }
-        });
-        addTest(new TestCase(testName + "_Stream") {
-            @Override
-            protected void runTest() throws Throwable {
-                testStream(driver);
-            }
-        });
+    private static Stream<Arguments> drivers() {
+        final List<HierarchicalStreamDriver> driverList = new ArrayList<>();
+        driverList.add(new BinaryStreamDriver());
+        driverList.add(new Dom4JDriver());
+        driverList.add(new DomDriver());
+        driverList.add(new JDom2Driver());
+        driverList.add(new KXml2DomDriver());
+        driverList.add(new KXml2Driver());
+        driverList.add(new StaxDriver());
+        driverList.add(new StandardStaxDriver());
+        driverList.add(new SimpleStaxDriver());
+        driverList.add(new WstxDriver());
+        driverList.add(new XomDriver());
+        driverList.add(new MXParserDomDriver());
+        driverList.add(new MXParserDriver());
+        driverList.add(new Xpp3DomDriver());
+        driverList.add(new Xpp3Driver());
+        driverList.add(new XppDomDriver());
+        driverList.add(new XppDriver());
+        driverList.add(new JettisonMappedXmlDriver());
+        final List<Arguments> result = new ArrayList<>();
+        for (final HierarchicalStreamDriver driver : driverList) {
+            result.add(arguments(getShortName(driver), driver));
+        }
+        return result.stream();
     }
 
-    private String getShortName(final HierarchicalStreamDriver driver) {
+    private static String getShortName(final HierarchicalStreamDriver driver) {
         String result = driver.getClass().getName();
         result = result.substring(result.lastIndexOf('.') + 1);
         return result;

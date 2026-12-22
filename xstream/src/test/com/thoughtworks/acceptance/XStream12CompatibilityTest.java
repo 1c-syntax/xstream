@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.OpenSourceSoftware;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
@@ -27,6 +29,8 @@ import com.thoughtworks.xstream.core.ReferenceByXPathUnmarshaller;
 import com.thoughtworks.xstream.core.TreeUnmarshaller;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.mapper.Mapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -55,6 +59,7 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanDeserializeHiddenFieldsWithSameTypeWrittenWithXStream11() {
         xstream.alias("parent", ParentClass.class);
         xstream.alias("child", ChildClass.class);
@@ -66,7 +71,7 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
             + "</child>";
 
         final ChildClass child = (ChildClass)xstream.fromXML(in);
-        assertEquals("PARENT/CHILD", child.toString());
+        assertThat(child.toString()).isEqualTo("PARENT/CHILD");
     }
 
     public static class ParentA extends StandardObject {
@@ -87,6 +92,7 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanDeserializeHiddenFieldsWithDifferentTypeWrittenWithXStream11() {
         xstream.alias("child-a", ChildA.class);
         xstream.alias("parent-a", ParentA.class);
@@ -104,10 +110,11 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
             + "</child-a>";
 
         final ChildA childA = (ChildA)xstream.fromXML(expected);
-        assertEquals("world", childA.getChildStuff().get("hello"));
-        assertEquals("foo", childA.getParentStuff().iterator().next());
+        assertThat(childA.getChildStuff().get("hello")).isEqualTo("world");
+        assertThat(childA.getParentStuff().iterator().next()).isEqualTo("foo");
     }
 
+    @Test
     public void testCanWriteInheritanceHierarchiesInOldOrder() {
         xstream = new XStream(new PureJavaReflectionProvider(new FieldDictionary(new XStream12FieldKeySorter())));
         final OpenSourceSoftware openSourceSoftware = new OpenSourceSoftware("apache", "geronimo", "license");
@@ -118,7 +125,7 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
             + "</oss>";
 
         xstream.alias("oss", OpenSourceSoftware.class);
-        assertEquals(xml, xstream.toXML(openSourceSoftware));
+        assertThat(xstream.toXML(openSourceSoftware)).isEqualTo(xml);
     }
 
     private final class XStream12ReferenceByXPathUnmarshaller extends ReferenceByXPathUnmarshaller {
@@ -130,6 +137,7 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanReadXmlUnfriendlyXPathReferences() {
         xstream.setMarshallingStrategy(new ReferenceByXPathMarshallingStrategy(
             ReferenceByXPathMarshallingStrategy.RELATIVE) {
@@ -152,10 +160,10 @@ public class XStream12CompatibilityTest extends AbstractAcceptanceTest {
             + "</list>";
 
         final List<Object> list = xstream.fromXML(xml);
-        assertEquals(4, list.size());
-        assertSame(list.get(0), list.get(1));
-        assertEquals("foo", list.get(0).toString());
-        assertSame(list.get(2), list.get(3));
-        assertEquals("bar", list.get(2).toString());
+        assertThat(list.size()).isEqualTo(4);
+        assertThat(list.get(1)).isSameAs(list.get(0));
+        assertThat(list.get(0).toString()).isEqualTo("foo");
+        assertThat(list.get(3)).isSameAs(list.get(2));
+        assertThat(list.get(2).toString()).isEqualTo("bar");
     }
 }

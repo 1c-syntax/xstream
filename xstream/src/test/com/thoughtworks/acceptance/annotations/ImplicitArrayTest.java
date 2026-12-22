@@ -10,6 +10,8 @@
  */
 package com.thoughtworks.acceptance.annotations;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
@@ -31,6 +33,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         return xstream;
     }
 
+    @Test
     public void testAnnotation() {
         String expected = ""
             + "<root>\n"
@@ -44,6 +47,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(implicitRoot, expected);
     }
 
+    @Test
     public void testAnnotationWithItemFieldName() {
         String expected = ""
             + "<root>\n"
@@ -88,6 +92,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotationHandlesParameterizedComponentTypes() {
         String xml = ""
             + "<component>\n"
@@ -119,6 +124,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
     	private Point[] points;
     }
     
+    @Test
     public void testCanHandleVariantArrays()
 	{
 		VariantArray array = new VariantArray();
@@ -142,6 +148,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         private char[] chars;
     }
 
+    @Test
     public void testWorksForTypesThatArePrimitiveArrays() {
         PrimitiveArrays type = new PrimitiveArrays();
         type.chars = new char[]{'f', 'o', 'o'};

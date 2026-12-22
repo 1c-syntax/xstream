@@ -10,12 +10,17 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConverterLookup;
 import com.thoughtworks.xstream.core.ReferenceByIdMarshaller;
 import com.thoughtworks.xstream.core.ReferenceByIdMarshallingStrategy;
 import com.thoughtworks.xstream.core.TreeMarshaller;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.mapper.Mapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class BeanIDCircularReferenceTest extends AbstractReferenceTest {
@@ -48,12 +53,14 @@ public class BeanIDCircularReferenceTest extends AbstractReferenceTest {
 
     // inherits test from superclass
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         marshallingStrategy = new ReferenceByFirstnameMarshallingStrategy();
         xstream.setMarshallingStrategy(marshallingStrategy);
     }
 
+    @Test
     public void testCircularReferenceXml() {
         final Person bob = new Person("bob");
         final Person jane = new Person("jane");
@@ -69,9 +76,10 @@ public class BeanIDCircularReferenceTest extends AbstractReferenceTest {
             + "  </likes>\n"
             + "</person>";
 
-        assertEquals(expected, xstream.toXML(bob));
+        assertThat(xstream.toXML(bob)).isEqualTo(expected);
     }
 
+    @Test
     public void testCircularReferenceToSelfXml() {
         final Person bob = new Person("bob");
         bob.likes = bob;
@@ -82,9 +90,10 @@ public class BeanIDCircularReferenceTest extends AbstractReferenceTest {
             + "  <likes reference=\"bob\"/>\n"
             + "</person>";
 
-        assertEquals(expected, xstream.toXML(bob));
+        assertThat(xstream.toXML(bob)).isEqualTo(expected);
     }
 
+    @Test
     public void testCanAvoidMemberIfUsedAsId() throws Exception {
         xstream.omitField(Person.class, "firstname");
 
@@ -100,7 +109,7 @@ public class BeanIDCircularReferenceTest extends AbstractReferenceTest {
             + "  </likes>\n"
             + "</person>";
 
-        assertEquals(expected, xstream.toXML(bob));
+        assertThat(xstream.toXML(bob)).isEqualTo(expected);
 
         // new XStream instance, since marshal and unmarshal is asymmetric
         xstream = createXStream();
@@ -109,11 +118,12 @@ public class BeanIDCircularReferenceTest extends AbstractReferenceTest {
         xstream.aliasField("id", Person.class, "firstname");
 
         final Person bobAgain = xstream.fromXML(expected);
-        assertEquals("bob", bobAgain.firstname);
-        assertEquals("jane", bobAgain.likes.firstname);
+        assertThat(bobAgain.firstname).isEqualTo("bob");
+        assertThat(bobAgain.likes.firstname).isEqualTo("jane");
     }
 
     @Override
+    @Test
     public void testReplacedReference() {
         final String expectedXml = ""
             + "<element id=\"parent\">\n"

@@ -11,11 +11,14 @@
  */
 package com.thoughtworks.xstream.core.util;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class ObjectIdDictionaryTest extends TestCase {
+public class ObjectIdDictionaryTest {
 
+    @Test
     public void testMapsIdsToObjectReferences() {
         final ObjectIdDictionary<String> dict = new ObjectIdDictionary<String>();
         final Object a = new Object();
@@ -24,11 +27,12 @@ public class ObjectIdDictionaryTest extends TestCase {
         dict.associateId(a, "id a");
         dict.associateId(b, "id b");
         dict.associateId(c, "id c");
-        assertEquals("id a", dict.lookupId(a));
-        assertEquals("id b", dict.lookupId(b));
-        assertEquals("id c", dict.lookupId(c));
+        assertThat(dict.lookupId(a)).isEqualTo("id a");
+        assertThat(dict.lookupId(b)).isEqualTo("id b");
+        assertThat(dict.lookupId(c)).isEqualTo("id c");
     }
 
+    @Test
     public void testTreatsObjectsThatAreEqualButNotSameInstanceAsDifferentReference() {
         final ObjectIdDictionary<String> dict = new ObjectIdDictionary<String>();
         // Намеренно конструкторы: два РАЗНЫХ объекта Integer (разная identity),
@@ -37,17 +41,18 @@ public class ObjectIdDictionaryTest extends TestCase {
         final Integer b = new Integer(3);
         dict.associateId(a, "id a");
         dict.associateId(b, "id b");
-        assertEquals("id a", dict.lookupId(a));
-        assertEquals("id b", dict.lookupId(b));
+        assertThat(dict.lookupId(a)).isEqualTo("id a");
+        assertThat(dict.lookupId(b)).isEqualTo("id b");
     }
 
+    @Test
     public void testEntriesAreGarbageCollected() throws InterruptedException {
         final ObjectIdDictionary<String> dict = new ObjectIdDictionary<String>();
 
         int counter = 0;
         for (; counter < 1000; ++counter) {
             final String s = new String("JUnit " + counter); // enforce new object
-            assertFalse("Failed in (" + counter + ")", dict.containsId(s));
+            assertThat(dict.containsId(s)).as("Failed in (" + counter + ")").isFalse();
             dict.associateId(s, "X");
             if (counter % 50 == 49) {
                 System.gc();
@@ -55,6 +60,7 @@ public class ObjectIdDictionaryTest extends TestCase {
             }
         }
         final int size = dict.size();
-        assertTrue("Dictionary did not shrink; " + counter + " distinct objects; " + size + " size", dict.size() < 250);
+        assertThat(dict.size() < 250).as("Dictionary did not shrink; " + counter + " distinct objects; " + size
+            + " size").isTrue();
     }
 }

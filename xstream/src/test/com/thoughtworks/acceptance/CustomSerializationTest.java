@@ -17,11 +17,15 @@ import java.io.ObjectOutputStream;
 import java.io.ObjectStreamField;
 import java.io.Serializable;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Hardware;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.reflection.PureJavaReflectionProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class CustomSerializationTest extends AbstractAcceptanceTest {
@@ -63,6 +67,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testWritesCustomFieldsToStream() {
         final ObjectWithCustomSerialization obj = new ObjectWithCustomSerialization(1, 2, "hello", new Software("tw",
             "xs"));
@@ -150,6 +155,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testIncludesCompleteClassHierarchyWhenParentAndChildHaveSerializationMethods() {
         final Child child = new Child(1, 2, 3, 10, 20, 30);
         xstream.alias("child", Child.class);
@@ -189,6 +195,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testIncludesCompleteClassHierarchyWhenOnlyParentHasSerializationMethods() {
         final Child2 child = new Child2(1, 2, 3, 20);
         xstream.alias("child2", Child2.class);
@@ -245,6 +252,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCustomSerializationWithoutDefaultReadAndWriteObject() {
         xstream = new XStream(new PureJavaReflectionProvider());
         setupSecurity(xstream);
@@ -289,6 +297,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testSupportsSubclassesOfClassesThatAlreadyHaveConverters() {
         final MyDate in = new MyDate(1234567890);
         final String xml = xstream.toXML(in);
@@ -338,6 +347,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testAllowsNamedFields() {
         final ObjectWithNamedFields obj = new ObjectWithNamedFields();
         obj.name = "Joe";
@@ -370,6 +380,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
         assertBothWays(obj, expectedXml);
     }
 
+    @Test
     public void testUsesDefaultIfNamedFieldNotFound() {
         xstream.alias("with-named-fields", ObjectWithNamedFields.class);
         xstream.alias("software", Software.class);
@@ -391,11 +402,12 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
             + "</with-named-fields>";
 
         final ObjectWithNamedFields result = (ObjectWithNamedFields)xstream.fromXML(inputXml);
-        assertEquals(-1, result.number);
-        assertEquals("unknown", result.name);
-        assertEquals(new Software("tw", "xs"), result.someSoftware);
+        assertThat(result.number).isEqualTo(-1);
+        assertThat(result.name).isEqualTo("unknown");
+        assertThat(result.someSoftware).isEqualTo(new Software("tw", "xs"));
     }
 
+    @Test
     public void testCustomStreamWithNestedCustomStream() {
         final ObjectWithNamedFields outer = new ObjectWithNamedFields();
         outer.name = "Joe";
@@ -458,6 +470,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testObjectWithCallToDefaultWriteButNoDefaultFields() {
         xstream.alias("x", NoDefaultFields.class);
 
@@ -471,6 +484,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
         assertBothWays(new NoDefaultFields(77), expectedXml);
     }
 
+    @Test
     public void testMaintainsBackwardsCompatabilityWithXStream1_1_0FieldFormat() {
         final ObjectWithNamedFields outer = new ObjectWithNamedFields();
         outer.name = "Joe";
@@ -507,7 +521,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
             + "  </with-named-fields>\n"
             + "</with-named-fields>";
 
-        assertEquals(outer, xstream.fromXML(oldFormatOfXml));
+        assertThat(xstream.<ObjectWithNamedFields>fromXML(oldFormatOfXml)).isEqualTo(outer);
     }
 
     public static class ObjectWithNamedThatMatchRealFields extends StandardObject implements Serializable {
@@ -530,6 +544,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testSupportsWritingFieldsForObjectsThatDoNotExplicitlyDefineThem() {
         xstream.alias("an-object", ObjectWithNamedThatMatchRealFields.class);
 
@@ -569,6 +584,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testSupportsGetFieldsWithoutPutFields() {
         xstream.alias("an-object", ObjectThatReadsCustomFieldsButDoesNotWriteThem.class);
 
@@ -608,6 +624,7 @@ public class CustomSerializationTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testSupportsPutFieldsWithoutGetFields() {
         xstream.alias("an-object", ObjectThatWritesCustomFieldsButDoesNotReadThem.class);
 

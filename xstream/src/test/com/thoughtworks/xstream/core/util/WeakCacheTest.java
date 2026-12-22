@@ -23,39 +23,43 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.xstream.testutil.TestFixtureJar;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class WeakCacheTest extends TestCase {
+public class WeakCacheTest {
 
+    @Test
     public void testIsAMap() {
         final Map<String, String> map = new WeakCache<String, String>();
-        assertEquals(0, map.size());
-        assertNull(map.put("key", "value"));
-        assertEquals(1, map.size());
-        assertEquals("value", map.get("key"));
-        assertTrue(map.containsKey(new String("key")));
-        assertTrue(map.containsValue(new String("value")));
-        assertEquals("value", map.values().iterator().next());
-        assertEquals("key", map.keySet().iterator().next());
-        assertEquals("value", map.entrySet().iterator().next().getValue());
-        assertEquals("key", map.entrySet().iterator().next().getKey());
-        assertEquals("value", map.put("key", "test"));
+        assertThat(map.size()).isEqualTo(0);
+        assertThat(map.put("key", "value")).isNull();
+        assertThat(map.size()).isEqualTo(1);
+        assertThat(map.get("key")).isEqualTo("value");
+        assertThat(map.containsKey(new String("key"))).isTrue();
+        assertThat(map.containsValue(new String("value"))).isTrue();
+        assertThat(map.values().iterator().next()).isEqualTo("value");
+        assertThat(map.keySet().iterator().next()).isEqualTo("key");
+        assertThat(map.entrySet().iterator().next().getValue()).isEqualTo("value");
+        assertThat(map.entrySet().iterator().next().getKey()).isEqualTo("key");
+        assertThat(map.put("key", "test")).isEqualTo("value");
         final Map<String, String> copy = new HashMap<String, String>(map);
-        assertEquals("test", map.remove("key"));
-        assertEquals(0, map.size());
+        assertThat(map.remove("key")).isEqualTo("test");
+        assertThat(map.size()).isEqualTo(0);
         map.putAll(copy);
-        assertEquals(1, map.size());
-        assertEquals("test", map.get("key"));
+        assertThat(map.size()).isEqualTo(1);
+        assertThat(map.get("key")).isEqualTo("test");
         map.clear();
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 
+    @Test
     public void testEntriesAreRemovedIfKeyIsGarbageCollected() throws InterruptedException {
         String key = new String("key");
         final ReferenceQueue<String> refQueue = new ReferenceQueue<String>();
@@ -68,13 +72,15 @@ public class WeakCacheTest extends TestCase {
         int i = 0;
         while (refQueue.poll() == null) {
             ref.get(); // always null
-            assertTrue("Key still alive even after " + i + " forced garbage collections", i++ < 5);
+            assertThat(i < 5).as("Key still alive even after " + i + " forced garbage collections").isTrue();
+            i++;
             Thread.sleep(10);
             System.gc();
         }
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 
+    @Test
     public void testSelfReferencingEntriesAreRemovedIfKeyIsGarbageCollected() throws InterruptedException {
         String key = new String("key");
         final ReferenceQueue<String> refQueue = new ReferenceQueue<String>();
@@ -87,13 +93,15 @@ public class WeakCacheTest extends TestCase {
         int i = 0;
         while (refQueue.poll() == null) {
             ref.get(); // always null
-            assertTrue("Key still alive even after " + i + " forced garbage collections", i++ < 5);
+            assertThat(i < 5).as("Key still alive even after " + i + " forced garbage collections").isTrue();
+            i++;
             Thread.sleep(10);
             System.gc();
         }
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 
+    @Test
     public void testEntriesAreRemovedIfValueIsGarbageCollected() throws InterruptedException {
         String value = new String("value");
         final ReferenceQueue<String> refQueue = new ReferenceQueue<String>();
@@ -106,13 +114,15 @@ public class WeakCacheTest extends TestCase {
         int i = 0;
         while (refQueue.poll() == null) {
             ref.get(); // always null
-            assertTrue("Value still alive even after " + i + " forced garbage collections", i++ < 5);
+            assertThat(i < 5).as("Value still alive even after " + i + " forced garbage collections").isTrue();
+            i++;
             Thread.sleep(10);
             System.gc();
         }
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 
+    @Test
     public void testSelfReferencingEntriesAreRemovedIfValueIsGarbageCollected() throws InterruptedException {
         final String key = new String("key");
         Set<String> value = Collections.singleton(key);
@@ -126,13 +136,15 @@ public class WeakCacheTest extends TestCase {
         int i = 0;
         while (refQueue.poll() == null) {
             ref.get(); // always null
-            assertTrue("Value still alive even after " + i + " forced garbage collections", i++ < 5);
+            assertThat(i < 5).as("Value still alive even after " + i + " forced garbage collections").isTrue();
+            i++;
             Thread.sleep(10);
             System.gc();
         }
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 
+    @Test
     public void testSelfReferencingEntriesWithObjectsFromPermSpace() throws Exception {
         final File fixtureJar = TestFixtureJar.get();
         @SuppressWarnings("resource")
@@ -162,9 +174,10 @@ public class WeakCacheTest extends TestCase {
         }
         // wanted is 1 :-/
         // assertEquals(1, map.size());
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 
+    @Test
     public void testCanUseDifferentMapImplementation() throws InterruptedException {
         String value = new String("value");
         final ReferenceQueue<String> refQueue = new ReferenceQueue<String>();
@@ -177,10 +190,11 @@ public class WeakCacheTest extends TestCase {
         int i = 0;
         while (refQueue.poll() == null) {
             ref.get(); // always null
-            assertTrue("Value still alive even after " + i + " forced garbage collections", i++ < 5);
+            assertThat(i < 5).as("Value still alive even after " + i + " forced garbage collections").isTrue();
+            i++;
             Thread.sleep(10);
             System.gc();
         }
-        assertEquals(0, map.size());
+        assertThat(map.size()).isEqualTo(0);
     }
 }

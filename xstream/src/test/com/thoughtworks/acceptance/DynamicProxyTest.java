@@ -14,9 +14,13 @@ package com.thoughtworks.acceptance;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.SampleDynamicProxy;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.security.ProxyTypePermission;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class DynamicProxyTest extends AbstractAcceptanceTest {
@@ -31,6 +35,7 @@ public class DynamicProxyTest extends AbstractAcceptanceTest {
         xstream.addPermission(ProxyTypePermission.PROXIES);
     }
 
+    @Test
     public void testCanBeMarshaled() {
         assertBothWays(SampleDynamicProxy.newInstance(), ""
             + "<dynamic-proxy>\n"
@@ -42,6 +47,7 @@ public class DynamicProxyTest extends AbstractAcceptanceTest {
             + "</dynamic-proxy>");
     }
 
+    @Test
     public void testAsFieldMember() {
         final ClassWithProxyMember expected = new ClassWithProxyMember();
         expected.one = (SampleDynamicProxy.InterfaceOne)SampleDynamicProxy.newInstance();
@@ -60,6 +66,7 @@ public class DynamicProxyTest extends AbstractAcceptanceTest {
             + "</with-proxy>");
     }
 
+    @Test
     public void testTypeCanBeAliased() {
         xstream.aliasType("one", SampleDynamicProxy.InterfaceOne.class);
         xstream.alias("two", SampleDynamicProxy.InterfaceTwo.class);
@@ -72,9 +79,10 @@ public class DynamicProxyTest extends AbstractAcceptanceTest {
             + "    <aField class=\"string\">hello</aField>\n"
             + "  </handler>\n"
             + "</one>";
-        assertEquals(expected, xstream.toXML(SampleDynamicProxy.newInstance()));
+        assertThat(xstream.toXML(SampleDynamicProxy.newInstance())).isEqualTo(expected);
     }
 
+    @Test
     public void testCanBeReferenced() {
         final List<Object> list = new ArrayList<>();
         final Object proxy = SampleDynamicProxy.newInstance(list);

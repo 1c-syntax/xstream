@@ -28,6 +28,8 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.MarshallingStrategy;
@@ -43,6 +45,9 @@ import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.io.xml.PrettyPrintWriter;
 import com.thoughtworks.xstream.mapper.Mapper;
 import com.thoughtworks.xstream.testutil.CallLog;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
@@ -62,6 +67,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testReadAndWriteMultipleObjectsInOneStream() {
         xstream.alias("person", Person.class);
         final StringWriter buffer = new StringWriter();
@@ -75,7 +81,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         writer.endNode();
         writer.close();
 
-        assertEquals(""
+        assertThat(buffer.toString()).isEqualTo(""
             + "<people>\n"
             + "  <person>\n"
             + "    <firstName>Postman</firstName>\n"
@@ -89,32 +95,33 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
             + "    <firstName>Tinky</firstName>\n"
             + "    <lastName>Winky</lastName>\n"
             + "  </person>\n"
-            + "</people>", buffer.toString());
+            + "</people>");
 
         // deserialize
         final HierarchicalStreamReader reader = DefaultDriver
             .create()
             .createReader(new StringReader(buffer.toString()));
 
-        assertTrue("should be another object to read (1)", reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).as("should be another object to read (1)").isTrue();
         reader.moveDown();
-        assertEquals(new Person("Postman", "Pat"), xstream.unmarshal(reader));
+        assertThat(xstream.<Person>unmarshal(reader)).isEqualTo(new Person("Postman", "Pat"));
         reader.moveUp();
 
-        assertTrue("should be another object to read (2)", reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).as("should be another object to read (2)").isTrue();
         reader.moveDown();
-        assertEquals(new Person("Bob", "Builder"), xstream.unmarshal(reader));
+        assertThat(xstream.<Person>unmarshal(reader)).isEqualTo(new Person("Bob", "Builder"));
         reader.moveUp();
 
-        assertTrue("should be another object to read (3)", reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).as("should be another object to read (3)").isTrue();
         reader.moveDown();
-        assertEquals(new Person("Tinky", "Winky"), xstream.unmarshal(reader));
+        assertThat(xstream.<Person>unmarshal(reader)).isEqualTo(new Person("Tinky", "Winky"));
         reader.moveUp();
 
-        assertFalse("should be no more objects", reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).as("should be no more objects").isFalse();
         reader.close();
     }
 
+    @Test
     public void testDrivenThroughObjectStream() throws IOException, ClassNotFoundException {
         final Writer writer = new StringWriter();
         xstream.alias("software", Software.class);
@@ -137,13 +144,13 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
             + "  <null/>\n"
             + "</object-stream>";
 
-        assertEquals(expectedXml, writer.toString());
+        assertThat(writer.toString()).isEqualTo(expectedXml);
 
         final ObjectInputStream ois = xstream.createObjectInputStream(new StringReader(writer.toString()));
-        assertEquals(123, ois.readInt());
-        assertEquals("hello", ois.readObject());
-        assertEquals(new Software("tw", "xs"), ois.readObject());
-        assertNull(ois.readObject());
+        assertThat(ois.readInt()).isEqualTo(123);
+        assertThat(ois.readObject()).isEqualTo("hello");
+        assertThat(ois.readObject()).isEqualTo(new Software("tw", "xs"));
+        assertThat(ois.readObject()).isNull();
 
         try {
             ois.readObject(); // As far as I can see this is the only clue the
@@ -156,6 +163,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         ois.close();
     }
 
+    @Test
     public void testDrivenThroughCompressedObjectStream() throws IOException, ClassNotFoundException {
         final ByteArrayOutputStream baos = new ByteArrayOutputStream();
         final Writer writer = new OutputStreamWriter(new DeflaterOutputStream(baos, new Deflater(
@@ -170,14 +178,14 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         oos.close();
 
         final byte[] data = baos.toByteArray();
-        assertTrue("Too less data: " + data.length, data.length > 2);
+        assertThat(data.length > 2).as("Too less data: " + data.length).isTrue();
 
         final ObjectInputStream ois = xstream
             .createObjectInputStream(new InputStreamReader(new InflaterInputStream(new ByteArrayInputStream(data),
                 new Inflater()), "UTF-8"));
-        assertEquals(123, ois.readInt());
-        assertEquals("hello", ois.readObject());
-        assertEquals(new Software("tw", "xs"), ois.readObject());
+        assertThat(ois.readInt()).isEqualTo(123);
+        assertThat(ois.readObject()).isEqualTo("hello");
+        assertThat(ois.readObject()).isEqualTo(new Software("tw", "xs"));
 
         try {
             ois.readObject(); // As far as I can see this is the only clue the
@@ -190,6 +198,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         ois.close();
     }
 
+    @Test
     public void testFailSafeDeserialization() throws IOException, ClassNotFoundException {
         final String xml = ""
             + "<object-stream>\n"
@@ -210,21 +219,22 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         final HierarchicalStreamReader reader = DefaultDriver.create().createReader(new StringReader(xml));
         final ObjectInputStream ois = xstream.createObjectInputStream(reader);
         final int level = reader.getLevel();
-        assertEquals(1, level);
-        assertEquals("top", ois.readObject());
+        assertThat(level).isEqualTo(1);
+        assertThat(ois.readObject()).isEqualTo("top");
         try {
             ois.readObject();
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(4, reader.getLevel());
+            assertThat(reader.getLevel()).isEqualTo(4);
             do {
                 reader.moveUp();
             } while (level != reader.getLevel());
         }
-        assertEquals("bottom", ois.readObject());
+        assertThat(ois.readObject()).isEqualTo("bottom");
         ois.close();
     }
 
+    @Test
     public void testObjectOutputStreamPropagatesCloseAndFlushEvents() throws IOException {
         // setup
         final CallLog log = new CallLog();
@@ -261,6 +271,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testObjectInputStreamPropagatesCloseEvent() throws IOException {
         // setup
         final CallLog log = new CallLog();
@@ -282,6 +293,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testCanFilterProcessedChildren() throws Exception {
         final String xml = "" //
             + "<root>\n"
@@ -302,12 +314,12 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         setupSecurity(xstream);
 
         try (final ObjectInputStream ois = xstream.createObjectInputStream(new StringReader(xml))) {
-            assertNull(ois.readObject());
-            assertEquals("Huey", ois.readObject());
-            assertNull(ois.readObject());
-            assertEquals("Dewey", ois.readObject());
-            assertEquals("Louie", ois.readObject());
-            assertNull(ois.readObject());
+            assertThat(ois.readObject()).isNull();
+            assertThat(ois.readObject()).isEqualTo("Huey");
+            assertThat(ois.readObject()).isNull();
+            assertThat(ois.readObject()).isEqualTo("Dewey");
+            assertThat(ois.readObject()).isEqualTo("Louie");
+            assertThat(ois.readObject()).isNull();
 
             try {
                 ois.readObject();
@@ -318,6 +330,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testByDefaultDoesNotPreserveReferencesAcrossDifferentObjectsInStream() throws Exception {
         xstream.alias("person", Person.class);
 
@@ -339,7 +352,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         jane = (Person)in.readObject();
         in.close();
 
-        assertNotSame(alice, jane.secretary); // NOT SAME
+        assertThat(jane.secretary).isNotSameAs(alice); // NOT SAME
     }
 
     static class ReusingReferenceByIdMarshallingStrategy implements MarshallingStrategy {
@@ -366,6 +379,7 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testSupportsOptionToPreserveReferencesAcrossDifferentObjectsInStream() throws Exception {
         xstream.alias("person", Person.class);
         xstream.setMarshallingStrategy(new ReusingReferenceByIdMarshallingStrategy());
@@ -388,9 +402,10 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
         jane = (Person)in.readObject();
         in.close();
 
-        assertSame(alice, jane.secretary);
+        assertThat(jane.secretary).isSameAs(alice);
     }
 
+    @Test
     public void testReadUnsignedValuesFromInputStream() throws IOException {
         final Writer writer = new StringWriter();
         final ObjectOutputStream oos = xstream.createObjectOutputStream(writer);
@@ -412,15 +427,15 @@ public class MultipleObjectsInOneStreamTest extends AbstractAcceptanceTest {
             + "  <short>-32768</short>\n"
             + "</object-stream>";
 
-        assertEquals(expectedXml, writer.toString());
+        assertThat(writer.toString()).isEqualTo(expectedXml);
 
         final ObjectInputStream ois = xstream.createObjectInputStream(new StringReader(writer.toString()));
-        assertEquals(1, ois.readUnsignedByte());
-        assertEquals(255, ois.readUnsignedByte());
-        assertEquals(128, ois.readUnsignedByte());
-        assertEquals(1, ois.readUnsignedShort());
-        assertEquals(65535, ois.readUnsignedShort());
-        assertEquals(32768, ois.readUnsignedShort());
+        assertThat(ois.readUnsignedByte()).isEqualTo(1);
+        assertThat(ois.readUnsignedByte()).isEqualTo(255);
+        assertThat(ois.readUnsignedByte()).isEqualTo(128);
+        assertThat(ois.readUnsignedShort()).isEqualTo(1);
+        assertThat(ois.readUnsignedShort()).isEqualTo(65535);
+        assertThat(ois.readUnsignedShort()).isEqualTo(32768);
 
         ois.close();
     }

@@ -14,8 +14,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.InitializationException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -24,6 +30,7 @@ import com.thoughtworks.xstream.InitializationException;
 public class ImplicitArrayTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("farm", Farm.class);
@@ -52,6 +59,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWithDirectType() {
         final Farm farm = new Farm();
         farm.animals = new Animal[]{new Animal("Cow"), new Animal("Sheep")};
@@ -70,6 +78,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testWithReferencedImplicitElement() {
         final List<Object> list = new ArrayList<>();
         final Farm farm = new Farm();
@@ -102,6 +111,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         String[] names;
     }
 
+    @Test
     public void testInheritsImplicitArrayFromSuperclass() {
         final Farm farm = new MegaFarm(); // subclass
         farm.animals = new Animal[]{new Animal("Cow"), new Animal("Sheep")};
@@ -121,6 +131,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testSupportsInheritedAndDirectDeclaredImplicitArraysAtOnce() {
         final MegaFarm farm = new MegaFarm(); // subclass
         farm.animals = new Animal[]{new Animal("Cow"), new Animal("Sheep")};
@@ -144,6 +155,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testInheritedAndDirectDeclaredImplicitArraysAtOnceIsNotDeclarationSequenceDependent() {
         final MegaFarm farm = new MegaFarm(); // subclass
         farm.animals = new Animal[]{new Animal("Cow"), new Animal("Sheep")};
@@ -167,6 +179,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testAllowsSubclassToOverrideImplicitCollectionInSuperclass() {
         final Farm farm = new MegaFarm(); // subclass
         farm.animals = new Animal[]{new Animal("Cow"), new Animal("Sheep")};
@@ -186,6 +199,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testAllowDifferentImplicitArrayDefinitionsInSubclass() {
         final Farm farm = new Farm();
         farm.animals = new Animal[]{new Animal("Cod"), new Animal("Salmon")};
@@ -260,6 +274,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testMultipleArraysBasedOnDifferentType() {
         final House house = new House();
         house.rooms = new Room[]{new Room("kitchen"), new Room("bathroom")};
@@ -300,8 +315,8 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         xstream.addImplicitArray(Person.class, "emailAddresses", "email");
 
         final House serializedHouse = assertBothWays(house, expected);
-        assertEquals(house.getPeople(), serializedHouse.getPeople());
-        assertEquals(house.getRooms(), serializedHouse.getRooms());
+        assertThat(serializedHouse.getPeople()).isEqualTo(house.getPeople());
+        assertThat(serializedHouse.getRooms()).isEqualTo(house.getRooms());
     }
 
     public static class NumberedRoom extends Room {
@@ -314,6 +329,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testArraysWithDerivedElements() {
         final House house = new House();
         house.rooms = new Room[]{new Room("kitchen"), new NumberedRoom(13)};
@@ -335,7 +351,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         xstream.useAttributeFor(int.class);
 
         final House serializedHouse = assertBothWays(house, expected);
-        assertEquals(house.getRooms(), serializedHouse.getRooms());
+        assertThat(serializedHouse.getRooms()).isEqualTo(house.getRooms());
     }
 
     public static class Aquarium extends StandardObject {
@@ -348,6 +364,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWithExplicitItemNameMatchingTheNameOfTheFieldWithTheArray() {
         final Aquarium aquarium = new Aquarium("hatchery");
         aquarium.fish = new String[]{"salmon", "halibut", "snapper"};
@@ -366,6 +383,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(aquarium, expected);
     }
 
+    @Test
     public void testWithImplicitNameMatchingTheNameOfTheFieldWithTheArray() {
         final Aquarium aquarium = new Aquarium("hatchery");
         aquarium.fish = new String[]{"salmon", "halibut", "snapper"};
@@ -385,6 +403,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(aquarium, expected);
     }
 
+    @Test
     public void testWithAliasedItemNameMatchingTheAliasedNameOfTheFieldWithTheArray() {
         final Aquarium aquarium = new Aquarium("hatchery");
         aquarium.fish = new String[]{"salmon", "halibut", "snapper"};
@@ -404,24 +423,27 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(aquarium, expected);
     }
 
+    @Test
     public void testCanBeDeclaredOnlyForMatchingType() {
         try {
             xstream.addImplicitArray(Animal.class, "name");
             fail("Thrown " + InitializationException.class.getName() + " expected");
         } catch (final InitializationException e) {
-            assertTrue(e.getMessage().contains("declares no collection"));
+            assertThat(e.getMessage().contains("declares no collection")).isTrue();
         }
     }
 
+    @Test
     public void testCanBeDeclaredOnlyForMatchingComponentType() {
         try {
             xstream.addImplicitArray(Aquarium.class, "fish", Farm.class);
             fail("Thrown " + InitializationException.class.getName() + " expected");
         } catch (final InitializationException e) {
-            assertTrue(e.getMessage().contains("array type is not compatible"));
+            assertThat(e.getMessage().contains("array type is not compatible")).isTrue();
         }
     }
 
+    @Test
     public void testWithNullElement() {
         final Farm farm = new Farm();
         farm.animals = new Animal[]{new Animal("Cow"), null, new Animal("Sheep")};
@@ -441,6 +463,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testWithAliasAndNullElement() {
         final Farm farm = new Farm();
         farm.animals = new Animal[]{null, new Animal("Sheep")};
@@ -463,6 +486,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         Animal[] animals;
     }
 
+    @Test
     public void testWithHiddenArray() {
         final Area area = new Area();
         ((Farm)area).animals = new Animal[2];
@@ -493,6 +517,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(area, expected);
     }
 
+    @Test
     public void testWithHiddenArrayAndDifferentAlias() {
         final Area area = new Area();
         ((Farm)area).animals = new Animal[2];
@@ -523,6 +548,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(area, expected);
     }
 
+    @Test
     public void testDoesNotInheritFromHiddenArrayOfSuperclass() {
         final Area area = new Area();
         ((Farm)area).animals = new Animal[2];
@@ -554,6 +580,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(area, expected);
     }
 
+    @Test
     public void testDoesNotPropagateToHiddenArrayOfSuperclass() {
         final Area area = new Area();
         ((Farm)area).animals = new Animal[2];
@@ -595,6 +622,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         Animal[] animals;
     }
 
+    @Test
     public void testWithDoubleHiddenArray() {
         final Country country = new Country();
         ((Farm)country).animals = new Animal[2];
@@ -651,6 +679,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCollectsDifferentTypesWithFieldOfSameName() {
         final Farm farm = new Farm();
         farm.animals = new Animal[]{
@@ -683,6 +712,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         int[] ints;
     };
 
+    @Test
     public void testWithPrimitiveArray() {
         final PrimitiveArray pa = new PrimitiveArray();
         pa.ints = new int[]{47, 11};
@@ -704,6 +734,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         int[][] multiInt;
     };
 
+    @Test
     public void testMultiDimensionalDirectArray() {
         final MultiDimenstionalArrays multiDim = new MultiDimenstionalArrays();
         multiDim.multiString = new String[][]{new String[]{"1", "2"}, new String[]{"a", "b", "c"}};
@@ -726,6 +757,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(multiDim, expected);
     }
 
+    @Test
     public void testMultiDimensionalPrimitiveArray() {
         final MultiDimenstionalArrays multiDim = new MultiDimenstionalArrays();
         multiDim.multiInt = new int[][]{new int[]{1, 2}, new int[]{0, -1, -2}};
@@ -748,6 +780,7 @@ public class ImplicitArrayTest extends AbstractAcceptanceTest {
         assertBothWays(multiDim, expected);
     }
 
+    @Test
     public void testMultiDimensionalArrayWithAlias() {
         final MultiDimenstionalArrays multiDim = new MultiDimenstionalArrays();
         multiDim.multiObject = new Object[][]{new String[]{"1"}, new Object[]{"a", Boolean.FALSE}};

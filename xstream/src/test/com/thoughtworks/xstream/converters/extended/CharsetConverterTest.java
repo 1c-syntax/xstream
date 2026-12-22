@@ -13,10 +13,13 @@ package com.thoughtworks.xstream.converters.extended;
 
 import java.nio.charset.Charset;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 public class CharsetConverterTest extends AbstractAcceptanceTest {
 
+	@Test
 	public void testHandlesSimpleCharset() {
 		assertBothWays(Charset.forName("US-ASCII"), "<charset>US-ASCII</charset>");
 	}

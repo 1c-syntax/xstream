@@ -11,63 +11,70 @@
  */
 package com.thoughtworks.xstream.mapper;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.core.ClassLoaderReference;
 import com.thoughtworks.xstream.core.util.CompositeClassLoader;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class DefaultClassMapperTest extends TestCase {
+public class DefaultClassMapperTest {
     private Mapper mapper;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         mapper = new ArrayMapper(new DefaultMapper(new ClassLoaderReference(new CompositeClassLoader())));
     }
 
+    @Test
     public void testAppendsArraySuffixOnArrays() {
         final Class<?> arrayCls = new String[0].getClass();
-        assertEquals("java.lang.String-array", mapper.serializedClass(arrayCls));
+        assertThat(mapper.serializedClass(arrayCls)).isEqualTo("java.lang.String-array");
     }
 
+    @Test
     public void testAppendsMultipleArraySuffixesOnMultidimensionalArrays() {
         final Class<?> arrayCls = new String[0][0][0].getClass();
-        assertEquals("java.lang.String-array-array-array", mapper.serializedClass(arrayCls));
+        assertThat(mapper.serializedClass(arrayCls)).isEqualTo("java.lang.String-array-array-array");
     }
 
+    @Test
     public void testCreatesInstancesOfArrays() {
         final Class<?> arrayType = mapper.realClass("java.lang.String-array");
-        assertTrue(arrayType.isArray());
-        assertEquals(String.class, arrayType.getComponentType());
+        assertThat(arrayType.isArray()).isTrue();
+        assertThat(arrayType.getComponentType()).isEqualTo(String.class);
     }
 
+    @Test
     public void testSupportsAllPrimitiveArrayTypes() {
-        assertEquals(int.class, mapper.realClass("int-array").getComponentType());
-        assertEquals(short.class, mapper.realClass("short-array").getComponentType());
-        assertEquals(long.class, mapper.realClass("long-array").getComponentType());
-        assertEquals(char.class, mapper.realClass("char-array").getComponentType());
-        assertEquals(boolean.class, mapper.realClass("boolean-array").getComponentType());
-        assertEquals(float.class, mapper.realClass("float-array").getComponentType());
-        assertEquals(double.class, mapper.realClass("double-array").getComponentType());
-        assertEquals(byte.class, mapper.realClass("byte-array").getComponentType());
+        assertThat(mapper.realClass("int-array").getComponentType()).isEqualTo(int.class);
+        assertThat(mapper.realClass("short-array").getComponentType()).isEqualTo(short.class);
+        assertThat(mapper.realClass("long-array").getComponentType()).isEqualTo(long.class);
+        assertThat(mapper.realClass("char-array").getComponentType()).isEqualTo(char.class);
+        assertThat(mapper.realClass("boolean-array").getComponentType()).isEqualTo(boolean.class);
+        assertThat(mapper.realClass("float-array").getComponentType()).isEqualTo(float.class);
+        assertThat(mapper.realClass("double-array").getComponentType()).isEqualTo(double.class);
+        assertThat(mapper.realClass("byte-array").getComponentType()).isEqualTo(byte.class);
     }
 
+    @Test
     public void testCreatesInstancesOfMultidimensionalArrays() {
         final Class<?> arrayType = mapper.realClass("java.lang.String-array-array-array");
-        assertTrue(arrayType.isArray());
-        assertTrue(arrayType.getComponentType().isArray());
-        assertTrue(arrayType.getComponentType().getComponentType().isArray());
+        assertThat(arrayType.isArray()).isTrue();
+        assertThat(arrayType.getComponentType().isArray()).isTrue();
+        assertThat(arrayType.getComponentType().getComponentType().isArray()).isTrue();
 
-        assertFalse(arrayType.getComponentType().getComponentType().getComponentType().isArray());
-        assertEquals(String.class, arrayType.getComponentType().getComponentType().getComponentType());
+        assertThat(arrayType.getComponentType().getComponentType().getComponentType().isArray()).isFalse();
+        assertThat(arrayType.getComponentType().getComponentType().getComponentType()).isEqualTo(String.class);
 
         final Class<?> primitiveArrayType = mapper.realClass("int-array-array-array");
-        assertTrue(primitiveArrayType.isArray());
-        assertTrue(primitiveArrayType.getComponentType().isArray());
-        assertTrue(primitiveArrayType.getComponentType().getComponentType().isArray());
+        assertThat(primitiveArrayType.isArray()).isTrue();
+        assertThat(primitiveArrayType.getComponentType().isArray()).isTrue();
+        assertThat(primitiveArrayType.getComponentType().getComponentType().isArray()).isTrue();
 
-        assertFalse(primitiveArrayType.getComponentType().getComponentType().getComponentType().isArray());
-        assertEquals(int.class, primitiveArrayType.getComponentType().getComponentType().getComponentType());
+        assertThat(primitiveArrayType.getComponentType().getComponentType().getComponentType().isArray()).isFalse();
+        assertThat(primitiveArrayType.getComponentType().getComponentType().getComponentType()).isEqualTo(int.class);
     }
 }

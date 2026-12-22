@@ -17,16 +17,28 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.copy.HierarchicalStreamCopier;
 import com.thoughtworks.xstream.io.xml.xppdom.XppDom;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public abstract class AbstractDocumentWriterTest<E> extends TestCase {
+public abstract class AbstractDocumentWriterTest<E> {
 
     private final HierarchicalStreamCopier copier = new HierarchicalStreamCopier();
     protected DocumentWriter<E> writer;
+
+    /**
+     * Shim for the JUnit 3 lifecycle: subclasses override setUp() and call
+     * super.setUp(). After the JUnit 5 migration the base class has no lifecycle
+     * of its own: this method stays unannotated (no @BeforeEach here on purpose)
+     * and empty; the annotated overrides live in the subclasses.
+     */
+    protected void setUp() throws Exception {
+        // no-op
+    }
 
     protected abstract DocumentReader createDocumentReaderFor(E node);
 
@@ -64,21 +76,23 @@ public abstract class AbstractDocumentWriterTest<E> extends TestCase {
         }
         final List<E> nodes = writer.getTopLevelNodes();
         final Deque<XppDom> deque = new ArrayDeque<>(Arrays.asList(expected));
-        assertEquals(expected.length, nodes.size());
+        assertThat(nodes.size()).isEqualTo(expected.length);
         for (final E node : nodes) {
             try (final XppDomWriter xpp3 = new XppDomWriter()) {
                 copier.copy(createDocumentReaderFor(node), xpp3);
-                assertTrue(equals(deque.pollFirst(), xpp3.getConfiguration()));
+                assertThat(equals(deque.pollFirst(), xpp3.getConfiguration())).isTrue();
             }
         }
     }
 
+    @Test
     public void testProducesDomElements() {
         final XppDom root = new XppDom("hello");
         root.setValue("world");
         assertDocumentProducedIs(root);
     }
 
+    @Test
     public void testSupportsNestedElements() {
         final XppDom a = new XppDom("a");
 
@@ -99,6 +113,7 @@ public abstract class AbstractDocumentWriterTest<E> extends TestCase {
         assertDocumentProducedIs(a);
     }
 
+    @Test
     public void testSupportsAttributes() {
         final XppDom person = new XppDom("person");
         person.setAttribute("firstname", "Joe");
@@ -106,6 +121,7 @@ public abstract class AbstractDocumentWriterTest<E> extends TestCase {
         assertDocumentProducedIs(person);
     }
 
+    @Test
     public void testAttributesAreResettedForNewNode() {
         final XppDom[] roots = new XppDom[2];
         final XppDom person = roots[0] = new XppDom("person");
@@ -117,6 +133,7 @@ public abstract class AbstractDocumentWriterTest<E> extends TestCase {
         assertDocumentProducedIs(roots);
     }
 
+    @Test
     public void testSupportsEmptyNestedTags() {
         final XppDom parent = new XppDom("parent");
         parent.addChild(new XppDom("child"));
@@ -130,11 +147,11 @@ public abstract class AbstractDocumentWriterTest<E> extends TestCase {
         }
 
         final List<E> nodes = writer.getTopLevelNodes();
-        assertEquals(1, nodes.size());
+        assertThat(nodes.size()).isEqualTo(1);
         for (final E node : nodes) {
             try (final XppDomWriter xpp3 = new XppDomWriter()) {
                 copier.copy(createDocumentReaderFor(node), xpp3);
-                assertTrue(equals(expected, xpp3.getConfiguration()));
+                assertThat(equals(expected, xpp3.getConfiguration())).isTrue();
             }
         }
     }

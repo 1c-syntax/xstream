@@ -34,13 +34,26 @@ import com.thoughtworks.xstream.io.HierarchicalStreamDriver;
 import com.thoughtworks.xstream.io.binary.BinaryStreamReader;
 import com.thoughtworks.xstream.io.binary.BinaryStreamWriter;
 
-import junit.framework.AssertionFailedError;
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public abstract class AbstractAcceptanceTest extends TestCase {
+public abstract class AbstractAcceptanceTest {
 
     protected transient XStream xstream = createXStream();
+
+    /**
+     * Shim for the JUnit 3 lifecycle: subclasses override setUp()/tearDown() and call
+     * super.setUp()/super.tearDown(). After the JUnit 5 migration the base class has no
+     * lifecycle of its own: these methods stay unannotated (no BeforeEach/AfterEach here
+     * on purpose) and empty; the annotated overrides live in the subclasses.
+     */
+    protected void setUp() throws Exception {
+        // no-op
+    }
+
+    protected void tearDown() throws Exception {
+        // no-op
+    }
 
     protected XStream createXStream() {
         final XStream xstream = new XStream(createDriver());
@@ -74,7 +87,7 @@ public abstract class AbstractAcceptanceTest extends TestCase {
         try {
             // first, serialize the object to XML and check it matches the expected XML.
             final String resultXml = normalizedXML(toXML(root), new String[]{match}, templateSelect, sortSelect);
-            assertEquals(normalizedXML(xml, new String[]{match}, templateSelect, sortSelect), resultXml);
+            assertThat(resultXml).isEqualTo(normalizedXML(xml, new String[]{match}, templateSelect, sortSelect));
 
             // now deserialize the XML back into the object and check it equals the original object.
             final T resultRoot = xstream.fromXML(resultXml);
@@ -86,7 +99,7 @@ public abstract class AbstractAcceptanceTest extends TestCase {
             return resultRoot;
 
         } catch (final TransformerException e) {
-            final AssertionFailedError error = new AssertionFailedError("Cannot normalize XML: " + e.getMessage());
+            final AssertionError error = new AssertionError("Cannot normalize XML: " + e.getMessage());
             error.initCause(e);
             throw error;
         }
@@ -96,7 +109,7 @@ public abstract class AbstractAcceptanceTest extends TestCase {
 
         // first, serialize the object to XML and check it matches the expected XML.
         final String resultXml = toXML(root);
-        assertEquals(xml, resultXml);
+        assertThat(resultXml).isEqualTo(xml);
 
         // now deserialize the XML back into the object and check it equals the original object.
         final T resultRoot = xstream.fromXML(resultXml);
@@ -122,7 +135,7 @@ public abstract class AbstractAcceptanceTest extends TestCase {
 
     protected <T> T assertWithAsymmetricalXml(final Object root, final String inXml, final String outXml) {
         final String resultXml = toXML(root);
-        assertEquals(outXml, resultXml);
+        assertThat(resultXml).isEqualTo(outXml);
         final T resultRoot = xstream.fromXML(inXml);
         assertObjectsEqual(root, resultRoot);
         return resultRoot;
@@ -153,11 +166,11 @@ public abstract class AbstractAcceptanceTest extends TestCase {
                 return t;
             } catch (final ClassNotFoundException e) {
                 fail("Cannot find class " + e.getMessage() + " during deserialization", e);
-                throw new AssertionFailedError(); // never reached
+                throw new AssertionError(); // never reached
             }
         } catch (final IOException e) {
             fail("Deserialization failed reading the InputStream", e);
-            throw new AssertionFailedError(); // never reached
+            throw new AssertionError(); // never reached
         }
     }
 
@@ -178,30 +191,31 @@ public abstract class AbstractAcceptanceTest extends TestCase {
      */
     protected void assertObjectsEqual(final Object expected, final Object actual) {
         if (expected == null) {
-            assertNull(actual);
+            assertThat(actual).isNull();
         } else {
-            assertNotNull("Should not be null", actual);
+            assertThat(actual).as("Should not be null").isNotNull();
             if (actual.getClass().isArray()) {
                 assertArrayEquals(expected, actual);
             } else {
                 // assertEquals(expected.getClass(), actual.getClass());
                 if (!expected.equals(actual)) {
-                    assertEquals("Object deserialization failed", "DESERIALIZED OBJECT\n" + xstream.toXML(expected),
-                        "DESERIALIZED OBJECT\n" + xstream.toXML(actual));
+                    assertThat("DESERIALIZED OBJECT\n" + xstream.toXML(actual))
+                        .as("Object deserialization failed")
+                        .isEqualTo("DESERIALIZED OBJECT\n" + xstream.toXML(expected));
                 }
             }
         }
     }
 
     protected void assertArrayEquals(final Object expected, final Object actual) {
-        assertEquals(Array.getLength(expected), Array.getLength(actual));
+        assertThat(Array.getLength(actual)).isEqualTo(Array.getLength(expected));
         for (int i = 0; i < Array.getLength(expected); i++) {
             assertObjectsEqual(Array.get(expected, i), Array.get(actual, i));
         }
     }
 
     protected void assertByteArrayEquals(final byte expected[], final byte actual[]) {
-        assertEquals(dumpBytes(expected), dumpBytes(actual));
+        assertThat(dumpBytes(actual)).isEqualTo(dumpBytes(expected));
     }
 
     private String dumpBytes(final byte bytes[]) {
@@ -266,8 +280,14 @@ public abstract class AbstractAcceptanceTest extends TestCase {
         return writer.toString();
     }
 
-    protected static void fail(final String message, final Throwable cause) {
-        final AssertionFailedError err = new AssertionFailedError(message);
+    /**
+     * Deliberately private: a protected/public two-arg overload declared here would be
+     * found in the class hierarchy of every subclass and would shadow (break) their
+     * {@code fail(String)} calls, which resolve through the static import of
+     * {@code org.junit.jupiter.api.Assertions.fail}. Only this class itself uses it.
+     */
+    private static void fail(final String message, final Throwable cause) {
+        final AssertionError err = new AssertionError(message);
         err.initCause(cause);
         throw err;
     }

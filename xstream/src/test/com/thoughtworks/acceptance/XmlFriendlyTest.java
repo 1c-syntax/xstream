@@ -14,8 +14,12 @@ package com.thoughtworks.acceptance;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.core.JVM;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class XmlFriendlyTest extends AbstractAcceptanceTest {
@@ -28,6 +32,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         String fi$$eld;
     }
 
+    @Test
     public void testSupportsFieldsWithDollarChar() {
         xstream.alias("dollar", WithDollarCharField.class);
 
@@ -54,6 +59,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         String fi_eld;
     }
 
+    @Test
     public void testSupportsFieldsWithUnderscoreChar() {
         xstream.alias("underscore", WithUnderscoreCharField.class);
 
@@ -78,6 +84,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         String fi__eld;
     }
 
+    @Test
     public void testSupportsFieldsWithDoubleUnderscoreChar() {
         xstream.alias("underscore", WithDoubleUnderscoreCharField.class);
 
@@ -104,6 +111,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         String fi$__$eld;
     }
 
+    @Test
     public void testSupportsFieldsWithDollarAndUnderScoreChar() {
         xstream.alias("dollar", WithDollarAndUnderscoreCharField.class);
 
@@ -132,6 +140,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         String ¢¥€£äöüßᚥ;
     }
 
+    @Test
     public void testSupportsFieldsWithUnusualChars() {
         xstream.alias("unusual", WithUnusualCharacters.class);
 
@@ -161,6 +170,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testSupportsUnderscoreInShortClassName() {
         assertBothWays(new __.A_B(3), ""
             + "<com.thoughtworks.acceptance.XmlFriendlyTest_-_____-A__B>\n"
@@ -168,16 +178,19 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
             + "</com.thoughtworks.acceptance.XmlFriendlyTest_-_____-A__B>");
     }
 
+    @Test
     public void testSlashRSlashSlashSlashN() {
         final String before = "\r\\\n";
         final String xml = xstream.toXML(before);
-        assertEquals(before, xstream.fromXML(xml));
+        assertThat(xstream.<String>fromXML(xml)).isEqualTo(before);
     }
 
+    @Test
     public void testCanDealWithUtfText() {
         assertBothWays("J\u00F6rg", "<string>J\u00F6rg</string>");
     }
 
+    @Test
     public void testEscapesXmlUnfriendlyChars() {
         assertBothWays("<", "<string>&lt;</string>");
         assertBothWays(">", "<string>&gt;</string>");
@@ -189,11 +202,13 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         assertBothWays("\"", "<string>&quot;</string>");
     }
 
+    @Test
     public void testsDigitsOnly() {
         xstream.alias("0123456789", String.class);
         assertBothWays("", "<_.0030123456789></_.0030123456789>");
     }
 
+    @Test
     public void testDecimalFormatSymbols() {
         final String xml;
         if (!JVM.isVersion(13)) {
@@ -311,7 +326,7 @@ public class XmlFriendlyTest extends AbstractAcceptanceTest {
         }
         final DecimalFormatSymbols format = new DecimalFormatSymbols(Locale.GERMANY);
         format.setNaN("NaN");
-        assertEquals("EUR", format.getInternationalCurrencySymbol());
+        assertThat(format.getInternationalCurrencySymbol()).isEqualTo("EUR");
         assertBothWays(format, xml);
     }
 

@@ -11,6 +11,8 @@
  */
 package com.thoughtworks.xstream.converters.reflection;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.Converter;
@@ -21,10 +23,10 @@ import com.thoughtworks.xstream.mapper.AttributeMapper;
 import com.thoughtworks.xstream.mapper.DefaultMapper;
 import com.thoughtworks.xstream.mapper.Mapper;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class ReflectionConverterTest extends TestCase {
+public class ReflectionConverterTest {
 
     public static class World extends StandardObject {
         private static final long serialVersionUID = 200501L;
@@ -45,6 +47,7 @@ public class ReflectionConverterTest extends TestCase {
         String anString = new String("XStream programming!");
     }
 
+    @Test
     public void testSerializesAllPrimitiveFieldsInACustomObject() {
         final World world = new World();
 
@@ -70,7 +73,7 @@ public class ReflectionConverterTest extends TestCase {
             + "  <anString>XStream programming!</anString>\n"
             + "</world>";
 
-        assertEquals(expected, xstream.toXML(world));
+        assertThat(xstream.toXML(world)).isEqualTo(expected);
     }
 
     public static class TypesOfFields extends StandardObject {
@@ -80,6 +83,7 @@ public class ReflectionConverterTest extends TestCase {
         static String stat = "stat";
     }
 
+    @Test
     public void testDoesNotSerializeTransientOrStaticFields() {
         final TypesOfFields fields = new TypesOfFields();
         final String expected = "" //
@@ -91,10 +95,11 @@ public class ReflectionConverterTest extends TestCase {
         xstream.alias("types", TypesOfFields.class);
 
         final String xml = xstream.toXML(fields);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
 
     }
 
+    @Test
     public void testCanBeOverloadedToDeserializeTransientFields() {
         final XStream xstream = new XStream(DefaultDriver.create());
         xstream.allowTypes(TypesOfFields.class);
@@ -119,9 +124,10 @@ public class ReflectionConverterTest extends TestCase {
             + "</types>";
 
         final TypesOfFields fields = xstream.<TypesOfFields>fromXML(xml);
-        assertEquals("foo", fields.trans);
+        assertThat(fields.trans).isEqualTo("foo");
     }
 
+    @Test
     public void testCustomConverterCanBeInstantiatedAndRegisteredWithDesiredPriority() {
         final XStream xstream = new XStream(DefaultDriver.create());
         // using default mapper instead of XStream#buildMapper()
@@ -151,7 +157,7 @@ public class ReflectionConverterTest extends TestCase {
             + "  <aLongClass>11</aLongClass>\n"
             + "  <anString>XStream programming!</anString>\n"
             + "</world>";
-        assertEquals(expected, xstream.toXML(world));
+        assertThat(xstream.toXML(world)).isEqualTo(expected);
 
     }
 

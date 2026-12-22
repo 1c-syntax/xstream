@@ -11,8 +11,14 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.io.StreamException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class ErrorTest extends AbstractAcceptanceTest {
@@ -23,11 +29,13 @@ public class ErrorTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("thing", Thing.class);
     }
 
+    @Test
     public void testUnmarshallerThrowsExceptionWithDebuggingInfo() {
         try {
             xstream.fromXML(""
@@ -37,16 +45,17 @@ public class ErrorTest extends AbstractAcceptanceTest {
                 + "</thing>");
             fail("Error expected");
         } catch (final ConversionException e) {
-            assertEquals("java.lang.NumberFormatException", e.get("cause-exception"));
-            assertEquals("For input string: \"another string\"", e.get("cause-message"));
-            assertEquals(Integer.class.getName(), e.get("class"));
-            assertEquals("/thing/two", e.get("path"));
-            assertEquals("3", e.get("line number"));
-            assertEquals("java.lang.Integer", e.get("required-type"));
-            assertEquals(Thing.class.getName(), e.get("class[1]"));
+            assertThat(e.get("cause-exception")).isEqualTo("java.lang.NumberFormatException");
+            assertThat(e.get("cause-message")).isEqualTo("For input string: \"another string\"");
+            assertThat(e.get("class")).isEqualTo(Integer.class.getName());
+            assertThat(e.get("path")).isEqualTo("/thing/two");
+            assertThat(e.get("line number")).isEqualTo("3");
+            assertThat(e.get("required-type")).isEqualTo("java.lang.Integer");
+            assertThat(e.get("class[1]")).isEqualTo(Thing.class.getName());
         }
     }
 
+    @Test
     public void testInvalidXml() {
         try {
             xstream.fromXML(""//
@@ -56,13 +65,14 @@ public class ErrorTest extends AbstractAcceptanceTest {
                 + "</thing>");
             fail("Error expected");
         } catch (final ConversionException e) {
-            assertEquals(StreamException.class.getName(), e.get("cause-exception"));
-            assertNotNull(e.get("cause-message")); // depends on parser
-            assertEquals("/thing/two", e.get("path"));
-            assertEquals("3", e.get("line number"));
+            assertThat(e.get("cause-exception")).isEqualTo(StreamException.class.getName());
+            assertThat(e.get("cause-message")).isNotNull(); // depends on parser
+            assertThat(e.get("path")).isEqualTo("/thing/two");
+            assertThat(e.get("line number")).isEqualTo("3");
         }
     }
 
+    @Test
     public void testNonExistingMember() {
         try {
             xstream.fromXML("" //
@@ -72,12 +82,13 @@ public class ErrorTest extends AbstractAcceptanceTest {
                 + "</thing>");
             fail("Error expected");
         } catch (final ConversionException e) {
-            assertEquals("three", e.get("field"));
-            assertEquals("/thing/three", e.get("path"));
-            assertEquals("3", e.get("line number"));
+            assertThat(e.get("field")).isEqualTo("three");
+            assertThat(e.get("path")).isEqualTo("/thing/three");
+            assertThat(e.get("line number")).isEqualTo("3");
         }
     }
 
+    @Test
     public void testNonExistingMemberMatchingAlias() {
         try {
             xstream.fromXML("" //
@@ -86,8 +97,8 @@ public class ErrorTest extends AbstractAcceptanceTest {
                 + "</thing>");
             fail("Error expected");
         } catch (final ConversionException e) {
-            assertEquals("/thing/string", e.get("path"));
-            assertEquals("2", e.get("line number"));
+            assertThat(e.get("path")).isEqualTo("/thing/string");
+            assertThat(e.get("line number")).isEqualTo("2");
         }
     }
 }

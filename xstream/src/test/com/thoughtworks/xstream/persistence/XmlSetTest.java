@@ -17,122 +17,141 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class XmlSetTest extends TestCase {
+public class XmlSetTest {
     private MockedStrategy strategy;
 
-    @Override
+    @BeforeEach
     public void setUp() throws Exception {
-        super.setUp();
         strategy = new MockedStrategy();
     }
 
+    @Test
     public void testWritesASingleObject() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
-        assertTrue(strategy.map.containsValue("guilherme"));
+        assertThat(strategy.map.containsValue("guilherme")).isTrue();
     }
 
+    @Test
     public void testWritesTwoObjects() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
         set.add("silveira");
-        assertTrue(strategy.map.containsValue("guilherme"));
-        assertTrue(strategy.map.containsValue("silveira"));
+        assertThat(strategy.map.containsValue("guilherme")).isTrue();
+        assertThat(strategy.map.containsValue("silveira")).isTrue();
     }
 
+    @Test
     public void testRemovesAWrittenObject() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
-        assertTrue(strategy.map.containsValue("guilherme"));
+        assertThat(strategy.map.containsValue("guilherme")).isTrue();
         final boolean changed = set.remove("guilherme");
-        assertTrue(changed);
-        assertFalse(strategy.map.containsValue("guilherme"));
+        assertThat(changed).isTrue();
+        assertThat(strategy.map.containsValue("guilherme")).isFalse();
     }
 
+    @Test
     public void testRemovesAnInvalidObject() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         final boolean removed = set.remove("guilherme");
-        assertFalse(removed);
+        assertThat(removed).isFalse();
     }
 
+    @Test
     public void testHasZeroLength() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
-        assertEquals(0, set.size());
+        assertThat(set.size()).isEqualTo(0);
     }
 
+    @Test
     public void testHasOneItem() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
-        assertEquals(1, set.size());
+        assertThat(set.size()).isEqualTo(1);
     }
 
+    @Test
     public void testHasTwoItems() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
         set.add("silveira");
-        assertEquals(2, set.size());
+        assertThat(set.size()).isEqualTo(2);
     }
 
+    @Test
     public void testIsNotEmpty() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
-        assertFalse("set should not be empty", set.isEmpty());
+        assertThat(set.isEmpty()).as("set should not be empty").isFalse();
     }
 
+    @Test
     public void testDoesNotContainKey() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
-        assertFalse(set.contains("guilherme"));
+        assertThat(set.contains("guilherme")).isFalse();
     }
 
+    @Test
     public void testContainsKey() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
-        assertTrue(set.contains("guilherme"));
+        assertThat(set.contains("guilherme")).isTrue();
     }
 
+    @Test
     public void testGetsAnObject() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
         final Object onlyValue = set.iterator().next();
-        assertEquals("guilherme", onlyValue);
+        assertThat(onlyValue).isEqualTo("guilherme");
     }
 
+    @Test
     public void testIsEmpty() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
-        assertTrue("set should be empty", set.isEmpty());
+        assertThat(set.isEmpty()).as("set should be empty").isTrue();
     }
 
+    @Test
     public void testClearsItsObjects() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
         set.add("silveira");
         set.clear();
-        assertEquals(0, set.size());
+        assertThat(set.size()).isEqualTo(0);
     }
 
+    @Test
     public void testPutsAllAddsTwoItems() {
         final Set<String> original = new HashSet<String>();
         original.add("guilherme");
         original.add("silveira");
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.addAll(original);
-        assertEquals(2, set.size());
+        assertThat(set.size()).isEqualTo(2);
     }
 
+    @Test
     public void testContainsASpecificValue() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
-        assertTrue(set.contains("guilherme"));
+        assertThat(set.contains("guilherme")).isTrue();
     }
 
+    @Test
     public void testDoesNotContainASpecificValue() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
-        assertFalse(set.contains("zzzz"));
+        assertThat(set.contains("zzzz")).isFalse();
     }
 
+    @Test
     public void testEntrySetContainsAllItems() {
         final Set<String> original = new HashSet<String>();
         original.add("guilherme");
@@ -140,20 +159,22 @@ public class XmlSetTest extends TestCase {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
         set.add("silveira");
-        assertTrue(set.containsAll(original));
+        assertThat(set.containsAll(original)).isTrue();
     }
 
     // actually an acceptance test?
+    @Test
     public void testIteratesOverEntryAndChecksWithAnotherInstance() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
         set.add("silveira");
         final XmlSet<String> built = new XmlSet<String>(strategy);
         for (final String entry : set) {
-            assertTrue(built.contains(entry));
+            assertThat(built.contains(entry)).isTrue();
         }
     }
 
+    @Test
     public void testIteratesOverEntrySetContainingTwoItems() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
@@ -162,9 +183,10 @@ public class XmlSetTest extends TestCase {
         for (final String entry : set) {
             built.add(entry);
         }
-        assertEquals(set, built);
+        assertThat(built).isEqualTo(set);
     }
 
+    @Test
     public void testRemovesAnItemThroughIteration() {
         final XmlSet<String> set = new XmlSet<String>(strategy);
         set.add("guilherme");
@@ -175,7 +197,7 @@ public class XmlSetTest extends TestCase {
                 iter.remove();
             }
         }
-        assertFalse(set.contains("guilherme"));
+        assertThat(set.contains("guilherme")).isFalse();
     }
 
     private static class MockedStrategy implements PersistenceStrategy<Long, String> {

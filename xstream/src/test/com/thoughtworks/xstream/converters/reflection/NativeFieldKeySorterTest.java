@@ -14,10 +14,12 @@ import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class NativeFieldKeySorterTest extends TestCase {
+public class NativeFieldKeySorterTest {
 
     static class Base {
         String yyy;
@@ -34,15 +36,16 @@ public class NativeFieldKeySorterTest extends TestCase {
         String zzz;
     }
 
+    @Test
     public void testDoesSortInDeclarationOrderWithFieldsOfBaseClassFirst() {
         final String[] fieldOrder = new String[]{"yyy", "ccc", "bbb", "aaa", "xxx", "zzz"};
         final FieldKeySorter sorter = new NativeFieldKeySorter();
         final Map<FieldKey, Field> originalMap = buildMap(Second.class);
         final Map<FieldKey, Field> map = sorter.sort(Second.class, originalMap);
         final Field[] fields = map.values().toArray(new Field[map.size()]);
-        assertEquals(fieldOrder.length, fields.length);
+        assertThat(fields.length).isEqualTo(fieldOrder.length);
         for (int i = 0; i < fieldOrder.length; i++) {
-            assertEquals("Field[" + i + ']', fieldOrder[i], fields[i].getName());
+            assertThat(fields[i].getName()).as("Field[" + i + ']').isEqualTo(fieldOrder[i]);
         }
     }
 

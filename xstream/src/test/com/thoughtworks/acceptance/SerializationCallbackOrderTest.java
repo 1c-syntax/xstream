@@ -17,9 +17,14 @@ import java.io.ObjectInputValidation;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.reflection.PureJavaReflectionProvider;
 import com.thoughtworks.xstream.converters.reflection.SerializableConverter;
 import com.thoughtworks.xstream.testutil.CallLog;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
@@ -28,6 +33,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
     private static CallLog log = new CallLog();
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         log.reset();
@@ -319,6 +325,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
 
     // --- Tests
 
+    @Test
     public void testJavaSerializationOwnPrivateRR() {
         // expectations
         log.expect("PrivateChildOwnRR.writeReplace()");
@@ -334,6 +341,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationNoRR() {
         // expectations
         log.expect("PrivateBase.writeObject() start");
@@ -348,6 +356,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationOwnProtectedRR() {
         // expectations
         log.expect("ProtectedChildOwnRR.writeReplace()");
@@ -363,6 +372,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationInheritedRR() {
         // expectations
         log.expect("ProtectedBase.writeReplace()");
@@ -378,6 +388,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationOwnPackageRR() {
         // expectations
         log.expect("PackageChildOwnRR.writeReplace()");
@@ -393,6 +404,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationInheritedPackageRR() {
         // expectations
         log.expect("PackageBase.writeReplace()");
@@ -408,6 +420,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationUnserializableBase() {
         final Serializable object = new ChildUnserializableBase("");
         log.reset();
@@ -423,6 +436,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaSerializationUnserializableBaseRR() {
         final Serializable object = new ChildUnserializableBaseRR("");
         log.reset();
@@ -441,6 +455,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationOwnPrivateRR() {
         // expectations
         log.expect("PrivateChildOwnRR.writeReplace()");
@@ -456,6 +471,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationNoRR() {
         // expectations
         log.expect("PrivateBase.writeObject() start");
@@ -470,6 +486,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationOwnProtectedRR() {
         // expectations
         log.expect("ProtectedChildOwnRR.writeReplace()");
@@ -485,6 +502,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationOwnInheritedRR() {
         // expectations
         log.expect("ProtectedBase.writeReplace()");
@@ -500,6 +518,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationOwnPackageRR() {
         // expectations
         log.expect("PackageChildOwnRR.writeReplace()");
@@ -515,6 +534,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationOwnInheritedPackageRR() {
         // expectations
         log.expect("PackageBase.writeReplace()");
@@ -530,6 +550,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationUnserializableBase() {
         final Serializable object = new ChildUnserializableBase("");
         log.reset();
@@ -545,6 +566,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationUnserializableBaseRR() {
         final Serializable object = new ChildUnserializableBaseRR("");
         log.reset();
@@ -563,6 +585,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationOwnPrivateRR() {
         // setup
         final byte[] data = serialize(new PrivateChildOwnRR());
@@ -582,6 +605,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationNoRR() {
         // setup
         final byte[] data = serialize(new PrivateChildNoRR());
@@ -600,6 +624,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationOwnProtectedRR() {
         // setup
         final byte[] data = serialize(new ProtectedChildOwnRR());
@@ -619,6 +644,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationInheritedRR() {
         // setup
         final byte[] data = serialize(new ProtectedChildInheritedRR());
@@ -638,6 +664,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationOwnPackageRR() {
         // setup
         final byte[] data = serialize(new PackageChildOwnRR());
@@ -657,6 +684,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationInheritedPackageRR() {
         // setup
         final byte[] data = serialize(new PackageChildInheritedRR());
@@ -676,6 +704,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationUnserializableBase() {
         // setup
         final byte[] data = serialize(new ChildUnserializableBase(""));
@@ -693,6 +722,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testJavaDeserializationUnserializableBaseRR() {
         // setup
         final byte[] data = serialize(new ChildUnserializableBaseRR(""));
@@ -713,6 +743,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationOwnPrivateRR() {
         // setup
         final String data = xstream.toXML(new PrivateChildOwnRR());
@@ -732,6 +763,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationNoRR() {
         // setup
         final String data = xstream.toXML(new PrivateChildNoRR());
@@ -750,6 +782,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationOwnProtectedRR() {
         // setup
         final String data = xstream.toXML(new ProtectedChildOwnRR());
@@ -769,6 +802,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationInheritedRR() {
         // setup
         final String data = xstream.toXML(new ProtectedChildInheritedRR());
@@ -788,6 +822,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationOwnPackageRR() {
         // setup
         final String data = xstream.toXML(new PackageChildOwnRR());
@@ -807,6 +842,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationInheritedPackageRR() {
         // setup
         final String data = xstream.toXML(new PackageChildInheritedRR());
@@ -826,6 +862,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationUnserializableBaseUnsafe() {
         // Use Java deserialization for Serializables with unserializable parent, but no readResolve
 
@@ -845,6 +882,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationUnserializableBasePure() {
         // Use Java deserialization for Serializables with unserializable parent, but no readResolve
 
@@ -871,6 +909,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationUnserializableBaseRRUnsafe() {
         // setup
         final String data = xstream.toXML(new ChildUnserializableBaseRR(""));
@@ -891,6 +930,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationUnserializableBaseRRPure() {
         // setup
         xstream.registerConverter(new SerializableConverter(xstream.getMapper(), new PureJavaReflectionProvider(),
@@ -950,6 +990,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCallsReadObjectEvenWithoutNonTransientFields() {
         xstream.alias("parent", ParentNotTransient.class);
         xstream.alias("child", ChildWithTransient.class);
@@ -968,12 +1009,12 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
             + "</child>";
 
         final String xml = xstream.toXML(in);
-        assertEquals(expectedXml, xml);
+        assertThat(xml).isEqualTo(expectedXml);
 
         final ChildWithTransient childWithTransient = (ChildWithTransient)xstream.fromXML(xml);
 
-        assertEquals(10, childWithTransient.somethingNotTransient);
-        assertEquals(99999, childWithTransient.somethingTransient);
+        assertThat(childWithTransient.somethingNotTransient).isEqualTo(10);
+        assertThat(childWithTransient.somethingTransient).isEqualTo(99999);
     }
 
     public static class SomethingThatValidates implements Serializable {
@@ -1021,6 +1062,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testJavaSerializationValidatesObjectIsCalledInPriorityOrder() {
         // expect
         log.expect("readResolve()");
@@ -1036,6 +1078,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamSerializationValidatesObjectIsCalledInPriorityOrder() {
         // expect
         log.expect("readResolve()");
@@ -1092,6 +1135,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testFieldsOfUnserializableParentsArePreserved() {
         xstream.alias("parent", UnserializableParent.class);
         xstream.alias("child", CustomSerializableChild.class);
@@ -1110,8 +1154,8 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
             + "</child>";
 
         final CustomSerializableChild serialized = (CustomSerializableChild)assertBothWays(child, expected);
-        assertEquals(5, serialized.x);
-        assertEquals(10, serialized.y);
+        assertThat(serialized.x).isEqualTo(5);
+        assertThat(serialized.y).isEqualTo(10);
     }
 
     public static class SerializableGrandChild extends CustomSerializableChild implements Serializable {
@@ -1124,6 +1168,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testUnserializableParentsAreWrittenOnlyOnce() {
         xstream.alias("parent", UnserializableParent.class);
         xstream.alias("child", CustomSerializableChild.class);
@@ -1148,11 +1193,12 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
             + "</grandchild>";
 
         final SerializableGrandChild serialized = (SerializableGrandChild)assertBothWays(grandChild, expected);
-        assertEquals(5, serialized.x);
-        assertEquals(10, serialized.y);
-        assertEquals(42, serialized.z);
+        assertThat(serialized.x).isEqualTo(5);
+        assertThat(serialized.y).isEqualTo(10);
+        assertThat(serialized.z).isEqualTo(42);
     }
 
+    @Test
     public void testXStreamSerializationForObjectsWithUnserializableParents() {
         // expectations
         log.expect("Child.writeReplace()");
@@ -1166,6 +1212,7 @@ public class SerializationCallbackOrderTest extends AbstractAcceptanceTest {
         log.verify();
     }
 
+    @Test
     public void testXStreamDeserializationForObjectsWithUnserializableParents() {
         // setup
         final String data = xstream.toXML(new CustomSerializableChild());

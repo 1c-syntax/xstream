@@ -13,27 +13,33 @@ package com.thoughtworks.xstream.converters.extended;
 
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.SingleValueConverter;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * @author Paul Hammant
  */
-public class ToStringConverterTest extends TestCase {
+public class ToStringConverterTest {
 
+    @Test
     public void testClaimsCanConvertRightType() throws NoSuchMethodException {
         final SingleValueConverter converter = new ToStringConverter(Foo.class);
-        assertTrue(converter.canConvert(Foo.class));
+        assertThat(converter.canConvert(Foo.class)).isTrue();
     }
 
+    @Test
     public void testClaimsCantConvertWrongType() throws NoSuchMethodException {
         final SingleValueConverter converter = new ToStringConverter(Foo.class);
-        assertFalse(converter.canConvert(Map.class));
+        assertThat(converter.canConvert(Map.class)).isFalse();
     }
 
+    @Test
     public void testClaimsCantConvertWrongType2() {
         try {
             new ToStringConverter(Map.class);
@@ -43,25 +49,28 @@ public class ToStringConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testCanConvertRightType() throws NoSuchMethodException {
         final SingleValueConverter converter = new ToStringConverter(Foo.class);
-        assertTrue(converter.fromString("hello") instanceof Foo);
-        assertEquals("hello", ((Foo)converter.fromString("hello")).foo);
+        assertThat(converter.fromString("hello") instanceof Foo).isTrue();
+        assertThat(((Foo)converter.fromString("hello")).foo).isEqualTo("hello");
     }
 
+    @Test
     public void testCanInnocentlyConvertWrongTypeToString() throws NoSuchMethodException {
         final SingleValueConverter converter = new ToStringConverter(Foo.class);
-        assertEquals("whoa", converter.toString("whoa"));
+        assertThat(converter.toString("whoa")).isEqualTo("whoa");
     }
 
+    @Test
     public void testCantConvertWrongType() throws NoSuchMethodException {
         final SingleValueConverter converter = new ToStringConverter(BadFoo1.class);
         try {
             converter.fromString("whoa");
             fail("shoulda barfed");
         } catch (final ConversionException e) {
-            assertTrue(e.getMessage().startsWith("Unable to target single String param constructor"));
-            assertTrue(e.getCause() instanceof NullPointerException);
+            assertThat(e.getMessage().startsWith("Unable to target single String param constructor")).isTrue();
+            assertThat(e.getCause() instanceof NullPointerException).isTrue();
         }
     }
 

@@ -13,7 +13,11 @@ package com.thoughtworks.xstream.io.xml.xppdom;
 
 import java.util.Comparator;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -21,7 +25,7 @@ import junit.framework.TestCase;
  *
  * @author J&ouml;rg Schaible
  */
-public class XppDomComparatorTest extends TestCase {
+public class XppDomComparatorTest {
     // ~ Instance fields --------------------------------------------------------
 
     private ThreadLocal<String> xpath;
@@ -29,9 +33,8 @@ public class XppDomComparatorTest extends TestCase {
 
     // ~ Methods ----------------------------------------------------------------
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xpath = new ThreadLocal<>();
         comparator = new XppDomComparator(xpath);
     }
@@ -47,12 +50,13 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testEqualsEmptyDocuments() throws Exception {
         final String xml = "<dom/>";
         final XppDom dom1 = XppFactory.buildDom(xml);
         final XppDom dom2 = XppFactory.buildDom(xml);
         assertEquals(comparator, dom1, dom2);
-        assertNull(xpath.get());
+        assertThat(xpath.get()).isNull();
     }
 
     /**
@@ -60,13 +64,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsElementsWithDifferentValue() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom>value1</dom>");
         final XppDom dom2 = XppFactory.buildDom("<dom>value2</dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom::text()", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom::text()", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom::text()");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom::text()");
     }
 
     /**
@@ -74,13 +79,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsElementsWithValueAndNull() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom/>");
         final XppDom dom2 = XppFactory.buildDom("<dom>value</dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom::text()", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom::text()", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom::text()");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom::text()");
     }
 
     /**
@@ -88,12 +94,13 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testEqualsAttributes() throws Exception {
         final String xml = "<dom a='1' b='2'/>";
         final XppDom dom1 = XppFactory.buildDom(xml);
         final XppDom dom2 = XppFactory.buildDom(xml);
         assertEquals(comparator, dom1, dom2);
-        assertNull(xpath.get());
+        assertThat(xpath.get()).isNull();
     }
 
     /**
@@ -101,11 +108,12 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testEqualsAttributesInDifferentOrder() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom a='1' b='2'/>");
         final XppDom dom2 = XppFactory.buildDom("<dom b='2' a='1'/>");
         assertEquals(comparator, dom1, dom2);
-        assertNull(xpath.get());
+        assertThat(xpath.get()).isNull();
     }
 
     /**
@@ -113,13 +121,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsSameAttributes() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom a='1' b='2'/>");
         final XppDom dom2 = XppFactory.buildDom("<dom a='2' b='1'/>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom[@a]", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom[@a]", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom[@a]");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom[@a]");
     }
 
     /**
@@ -127,13 +136,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsDifferentAttributes() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom a='1'/>");
         final XppDom dom2 = XppFactory.buildDom("<dom b='1'/>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom[@a?]", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom[@b?]", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom[@a?]");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom[@b?]");
     }
 
     /**
@@ -141,13 +151,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsAccordingNumberOfAttributes() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom/>");
         final XppDom dom2 = XppFactory.buildDom("<dom a='1'/>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom::count(@*)", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom::count(@*)", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom::count(@*)");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom::count(@*)");
     }
 
     /**
@@ -155,12 +166,13 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testEqualsDocumentsWithChildren() throws Exception {
         final String xml = "<dom><a/></dom>";
         final XppDom dom1 = XppFactory.buildDom(xml);
         final XppDom dom2 = XppFactory.buildDom(xml);
         assertEquals(comparator, dom1, dom2);
-        assertNull(xpath.get());
+        assertThat(xpath.get()).isNull();
     }
 
     /**
@@ -168,13 +180,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsAccordingNumberOfChildren() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom/>");
         final XppDom dom2 = XppFactory.buildDom("<dom><a/></dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom::count(*)", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom::count(*)", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom::count(*)");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom::count(*)");
     }
 
     /**
@@ -182,13 +195,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsElementsByName() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom><a/></dom>");
         final XppDom dom2 = XppFactory.buildDom("<dom><b/></dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom/a[0]?", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom/b[0]?", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom/a[0]?");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom/b[0]?");
     }
 
     /**
@@ -196,13 +210,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsElementsByNthName() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom><a/><b/><c/><a/></dom>");
         final XppDom dom2 = XppFactory.buildDom("<dom><a/><b/><c/><b/></dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom/a[1]?", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom/b[1]?", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom/a[1]?");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom/b[1]?");
     }
 
     /**
@@ -210,13 +225,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testSortsAttributesBeforeElements() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom x='a'><a/></dom>");
         final XppDom dom2 = XppFactory.buildDom("<dom x='b'><b/></dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom[@x]", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom[@x]", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom[@x]");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom[@x]");
     }
 
     /**
@@ -224,13 +240,14 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testWillResetXPathAfterRecursion() throws Exception {
         final XppDom dom1 = XppFactory.buildDom("<dom><a><b>foo</b></a><c x='1'/></dom>");
         final XppDom dom2 = XppFactory.buildDom("<dom><a><b>foo</b></a><c x='2'/></dom>");
-        assertEquals(-1, comparator.compare(dom1, dom2));
-        assertEquals("/dom/c[0][@x]", xpath.get());
-        assertEquals(1, comparator.compare(dom2, dom1));
-        assertEquals("/dom/c[0][@x]", xpath.get());
+        assertThat(comparator.compare(dom1, dom2)).isEqualTo(-1);
+        assertThat(xpath.get()).isEqualTo("/dom/c[0][@x]");
+        assertThat(comparator.compare(dom2, dom1)).isEqualTo(1);
+        assertThat(xpath.get()).isEqualTo("/dom/c[0][@x]");
     }
 
     /**
@@ -238,12 +255,13 @@ public class XppDomComparatorTest extends TestCase {
      *
      * @throws Exception unexpected
      */
+    @Test
     public void testCompareWithoutReference() throws Exception {
         comparator = new XppDomComparator();
         final String xml = "<dom/>";
         final XppDom dom1 = XppFactory.buildDom(xml);
         final XppDom dom2 = XppFactory.buildDom(xml);
         assertEquals(comparator, dom1, dom2);
-        assertNull(xpath.get());
+        assertThat(xpath.get()).isNull();
     }
 }

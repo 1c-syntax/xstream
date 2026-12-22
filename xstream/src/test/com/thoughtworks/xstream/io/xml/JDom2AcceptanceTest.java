@@ -18,26 +18,28 @@ import org.jdom2.Element;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.acceptance.someobjects.X;
 import com.thoughtworks.acceptance.someobjects.Y;
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class JDom2AcceptanceTest extends TestCase {
+public class JDom2AcceptanceTest {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
         xstream.allowTypes(X.class, Y.class);
         xstream.alias("x", X.class);
     }
 
+    @Test
     public void testUnmarshalsObjectFromJDOM() throws Exception {
         final String xml = "<x>"
             + "  <aStr>joe</aStr>"
@@ -52,12 +54,13 @@ public class JDom2AcceptanceTest extends TestCase {
         try (final JDom2Reader reader = new JDom2Reader(doc)) {
             final X x = xstream.<X>unmarshal(reader);
 
-            assertEquals("joe", x.aStr);
-            assertEquals(8, x.anInt);
-            assertEquals("walnes", x.innerObj.yField);
+            assertThat(x.aStr).isEqualTo("joe");
+            assertThat(x.anInt).isEqualTo(8);
+            assertThat(x.innerObj.yField).isEqualTo("walnes");
         }
     }
 
+    @Test
     public void testMarshalsObjectToJDOM() {
         final X x = new X();
         x.anInt = 9;
@@ -77,11 +80,11 @@ public class JDom2AcceptanceTest extends TestCase {
             xstream.marshal(x, writer);
             final List<Element> result = writer.getTopLevelNodes();
 
-            assertEquals("Result list should contain exactly 1 element", 1, result.size());
+            assertThat(result.size()).as("Result list should contain exactly 1 element").isEqualTo(1);
 
             final XMLOutputter outputter = new XMLOutputter(Format.getPrettyFormat().setLineSeparator("\n"));
 
-            assertEquals(expected, outputter.outputString(result));
+            assertThat(outputter.outputString(result)).isEqualTo(expected);
         }
     }
 }

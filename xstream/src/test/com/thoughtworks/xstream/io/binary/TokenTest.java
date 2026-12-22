@@ -18,23 +18,27 @@ import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class TokenTest extends TestCase {
+public class TokenTest {
 
     private Token.Formatter tokenFormatter;
     private ByteArrayOutputStream buffer;
     private DataOutput out;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         tokenFormatter = new Token.Formatter();
         buffer = new ByteArrayOutputStream();
         out = new DataOutputStream(buffer);
     }
 
+    @Test
     public void testDoesNotSupportNegativeIds() {
         final Token.StartNode token = new Token.StartNode(-5);
         try {
@@ -45,59 +49,66 @@ public class TokenTest extends TestCase {
         }
     }
 
+    @Test
     public void testUsesOneExtraByteForIdsThatCanBeRepresentedAsByte() throws IOException {
         final Token.StartNode token = new Token.StartNode(255);
         writeOneToken(token);
-        assertEquals(2, buffer.size()); // One byte already written for token type.
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(2); // One byte already written for token type.
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
+    @Test
     public void testUsesTwoExtraBytesForIdsThatCanBeRepresentedAsShort() throws IOException {
         final Token.StartNode token = new Token.StartNode(30000);
         writeOneToken(token);
-        assertEquals(3, buffer.size()); // One byte already written for token type.
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(3); // One byte already written for token type.
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
+    @Test
     public void testUsesFourExtraBytesForIdsThatCanBeRepresentedAsShort() throws IOException {
         final Token.StartNode token = new Token.StartNode(Integer.MAX_VALUE);
         writeOneToken(token);
-        assertEquals(5, buffer.size()); // One byte already written for token type.
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(5); // One byte already written for token type.
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
+    @Test
     public void testUsesEightExtraBytesForIdsThatCanBeRepresentedAsLong() throws IOException {
         final Token.StartNode token = new Token.StartNode(324234325543L);
         writeOneToken(token);
-        assertEquals(9, buffer.size()); // One byte already written for token type.
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(9); // One byte already written for token type.
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
+    @Test
     public void testUsesOneExtraByteForUtf8StringsWith1ByteCharacters() throws IOException {
         final Token.Value token = new Token.Value("12345");
         writeOneToken(token);
-        assertEquals(8, buffer.size()); // One byte already written for token type and two for the length.
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(8); // One byte already written for token type and two for the length.
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
+    @Test
     public void testUsesOneExtraByteForUtf8StringsWith2ByteCharacters() throws IOException {
         final Token.Value token = new Token.Value("\u0391\u03b8\u03ae\u03bd\u03b1"); // Athens
         writeOneToken(token);
-        assertEquals(13, buffer.size()); // One byte already written for token type and two for the length.
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(13); // One byte already written for token type and two for the length.
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
+    @Test
     public void testUsesIdForStringsWithMoreThen64KBytes() throws IOException {
         final StringBuffer builder = new StringBuffer();
         for (int i = 0; i++ < 8000;) {
             builder.append("\u0391\u03b8\u03ae\u03bd\u03b1"); // Athens
         }
         final String string = builder.toString();
-        assertEquals(40000, string.length()); // 5 chars, but each char 2 bytes in UTF-8
+        assertThat(string.length()).isEqualTo(40000); // 5 chars, but each char 2 bytes in UTF-8
         final Token.Value token = new Token.Value(string);
         writeOneToken(token);
-        assertEquals(80014, buffer.size()); // > 65k
-        assertEquals(token, readOneToken());
+        assertThat(buffer.size()).isEqualTo(80014); // > 65k
+        assertThat(readOneToken()).isEqualTo(token);
     }
 
     private Token readOneToken() throws IOException {

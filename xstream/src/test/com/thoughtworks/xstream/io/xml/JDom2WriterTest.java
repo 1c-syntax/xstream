@@ -11,11 +11,13 @@
 package com.thoughtworks.xstream.io.xml;
 
 import org.jdom2.Element;
+import org.junit.jupiter.api.BeforeEach;
 
 
 public class JDom2WriterTest extends AbstractDocumentWriterTest<Element> {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         writer = new JDom2Writer();

@@ -11,13 +11,16 @@
  */
 package com.thoughtworks.xstream.converters.basic;
 
-import com.thoughtworks.acceptance.AbstractAcceptanceTest;
-
 import java.net.MalformedURLException;
 import java.net.URL;
 
+import org.junit.jupiter.api.Test;
+
+import com.thoughtworks.acceptance.AbstractAcceptanceTest;
+
 public class URLConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testConvertsToSingleString() throws MalformedURLException {
 
         assertBothWays(

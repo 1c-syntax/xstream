@@ -15,6 +15,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class ReflectionClassesTest extends AbstractAcceptanceTest {
     public static class StupidObject {
@@ -34,6 +38,7 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testReflectionMethod() throws NoSuchMethodException {
         final Method method = StupidObject.class.getMethod("aMethod", new Class[]{String.class});
 
@@ -49,6 +54,7 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
         assertBothWays(method, expected);
     }
 
+    @Test
     public void testReflectionStaticMethod() throws NoSuchMethodException {
         final Method method = StupidObject.class.getMethod("aStaticMethod", new Class[]{boolean.class});
 
@@ -64,6 +70,7 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
         assertBothWays(method, expected);
     }
 
+    @Test
     public void testReflectionConstructor() throws NoSuchMethodException {
         final Constructor<StupidObject> constructor = StupidObject.class.getConstructor(String.class);
 
@@ -78,10 +85,12 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
         assertBothWays(constructor, expected);
     }
 
+    @Test
     public void testSupportsPrimitiveTypes() {
         assertBothWays(int.class, "<java-class>int</java-class>");
     }
 
+    @Test
     public void testReflectionField() throws NoSuchFieldException {
         final Field field = StupidObject.class.getField("aField");
 
@@ -94,6 +103,7 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
         assertBothWays(field, expected);
     }
 
+    @Test
     public void testReflectionStaticField() throws NoSuchFieldException {
         final Field field = StupidObject.class.getField("aStaticField");
 
@@ -106,6 +116,7 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
         assertBothWays(field, expected);
     }
 
+    @Test
     public void testReflectionFieldMigrationFrom13() throws NoSuchFieldException {
         final Field field = StupidObject.class.getField("aField");
 
@@ -127,6 +138,6 @@ public class ReflectionClassesTest extends AbstractAcceptanceTest {
             + "  </root>\n"
             + "</field>";
 
-        assertEquals(field, xstream.fromXML(xml));
+        assertThat(xstream.<Field>fromXML(xml)).isEqualTo(field);
     }
 }

@@ -15,129 +15,148 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public abstract class AbstractReaderTest extends TestCase {
+public abstract class AbstractReaderTest {
 
     protected abstract HierarchicalStreamReader createReader(String xml) throws Exception;
 
+    /**
+     * Shim for the JUnit 3 lifecycle: subclasses override setUp() and call
+     * super.setUp(). After the JUnit 5 migration the base class has no lifecycle
+     * of its own: this method stays unannotated (no @BeforeEach here on purpose)
+     * and empty; the annotated overrides live in the subclasses.
+     */
+    protected void setUp() throws Exception {
+        // no-op
+    }
+
+    @Test
     public void testStartsAtRootTag() throws Exception {
         final HierarchicalStreamReader reader = createReader("<hello/>");
-        assertEquals("hello", reader.getNodeName());
+        assertThat(reader.getNodeName()).isEqualTo("hello");
         reader.close();
     }
 
+    @Test
     public void testCanNavigateDownChildTagsByIndex() throws Exception {
         final HierarchicalStreamReader reader = createReader("<a><b><ooh/></b><b><aah/></b></a>");
     
-        assertEquals(1, reader.getLevel());
-        assertEquals("a", reader.getNodeName());
+        assertThat(reader.getLevel()).isEqualTo(1);
+        assertThat(reader.getNodeName()).isEqualTo("a");
     
-        assertTrue(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isTrue();
     
         reader.moveDown(); // /a/b
     
-        assertEquals(2, reader.getLevel());
-        assertEquals("b", reader.getNodeName());
+        assertThat(reader.getLevel()).isEqualTo(2);
+        assertThat(reader.getNodeName()).isEqualTo("b");
     
-        assertTrue(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isTrue();
     
         reader.moveDown(); // a/b/ooh
-        assertEquals(3, reader.getLevel());
-        assertEquals("ooh", reader.getNodeName());
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.getLevel()).isEqualTo(3);
+        assertThat(reader.getNodeName()).isEqualTo("ooh");
+        assertThat(reader.hasMoreChildren()).isFalse();
         reader.moveUp(); // a/b
     
-        assertEquals(2, reader.getLevel());
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.getLevel()).isEqualTo(2);
+        assertThat(reader.hasMoreChildren()).isFalse();
     
         reader.moveUp(); // /a
     
-        assertEquals(1, reader.getLevel());
-        assertTrue(reader.hasMoreChildren());
+        assertThat(reader.getLevel()).isEqualTo(1);
+        assertThat(reader.hasMoreChildren()).isTrue();
     
         reader.moveDown(); // /a/b[2]
     
-        assertEquals(2, reader.getLevel());
-        assertEquals("b", reader.getNodeName());
+        assertThat(reader.getLevel()).isEqualTo(2);
+        assertThat(reader.getNodeName()).isEqualTo("b");
     
-        assertTrue(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isTrue();
     
         reader.moveDown(); // a/b[2]/aah
     
-        assertEquals(3, reader.getLevel());
-        assertEquals("aah", reader.getNodeName());
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.getLevel()).isEqualTo(3);
+        assertThat(reader.getNodeName()).isEqualTo("aah");
+        assertThat(reader.hasMoreChildren()).isFalse();
     
         reader.moveUp(); // a/b[2]
     
-        assertEquals(2, reader.getLevel());
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.getLevel()).isEqualTo(2);
+        assertThat(reader.hasMoreChildren()).isFalse();
     
         reader.moveUp(); // a
-        assertEquals(1, reader.getLevel());
+        assertThat(reader.getLevel()).isEqualTo(1);
     
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isFalse();
     
         reader.close();
     }
 
+    @Test
     public void testAttributesCanBeFetchedFromTags() throws Exception {
         final HierarchicalStreamReader reader = createReader(""
             + "<hello one=\"1\" two=\"2\">"
             + "  <child three=\"3\"/>"
             + "</hello>"); // /hello
     
-        assertEquals("1", reader.getAttribute("one"));
-        assertEquals("2", reader.getAttribute("two"));
-        assertNull(reader.getAttribute("three"));
+        assertThat(reader.getAttribute("one")).isEqualTo("1");
+        assertThat(reader.getAttribute("two")).isEqualTo("2");
+        assertThat(reader.getAttribute("three")).isNull();
     
         reader.moveDown(); // /hello/child
-        assertNull(reader.getAttribute("one"));
-        assertNull(reader.getAttribute("two"));
-        assertEquals("3", reader.getAttribute("three"));
+        assertThat(reader.getAttribute("one")).isNull();
+        assertThat(reader.getAttribute("two")).isNull();
+        assertThat(reader.getAttribute("three")).isEqualTo("3");
     
         reader.close();
     }
 
+    @Test
     public void testKeepsWhitespaceAroundText() throws Exception {
         final HierarchicalStreamReader reader = createReader("<root> hello world </root>");
     
-        assertEquals(" hello world ", reader.getValue());
+        assertThat(reader.getValue()).isEqualTo(" hello world ");
         reader.close();
     }
 
+    @Test
     public void testReturnsLastResultForHasMoreChildrenIfCalledRepeatedlyWithoutMovingNode() throws Exception {
         final HierarchicalStreamReader reader = createReader("<row><cells></cells></row>");
     
-        assertEquals("row", reader.getNodeName());
-        assertTrue(reader.hasMoreChildren()); // this is OK
-        assertTrue(reader.hasMoreChildren()); // this fails
+        assertThat(reader.getNodeName()).isEqualTo("row");
+        assertThat(reader.hasMoreChildren()).isTrue(); // this is OK
+        assertThat(reader.hasMoreChildren()).isTrue(); // this fails
         reader.close();
     }
 
+    @Test
     public void testExposesAttributesKeysAndValuesByIndex() throws Exception {
         final HierarchicalStreamReader reader = createReader("<node hello='world' a='b' c='d'><empty/></node>");
     
-        assertEquals(3, reader.getAttributeCount());
+        assertThat(reader.getAttributeCount()).isEqualTo(3);
     
-        assertEquals("hello", reader.getAttributeName(0));
-        assertEquals("a", reader.getAttributeName(1));
-        assertEquals("c", reader.getAttributeName(2));
+        assertThat(reader.getAttributeName(0)).isEqualTo("hello");
+        assertThat(reader.getAttributeName(1)).isEqualTo("a");
+        assertThat(reader.getAttributeName(2)).isEqualTo("c");
     
-        assertEquals("world", reader.getAttribute(0));
-        assertEquals("b", reader.getAttribute(1));
-        assertEquals("d", reader.getAttribute(2));
+        assertThat(reader.getAttribute(0)).isEqualTo("world");
+        assertThat(reader.getAttribute(1)).isEqualTo("b");
+        assertThat(reader.getAttribute(2)).isEqualTo("d");
     
         reader.moveDown();
-        assertEquals("empty", reader.getNodeName());
-        assertEquals(0, reader.getAttributeCount());
+        assertThat(reader.getNodeName()).isEqualTo("empty");
+        assertThat(reader.getAttributeCount()).isEqualTo(0);
         reader.close();
     }
 
+    @Test
     public void testExposesAttributesKeysAsIterator() throws Exception {
         final HierarchicalStreamReader reader = createReader("<node hello='world' a='b' c='d'><empty/></node>");
     
@@ -153,108 +172,115 @@ public abstract class AbstractReaderTest extends TestCase {
         while (iterator.hasNext()) {
             actual.add(iterator.next());
         }
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     
         // again, to check iteration is repeatable
         iterator = reader.getAttributeNames();
         while (iterator.hasNext()) {
             actual.add(iterator.next());
         }
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
         reader.close();
     }
 
+    @Test
     public void testAllowsValueToBeReadWithoutDisturbingChildren() throws Exception {
         final HierarchicalStreamReader reader = createReader("<root><child></child><sibling>text2</sibling></root>"); // at:
                                                                                                                          // /root
     
-        assertEquals("root", reader.getNodeName());
-        assertEquals("", reader.getValue());
-        assertTrue(reader.hasMoreChildren());
+        assertThat(reader.getNodeName()).isEqualTo("root");
+        assertThat(reader.getValue()).isEqualTo("");
+        assertThat(reader.hasMoreChildren()).isTrue();
     
         reader.moveDown(); // at: /root/child
-        assertEquals("child", reader.getNodeName());
-        assertEquals(null, reader.getAttribute("something"));
-        assertEquals("", reader.getValue());
+        assertThat(reader.getNodeName()).isEqualTo("child");
+        assertThat(reader.getAttribute("something")).isNull();
+        assertThat(reader.getValue()).isEqualTo("");
     
-        assertFalse(reader.hasMoreChildren()); // <--- This is an awkward one for pull parsers
+        assertThat(reader.hasMoreChildren()).isFalse(); // <--- This is an awkward one for pull parsers
     
         reader.moveUp(); // at: /root
     
-        assertTrue(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isTrue();
     
         reader.moveDown(); // at: /root/sibling
-        assertEquals("sibling", reader.getNodeName());
-        assertEquals("text2", reader.getValue());
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.getNodeName()).isEqualTo("sibling");
+        assertThat(reader.getValue()).isEqualTo("text2");
+        assertThat(reader.hasMoreChildren()).isFalse();
         reader.moveUp(); // at: /root
     
-        assertFalse(reader.hasMoreChildren());
+        assertThat(reader.hasMoreChildren()).isFalse();
         reader.close();
     }
 
+    @Test
     public void testExposesTextValueOfCurrentElementButNotChildren() throws Exception {
         final HierarchicalStreamReader reader = createReader("<root>hello<child>FNARR</child></root>");
     
-        assertEquals("hello", reader.getValue());
+        assertThat(reader.getValue()).isEqualTo("hello");
         reader.moveDown();
-        assertEquals("FNARR", reader.getValue());
+        assertThat(reader.getValue()).isEqualTo("FNARR");
         reader.moveUp();
         reader.close();
     }
 
+    @Test
     public void testCanReadLineFeedInString() throws Exception {
         final HierarchicalStreamReader reader = createReader("<string>a\nb</string>");
-        assertEquals("a\nb", reader.getValue());
+        assertThat(reader.getValue()).isEqualTo("a\nb");
         reader.close();
     }
 
+    @Test
     public void testCanReadEncodedAttribute() throws Exception {
         final HierarchicalStreamReader reader = createReader("<string __attr='value'/>");
-        assertEquals("value", reader.getAttribute("_attr"));
+        assertThat(reader.getAttribute("_attr")).isEqualTo("value");
         reader.close();
     }
 
+    @Test
     public void testCanReadAttributeWithEncodedWhitespace() throws Exception {
         final HierarchicalStreamReader reader = createReader("<string attr='  A\r\t\nB  C&#x9;&#xa;&#xd;  '/>");
-        assertEquals("  A   B  C\t\n\r  ", reader.getAttribute("attr"));
+        assertThat(reader.getAttribute("attr")).isEqualTo("  A   B  C\t\n\r  ");
         reader.close();
     }
 
+    @Test
     public void testCanSkipStructures() throws Exception {
         final HierarchicalStreamReader reader = createReader(
             "<a><b1><c><string><![CDATA[skip]]></string></c></b1><b2><aah/></b2><b3>OK</b3></a>");
         reader.moveDown();
         reader.moveDown();
-        assertEquals("c", reader.getNodeName());
-        assertEquals(3, reader.getLevel());
+        assertThat(reader.getNodeName()).isEqualTo("c");
+        assertThat(reader.getLevel()).isEqualTo(3);
     
         reader.moveUp();
-        assertEquals(2, reader.getLevel());
+        assertThat(reader.getLevel()).isEqualTo(2);
         reader.moveUp();
-        assertEquals(1, reader.getLevel());
+        assertThat(reader.getLevel()).isEqualTo(1);
     
         reader.moveDown();
-        assertEquals("b2", reader.getNodeName());
-        assertEquals(2, reader.getLevel());
+        assertThat(reader.getNodeName()).isEqualTo("b2");
+        assertThat(reader.getLevel()).isEqualTo(2);
     
         reader.moveUp();
-        assertEquals(1, reader.getLevel());
+        assertThat(reader.getLevel()).isEqualTo(1);
     
         reader.moveDown();
-        assertEquals("b3", reader.getNodeName());
-        assertEquals(2, reader.getLevel());
-        assertEquals("OK", reader.getValue());
+        assertThat(reader.getNodeName()).isEqualTo("b3");
+        assertThat(reader.getLevel()).isEqualTo(2);
+        assertThat(reader.getValue()).isEqualTo("OK");
     
         reader.moveUp();
-        assertEquals(1, reader.getLevel());
+        assertThat(reader.getLevel()).isEqualTo(1);
     
         reader.close();
     }
 
+    @Test
     public void testNullCharacterInValue() throws Exception {
         final HierarchicalStreamReader reader = createReader("<string>X&#x0;Y</string>");
-        assertEquals("X\u0000Y", reader.getValue());
+        assertThat(reader.getValue()).isEqualTo("X\u0000Y");
         reader.close();
     }
 }

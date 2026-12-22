@@ -12,11 +12,14 @@ package com.thoughtworks.acceptance;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.core.JVM;
 
 
 public class Collections09Test extends AbstractAcceptanceTest {
 
+    @Test
     public void testListFromListOf() {
         xstream.allowTypes("java.util.CollSer");
 

@@ -13,6 +13,11 @@ package com.thoughtworks.xstream.converters.reflection;
 
 import java.io.Serializable;
 
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTest {
 
@@ -27,6 +32,7 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
 
     private static class PrivateStaticInnerClass {}
 
+    @Test
     public void testCanCreatePrivateStaticInnerClasses() {
         assertCanCreate(PrivateStaticInnerClass.class);
     }
@@ -37,6 +43,7 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
 
     private class PrivateNonStaticInnerClass {}
 
+    @Test
     public void testIsNotCapableOfConstructingNonStaticInnerClasses() {
         assertCannotCreate(PublicNonStaticInnerClass.class);
         assertCannotCreate(PrivateNonStaticInnerClass.class);
@@ -50,6 +57,7 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
         }
     }
 
+    @Test
     public void testUnfortunatelyExecutesCodeInsideConstructor() {
         try {
             reflectionProvider.newInstance(WithConstructorThatDoesStuff.class);
@@ -66,6 +74,7 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
         }
     }
 
+    @Test
     public void testIsNotCapableOfConstructingClassesWithoutDefaultConstructor() {
         assertCannotCreate(WithoutDefaultConstructor.class);
     }
@@ -81,6 +90,7 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
         }
     }
 
+    @Test
     public void testUsesPrivateConstructorIfNecessary() {
         assertCanCreate(WithPrivateDefaultConstructor.class);
     }
@@ -107,6 +117,7 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
         }
     }
 
+    @Test
     public void testBypassesConstructorForSerializableObjectsWithNoDefaultConstructor() {
         assertCanCreate(SerializableWithoutDefaultConstructor.class);
         assertCanCreate(NonStaticSerializableWithoutDefaultConstructor.class);
@@ -126,14 +137,16 @@ public class PureJavaReflectionProviderTest extends AbstractReflectionProviderTe
         }
     }
 
+    @Test
     public void testCanCreateWithFinalField() {
         assertCanCreate(WithFinalField.class);
     }
 
+    @Test
     public void testWriteToFinalField() {
         final Object result = reflectionProvider.newInstance(WithFinalField.class);
         reflectionProvider.writeField(result, "s", "foo", WithFinalField.class);
         final WithFinalField withFinalField = (WithFinalField)result;
-        assertEquals("foo", withFinalField.getFinal());
+        assertThat(withFinalField.getFinal()).isEqualTo("foo");
     }
 }

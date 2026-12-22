@@ -16,19 +16,22 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.core.JVM;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class ISO8601DateConverterTest extends TestCase {
+public class ISO8601DateConverterTest {
 
     private ISO8601DateConverter converter;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         converter = new ISO8601DateConverter();
 
         // Ensure that this test always run as if it were in the EST (Eastern Standard) timezone (UTC-05:00).
@@ -37,12 +40,12 @@ public class ISO8601DateConverterTest extends TestCase {
         TimeZoneChanger.change("EST");
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
-        super.tearDown();
     }
 
+    @Test
     public void testUnmashallsInCorrectTimeZone() {
         // setup
         final Date in = new Date();
@@ -52,11 +55,12 @@ public class ISO8601DateConverterTest extends TestCase {
         final Date out = (Date)converter.fromString(text);
 
         // verify
-        assertEquals(in, out);
-        assertEquals(in.toString(), out.toString());
-        assertEquals(in.getTime(), out.getTime());
+        assertThat(out).isEqualTo(in);
+        assertThat(out.toString()).isEqualTo(in.toString());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
     }
 
+    @Test
     public void testUnmarshallsISOFormatInUTC() throws ParseException {
         // setup
         final String isoFormat = "1993-02-14T13:10:30-05:00";
@@ -65,10 +69,11 @@ public class ISO8601DateConverterTest extends TestCase {
         final Date out = (Date)converter.fromString(isoFormat);
         final Date control = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(simpleFormat);
         // verify for EST
-        assertEquals("Sun Feb 14 13:10:30 EST 1993", out.toString());
-        assertEquals(control, out);
+        assertThat(out.toString()).isEqualTo("Sun Feb 14 13:10:30 EST 1993");
+        assertThat(out).isEqualTo(control);
     }
 
+    @Test
     public void testUnmarshallsISOFormatInLocalTime() {
         // setup
         final String isoFormat = "1993-02-14T13:10:30";
@@ -77,6 +82,6 @@ public class ISO8601DateConverterTest extends TestCase {
         // verify for EST
         final Calendar calendar = Calendar.getInstance();
         calendar.set(1993, 1, 14, 13, 10, 30);
-        assertEquals(calendar.getTime().toString(), out.toString());
+        assertThat(out.toString()).isEqualTo(calendar.getTime().toString());
     }
 }

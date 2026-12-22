@@ -13,14 +13,21 @@ package com.thoughtworks.xstream.io.xml;
 
 import java.io.StringWriter;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.core.util.QuickWriter;
 import com.thoughtworks.xstream.io.StreamException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
     private StringWriter buffer;
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         buffer = new StringWriter();
@@ -29,10 +36,11 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
 
     @Override
     protected void assertXmlProducedIs(final String expected) {
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
     @Override
+    @Test
     public void testSupportsNestedElements() { // Note: This overrides a test in superclass to
         // include indentation
 
@@ -69,6 +77,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
     }
 
     @Override
+    @Test
     public void testAttributesAreResettedForNewNode() { // Note: This overrides a test in
         // superclass to include indentation
         writer.startNode("work");
@@ -90,6 +99,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs(expected);
     }
 
+    @Test
     public void testAllowsUserToOverrideTextAndAttributeEscapingRules() {
         writer = new PrettyPrintWriter(buffer, "  ") {
             @Override
@@ -111,6 +121,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<evil attr=\"hello _&_ stuff\">bye AND stuff</evil>");
     }
 
+    @Test
     public void testSupportsUserDefinedEOL() {
         writer = new PrettyPrintWriter(buffer, "\t") {
             @Override
@@ -128,6 +139,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
     }
 
     @Override
+    @Test
     public void testSupportsEmptyNestedTags() {
         writer.startNode("parent");
         writer.startNode("child");
@@ -137,6 +149,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<parent>\n  <child/>\n</parent>");
     }
 
+    @Test
     public void testSupportsNullInQuirksMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_QUIRKS);
         writer.startNode("tag");
@@ -146,6 +159,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>&#x0;</tag>");
     }
 
+    @Test
     public void testThrowsForNullInXml1_0Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0);
         writer.startNode("tag");
@@ -153,10 +167,11 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             writer.setValue("\u0000");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getMessage().indexOf('0') > 0);
+            assertThat(e.getMessage().indexOf('0') > 0).isTrue();
         }
     }
 
+    @Test
     public void testThrowsForNullInXml1_1Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1);
         writer.startNode("tag");
@@ -164,10 +179,11 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             writer.setValue("\u0000");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getMessage().indexOf('0') > 0);
+            assertThat(e.getMessage().indexOf('0') > 0).isTrue();
         }
     }
 
+    @Test
     public void testReplacesNullInXml1_0ReplacementMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0_REPLACEMENT);
         writer.startNode("tag");
@@ -177,6 +193,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>&#xfffd;</tag>");
     }
 
+    @Test
     public void testReplacesNullInXml1_1ReplacementMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1_REPLACEMENT);
         writer.startNode("tag");
@@ -186,6 +203,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>&#xfffd;</tag>");
     }
 
+    @Test
     public void testSupportsOnlyValidControlCharactersInXml1_0Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0);
         writer.startNode("tag");
@@ -208,7 +226,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
                     fail("Thrown " + StreamException.class.getName() + " expected");
                 }
             } catch (final StreamException e) {
-                assertTrue(e.getMessage().indexOf(Integer.toHexString(c)) > 0);
+                assertThat(e.getMessage().indexOf(Integer.toHexString(c)) > 0).isTrue();
             }
         }
         writer.endNode();
@@ -219,6 +237,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             + "&#x98;&#x99;&#x9a;&#x9b;&#x9c;&#x9d;&#x9e;&#x9f;</tag>");
     }
 
+    @Test
     public void testSupportsOnlyValidControlCharactersInXml1_1Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1);
         writer.startNode("tag");
@@ -241,7 +260,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
                     fail("Thrown " + StreamException.class.getName() + " expected");
                 }
             } catch (final StreamException e) {
-                assertTrue(e.getMessage().indexOf(Integer.toHexString(c)) > 0);
+                assertThat(e.getMessage().indexOf(Integer.toHexString(c)) > 0).isTrue();
             }
         }
         writer.endNode();
@@ -255,6 +274,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             + "&#x98;&#x99;&#x9a;&#x9b;&#x9c;&#x9d;&#x9e;&#x9f;</tag>");
     }
 
+    @Test
     public void testReplacesInvalidControlCharactersInXml1_0ReplacementMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0_REPLACEMENT);
         writer.startNode("tag");
@@ -286,6 +306,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             + "&#x98;&#x99;&#x9a;&#x9b;&#x9c;&#x9d;&#x9e;&#x9f;</tag>");
     }
 
+    @Test
     public void testReplacesInvalidControlCharactersInXml1_1ReplacementMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1_REPLACEMENT);
         writer.startNode("tag");
@@ -315,6 +336,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
             + "&#x98;&#x99;&#x9a;&#x9b;&#x9c;&#x9d;&#x9e;&#x9f;</tag>");
     }
 
+    @Test
     public void testSupportsInvalidUnicodeCharacterslInQuirksMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_QUIRKS);
         writer.startNode("tag");
@@ -327,6 +349,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>&#xd7ff;\ud800\udfff\ue000\ufffd&#xfffe;&#xffff;</tag>");
     }
 
+    @Test
     public void testThrowsForInvalidUnicodeCharacterslInXml1_0Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0);
         writer.startNode("tag");
@@ -343,13 +366,14 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
                         + " expected");
                 }
             } catch (final StreamException e) {
-                assertTrue(e.getMessage().indexOf(Integer.toHexString(c)) > 0);
+                assertThat(e.getMessage().indexOf(Integer.toHexString(c)) > 0).isTrue();
             }
         }
         writer.endNode();
         assertXmlProducedIs("<tag>&#xd7ff;\ue000\ufffd</tag>");
     }
 
+    @Test
     public void testThrowsForInvalidUnicodeCharacterslInXml1_1Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1);
         writer.startNode("tag");
@@ -366,13 +390,14 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
                         + " expected");
                 }
             } catch (final StreamException e) {
-                assertTrue(e.getMessage().indexOf(Integer.toHexString(c)) > 0);
+                assertThat(e.getMessage().indexOf(Integer.toHexString(c)) > 0).isTrue();
             }
         }
         writer.endNode();
         assertXmlProducedIs("<tag>&#xd7ff;\ue000\ufffd</tag>");
     }
 
+    @Test
     public void testReplacesInvalidUnicodeCharactersInXml1_0ReplacementMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0_REPLACEMENT);
         writer.startNode("tag");
@@ -385,6 +410,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>&#xd7ff;&#xfffd;&#xfffd;\ue000\ufffd&#xfffd;&#xfffd;</tag>");
     }
 
+    @Test
     public void testReplacesInvalidUnicodeCharactersInXml1_1ReplacementMode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1_REPLACEMENT);
         writer.startNode("tag");
@@ -397,6 +423,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>&#xd7ff;&#xfffd;&#xfffd;\ue000\ufffd&#xfffd;&#xfffd;</tag>");
     }
 
+    @Test
     public void testSupportsSupplementaryMultilingualPlaneInQuirks_Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_QUIRKS);
         writer.startNode("tag");
@@ -406,6 +433,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>\uD83E\uDD8A</tag>");
     }
 
+    @Test
     public void testSupportsSupplementaryMultilingualPlaneInXml1_0Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_0);
         writer.startNode("tag");
@@ -415,6 +443,7 @@ public class PrettyPrintWriterTest extends AbstractXMLWriterTest {
         assertXmlProducedIs("<tag>\uD83E\uDD8A</tag>");
     }
 
+    @Test
     public void testSupportsSupplementaryMultilingualPlaneInXml1_1Mode() {
         writer = new PrettyPrintWriter(buffer, PrettyPrintWriter.XML_1_1);
         writer.startNode("tag");

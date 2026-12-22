@@ -15,12 +15,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.InitializationException;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 import com.thoughtworks.xstream.annotations.XStreamImplicit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -38,6 +43,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         return xstream;
     }
 
+    @Test
     public void testAnnotation() {
         final String expected = "" //
             + "<root>\n"
@@ -50,6 +56,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(implicitRoot, expected);
     }
 
+    @Test
     public void testAnnotationWithItemFieldName() {
         final String expected = "" //
             + "<root>\n"
@@ -62,12 +69,13 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(implicitRoot, expected);
     }
 
+    @Test
     public void testAnnotationFailsForInvalidFieldType() {
         try {
             xstream.processAnnotations(InvalidImplicitRoot.class);
             fail("Thrown " + InitializationException.class.getName() + " expected");
         } catch (final InitializationException e) {
-            assertTrue(e.getMessage().indexOf("\"value\"") > 0);
+            assertThat(e.getMessage().indexOf("\"value\"") > 0).isTrue();
         }
     }
 
@@ -132,6 +140,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotationHandlesParameterizedTypes() {
         final String xml = ""
             + "<implicit>\n"
@@ -152,6 +161,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         private ArrayList<Map<?, ?>> list = new ArrayList<>();
     }
 
+    @Test
     public void testWorksForTypesThatAreInterfaces() {
         final ParametrizedTypeIsInterface type = new ParametrizedTypeIsInterface();
         type.list = new ArrayList<>();
@@ -175,6 +185,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanHandleUntypedCollections() {
         final Untyped untyped = new Untyped();
         final String xml = "" //

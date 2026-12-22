@@ -11,12 +11,15 @@
  */
 package com.thoughtworks.xstream.converters.extended;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.StandardObject;
 
 
 public class EncodedByteArrayConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testMarshallsCharArrayAsSingleString() {
         final byte[] input = {0, 120, -124, 22, 33, 0, 5};
         final String expected = "<byte-array>AHiEFiEABQ==</byte-array>";
@@ -24,6 +27,7 @@ public class EncodedByteArrayConverterTest extends AbstractAcceptanceTest {
         assertBothWays(input, expected);
     }
 
+    @Test
     public void testUnmarshallsOldByteArraysThatHaveNotBeenEncoding() {
         // for backwards compatibility
         final String input = ""
@@ -41,6 +45,7 @@ public class EncodedByteArrayConverterTest extends AbstractAcceptanceTest {
         assertByteArrayEquals(expected, (byte[])xstream.fromXML(input));
     }
 
+    @Test
     public void testUnmarshallsEmptyByteArrays() {
         final byte[] input = {};
         final String expected = "<byte-array></byte-array>";
@@ -54,6 +59,7 @@ public class EncodedByteArrayConverterTest extends AbstractAcceptanceTest {
          boolean something;
     }
 
+    @Test
     public void testUnmarshallsEmptyByteArrayAsFieldOfAnotherObject() {
         // exposes a weird bug that was in the XML pull readers.
         final TestObject in = new TestObject();

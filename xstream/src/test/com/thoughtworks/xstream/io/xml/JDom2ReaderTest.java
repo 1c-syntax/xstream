@@ -15,9 +15,13 @@ import java.io.StringReader;
 import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.input.SAXBuilder;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class JDom2ReaderTest extends AbstractXMLReaderTest {
@@ -38,6 +42,7 @@ public class JDom2ReaderTest extends AbstractXMLReaderTest {
         return super.getSpecialCharsInJavaNamesForXml10_4th();
     }
 
+    @Test
     public void testCanReadFromElementOfLargerDocument() throws Exception {
         final String xml = ""
             + "<big>"
@@ -51,13 +56,14 @@ public class JDom2ReaderTest extends AbstractXMLReaderTest {
         final Element element = document.getRootElement().getChild("small");
 
         try (final HierarchicalStreamReader xmlReader = new JDom2Reader(element)) {
-            assertEquals("small", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("small");
             xmlReader.moveDown();
-            assertEquals("tiny", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("tiny");
         }
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalGeneralEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalGeneralEntity();
@@ -71,6 +77,7 @@ public class JDom2ReaderTest extends AbstractXMLReaderTest {
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalParameterEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalParameterEntity();
@@ -84,21 +91,25 @@ public class JDom2ReaderTest extends AbstractXMLReaderTest {
     }
 
     @Override
+    @Test
     public void testNullCharacterInValue() throws Exception {
         // not possible, null value is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInValue() throws Exception {
         // not possible, character is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInCDATA() throws Exception {
         // not possible, character is invalid in XML
     }
     
     @Override
+    @Test
     public void testISOControlCharactersInValue() throws Exception {
         // not possible, although specified for XML 1.1
     }

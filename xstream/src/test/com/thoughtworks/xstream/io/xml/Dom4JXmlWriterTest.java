@@ -14,6 +14,9 @@ package com.thoughtworks.xstream.io.xml;
 import java.io.StringWriter;
 
 import org.dom4j.io.OutputFormat;
+import org.junit.jupiter.api.BeforeEach;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class Dom4JXmlWriterTest extends AbstractXMLWriterTest {
@@ -21,6 +24,7 @@ public class Dom4JXmlWriterTest extends AbstractXMLWriterTest {
     private StringWriter out;
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
 
@@ -42,6 +46,6 @@ public class Dom4JXmlWriterTest extends AbstractXMLWriterTest {
         // attributes are not properly escaped
         expected = expected.replace("&#xa;", "\n");
         expected = expected.replace("&#x9;", "\t");
-        assertEquals(expected, out.toString());
+        assertThat(out.toString()).isEqualTo(expected);
     }
 }

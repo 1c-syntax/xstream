@@ -12,52 +12,63 @@ package com.thoughtworks.xstream.core.util;
 
 import java.util.Arrays;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.reflection.ObjectAccessException;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class CloneablesTest extends TestCase {
+public class CloneablesTest {
+    @Test
     public void testCloneOfCloneable() {
         final TypedNull<String> stringNull = new CloneableTypedNull<String>(String.class);
         final TypedNull<String> stringNullClone = Cloneables.clone(stringNull);
-        assertSame(String.class, stringNullClone.getType());
+        assertThat(stringNullClone.getType()).isSameAs(String.class);
     }
 
+    @Test
     public void testCloneOfNotCloneable() {
         final TypedNull<String> stringNull = new TypedNull<String>(String.class);
-        assertNull(Cloneables.clone(stringNull));
+        assertThat(Cloneables.clone(stringNull)).isNull();
     }
 
+    @Test
     public void testCloneOfUncloneable() {
         final TypedNull<String> stringNull = new UncloneableTypedNull<String>(String.class);
         try {
             Cloneables.clone(stringNull);
             fail("Thrown " + ObjectAccessException.class.getName() + " expected");
         } catch (final ObjectAccessException e) {
-            assertTrue(e.getCause() instanceof NoSuchMethodException);
+            assertThat(e.getCause() instanceof NoSuchMethodException).isTrue();
         }
     }
 
+    @Test
     public void testPossibleCloneOfCloneable() {
         final TypedNull<String> stringNull = new CloneableTypedNull<String>(String.class);
         final TypedNull<String> stringNullClone = Cloneables.cloneIfPossible(stringNull);
-        assertSame(String.class, stringNullClone.getType());
+        assertThat(stringNullClone.getType()).isSameAs(String.class);
     }
 
+    @Test
     public void testCloneOfStringArray() {
-        assertEquals(Arrays.asList(new String[]{"string"}), Arrays.asList(Cloneables.clone(new String[]{"string"})));
+        assertThat(Arrays.asList(Cloneables.clone(new String[]{"string"})))
+            .isEqualTo(Arrays.asList(new String[]{"string"}));
     }
 
+    @Test
     public void testCloneOfPrimitiveArray() {
         final int[] clone = Cloneables.clone(new int[]{1});
-        assertEquals(1, clone.length);
-        assertEquals(1, clone[0]);
+        assertThat(clone.length).isEqualTo(1);
+        assertThat(clone[0]).isEqualTo(1);
     }
 
+    @Test
     public void testPossibleCloneOfNotCloneable() {
         final TypedNull<String> stringNull = new TypedNull<String>(String.class);
-        assertSame(stringNull, Cloneables.cloneIfPossible(stringNull));
+        assertThat(Cloneables.cloneIfPossible(stringNull)).isSameAs(stringNull);
     }
 
     static final class CloneableTypedNull<T> extends TypedNull<T> implements Cloneable {

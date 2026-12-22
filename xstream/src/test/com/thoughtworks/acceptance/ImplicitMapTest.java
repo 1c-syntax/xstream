@@ -17,16 +17,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Hardware;
 import com.thoughtworks.acceptance.objects.Product;
 import com.thoughtworks.acceptance.objects.SampleMaps;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.xstream.converters.collections.MapConverter;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class ImplicitMapTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.registerConverter(new MapConverter(xstream.getMapper()) {
@@ -45,6 +51,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         xstream.ignoreUnknownElements();
     }
 
+    @Test
     public void testWithout() {
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -75,6 +82,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithMap() {
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -98,6 +106,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithReferencedImplicitElement() {
         final List<Object> list = new ArrayList<>();
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
@@ -139,6 +148,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testInheritsImplicitMapFromSuperclass() {
         xstream.alias("MEGA-sample", MegaSampleMaps.class);
 
@@ -165,6 +175,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testSupportsInheritedAndDirectDeclaredImplicitMapAtOnce() {
         xstream.alias("MEGA-sample", MegaSampleMaps.class);
 
@@ -196,6 +207,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testInheritedAndDirectDeclaredImplicitMapAtOnceIsNotDeclarationSequenceDependent() {
         xstream.alias("MEGA-sample", MegaSampleMaps.class);
 
@@ -227,6 +239,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testAllowsSubclassToOverrideImplicitMapInSuperclass() {
         xstream.alias("MEGA-sample", MegaSampleMaps.class);
 
@@ -253,6 +266,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testAllowDifferentImplicitMapDefinitionsInSubclass() {
         xstream.alias("MEGA-sample", MegaSampleMaps.class);
 
@@ -299,6 +313,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(list, expected);
     }
 
+    @Test
     public void testDefaultMapBasedOnType() {
         xstream.alias("MEGA-sample", MegaSampleMaps.class);
 
@@ -347,6 +362,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test
     public void testWithEMPTY_MAP() {
         final SampleMaps<?, ?, ?, ?> sample = new SampleMaps<>();
         sample.good = Collections.EMPTY_MAP;
@@ -354,9 +370,10 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
 
         xstream.addImplicitMap(SampleMaps.class, "good", Software.class, "name");
         xstream.addImplicitMap(SampleMaps.class, "bad", Software.class, "name");
-        assertEquals("<sample/>", xstream.toXML(sample));
+        assertThat(xstream.toXML(sample)).isEqualTo("<sample/>");
     }
 
+    @Test
     public void testWithEmptyMap() {
         final SampleMaps<?, ?, ?, ?> sample = new SampleMaps<>();
         sample.good = Collections.emptyMap();
@@ -364,9 +381,10 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
 
         xstream.addImplicitMap(SampleMaps.class, "good", Software.class, "name");
         xstream.addImplicitMap(SampleMaps.class, "bad", Software.class, "name");
-        assertEquals("<sample/>", xstream.toXML(sample));
+        assertThat(xstream.toXML(sample)).isEqualTo("<sample/>");
     }
 
+    @Test
     public void testWithSortedMap() {
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
         sample.good = new TreeMap<>();
@@ -391,6 +409,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithExplicitItemNameMatchingTheNameOfTheFieldWithTheMap() {
         final SampleMaps<?, ?, String, Software> sample = new SampleMaps<>();
         sample.bad = new LinkedHashMap<>();
@@ -414,6 +433,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithImplicitNameMatchingTheNameOfTheFieldWithTheMap() {
         final SampleMaps<?, ?, String, Software> sample = new SampleMaps<>();
         sample.bad = new LinkedHashMap<>();
@@ -438,6 +458,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithAliasedItemNameMatchingTheAliasedNameOfTheFieldWithTheMap() {
         final SampleMaps<?, ?, String, Software> sample = new SampleMaps<>();
         sample.bad = new LinkedHashMap<>();
@@ -462,6 +483,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithNullElement() {
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -482,6 +504,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithAliasAndNullElement() {
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -508,6 +531,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         public Map<GK2, GV2> good = new LinkedHashMap<>();
     }
 
+    @Test
     public void testWithHiddenMap() {
         final SampleMaps2<String, Software, String, Software, ?, ?> sample = new SampleMaps2<>();
         ((SampleMaps<String, Software, ?, ?>)sample).good = new LinkedHashMap<>();
@@ -542,6 +566,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithHiddenMapAndDifferentAlias() {
         final SampleMaps2<String, Software, String, Software, ?, ?> sample = new SampleMaps2<>();
         ((SampleMaps<String, Software, ?, ?>)sample).good = new LinkedHashMap<>();
@@ -555,6 +580,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         xstream.addImplicitMap(SampleMaps2.class, "good", "mobile", Software.class, "name");
     }
 
+    @Test
     public void testDoesNotInheritFromHiddenMapOfSuperclass() {
         final SampleMaps2<String, Software, String, Software, ?, ?> sample = new SampleMaps2<>();
         ((SampleMaps<String, Software, ?, ?>)sample).good = new LinkedHashMap<>();
@@ -596,6 +622,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testDoesNotPropagateToHiddenMapOfSuperclass() {
         final SampleMaps2<String, Software, String, Software, ?, ?> sample = new SampleMaps2<>();
         ((SampleMaps<String, Software, ?, ?>)sample).good = new LinkedHashMap<>();
@@ -648,6 +675,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         Map<GK3, GV3> good = new LinkedHashMap<>();
     }
 
+    @Test
     public void testWithDoubleHiddenList() {
         final SampleMaps3<String, Software, String, Software, String, Software, ?, ?> sample = new SampleMaps3<>();
         ((SampleMaps<String, Software, ?, ?>)sample).good = new LinkedHashMap<>();
@@ -694,6 +722,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testCollectsDifferentTypesWithFieldOfSameName() {
         final SampleMaps<String, Object, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -723,6 +752,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testSeparatesItemsBasedOnItemName() {
         final SampleMaps<String, Software, String, Software> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -752,6 +782,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testWithoutKeyField() {
         final SampleMaps<String, Software, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();
@@ -781,6 +812,7 @@ public class ImplicitMapTest extends AbstractAcceptanceTest {
         assertBothWays(sample, expected);
     }
 
+    @Test
     public void testCanUsePrimitiveAsKey() {
         final SampleMaps<Double, Product, ?, ?> sample = new SampleMaps<>();
         sample.good = new LinkedHashMap<>();

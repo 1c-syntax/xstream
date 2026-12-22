@@ -16,7 +16,12 @@ import java.util.Comparator;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.core.JVM;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
@@ -53,12 +58,14 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("my-comparator", MyComparator.class);
         xstream.alias("unused-comparator", UnusedComparator.class);
     }
 
+    @Test
     public void testTreeMapWithComparator() {
         final TreeMap<String, String> map = new TreeMap<>(new MyComparator());
         map.put("benny", "hill");
@@ -80,9 +87,10 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
             + "</tree-map>";
 
         final TreeMap<String, String> result = assertBothWays(map, expected);
-        assertEquals(MyComparator.class, result.comparator().getClass());
+        assertThat(result.comparator().getClass()).isEqualTo(MyComparator.class);
     }
 
+    @Test
     public void testTreeMapWithoutComparator() {
         final TreeMap<String, String> map = new TreeMap<>();
         map.put("benny", "hill");
@@ -101,17 +109,19 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
             + "</tree-map>";
 
         final TreeMap<String, String> result = assertBothWays(map, expected);
-        assertNull(result.comparator());
+        assertThat(result.comparator()).isNull();
     }
 
+    @Test
     public void testEmptyTreeMap() {
         final TreeMap<String, String> map = new TreeMap<>();
 
         final String expected = "<tree-map/>";
         final TreeMap<String, String> result = assertBothWays(map, expected);
-        assertNull(result.comparator());
+        assertThat(result.comparator()).isNull();
     }
 
+    @Test
     public void testTreeMapDoesNotUseComparatorAtDeserialization() {
         if (JVM.hasOptimizedTreeMapPutAll()) {
             final TreeMap<String, String> map = new TreeMap<>(new UnusedComparator());
@@ -136,13 +146,14 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
                 + "  </entry>\n"
                 + "</tree-map>";
 
-            assertEquals(expected, xstream.toXML(map));
+            assertThat(xstream.toXML(map)).isEqualTo(expected);
             final TreeMap<String, String> result = xstream.fromXML(expected);
-            assertSame(UnusedComparator.THROWING_COMPARATOR, result.comparator());
-            assertEquals(new ArrayList<>(map.entrySet()), new ArrayList<>(result.entrySet()));
+            assertThat(result.comparator()).isSameAs(UnusedComparator.THROWING_COMPARATOR);
+            assertThat(new ArrayList<>(result.entrySet())).isEqualTo(new ArrayList<>(map.entrySet()));
         }
     }
 
+    @Test
     public void testTreeSetWithComparator() {
         final TreeSet<String> set = new TreeSet<>(new MyComparator());
         set.add("hi");
@@ -158,9 +169,10 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
             + "</sorted-set>";
 
         final TreeSet<String> result = assertBothWays(set, expected);
-        assertEquals(MyComparator.class, result.comparator().getClass());
+        assertThat(result.comparator().getClass()).isEqualTo(MyComparator.class);
     }
 
+    @Test
     public void testTreeSetWithoutComparator() {
         final TreeSet<String> set = new TreeSet<>();
         set.add("hi");
@@ -173,17 +185,19 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
             + "</sorted-set>";
 
         final TreeSet<String> result = assertBothWays(set, expected);
-        assertNull(result.comparator());
+        assertThat(result.comparator()).isNull();
     }
 
+    @Test
     public void testEmptyTreeSet() {
         final TreeSet<String> set = new TreeSet<>();
 
         final String expected = "<sorted-set/>";
         final TreeSet<String> result = assertBothWays(set, expected);
-        assertNull(result.comparator());
+        assertThat(result.comparator()).isNull();
     }
 
+    @Test
     public void testTreeSetDoesNotUseComparatorAtDeserialization() {
         if (JVM.hasOptimizedTreeSetAddAll()) {
             final TreeSet<String> set = new TreeSet<>(new UnusedComparator());
@@ -199,13 +213,14 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
                 + "  <string>hi</string>\n"
                 + "</sorted-set>";
 
-            assertEquals(expected, xstream.toXML(set));
+            assertThat(xstream.toXML(set)).isEqualTo(expected);
             final TreeSet<String> result = xstream.fromXML(expected);
-            assertSame(UnusedComparator.THROWING_COMPARATOR, result.comparator());
-            assertEquals(new ArrayList<>(set), new ArrayList<>(result));
+            assertThat(result.comparator()).isSameAs(UnusedComparator.THROWING_COMPARATOR);
+            assertThat(new ArrayList<>(result)).isEqualTo(new ArrayList<>(set));
         }
     }
 
+    @Test
     public void testTreeSetRemoveWorksProperlyAfterDeserialization() {
         final TreeSet<String> set = new TreeSet<>();
         set.add("guy");
@@ -213,6 +228,6 @@ public class TreeMapAndTreeSetTest extends AbstractAcceptanceTest {
         set.add("bye");
 
         final TreeSet<String> result = xstream.fromXML(xstream.toXML(set));
-        assertTrue(result.remove("hi"));
+        assertThat(result.remove("hi")).isTrue();
     }
 }

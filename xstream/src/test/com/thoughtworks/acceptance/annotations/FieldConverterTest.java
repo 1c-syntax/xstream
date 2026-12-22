@@ -11,6 +11,9 @@
  */
 package com.thoughtworks.acceptance.annotations;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.InitializationException;
 import com.thoughtworks.xstream.XStream;
@@ -24,6 +27,9 @@ import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.converters.enums.EnumToStringConverter;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -43,6 +49,7 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("annotatedTask", TaskWithAnnotations.class);
@@ -50,6 +57,7 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
         xstream.alias("taskContainer", TaskContainer.class);
     }
 
+    @Test
     public void testAnnotationForFieldsOfSameType() {
         final TaskWithAnnotations task = new TaskWithAnnotations("Tom", "Dick", "Harry");
         final String xml = ""
@@ -60,6 +68,7 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
         assertBothWays(task, xml);
     }
 
+    @Test
     public void testAnnotationForHiddenFields() {
         final DerivedTask task = new DerivedTask("Tom", "Dick", "Harry");
         final String xml = ""
@@ -72,6 +81,7 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
         assertBothWays(task, xml);
     }
 
+    @Test
     public void testIsFoundInReferencedTypes() {
         final TaskContainer taskContainer = new TaskContainer();
         final String xml = ""
@@ -83,7 +93,7 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
             + "    <name3 str=\"Tom\"/>\n"
             + "  </task>\n"
             + "</taskContainer>";
-        assertEquals(taskContainer, xstream.fromXML(xml));
+        assertThat(xstream.<TaskContainer>fromXML(xml)).isEqualTo(taskContainer);
     }
 
     public static class TaskWithAnnotations {
@@ -235,24 +245,27 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAreCachedPerField() {
         final int before = CustomConverter.total;
         toXML(new Account());
         final int after = CustomConverter.total;
-        assertEquals(before + 1, after);
+        assertThat(after).isEqualTo(before + 1);
     }
 
+    @Test
     public void testAreCachedPerFieldInDifferentContexts() {
         final int before = CustomConverter.total;
         toXML(new Account());
         toXML(new Client());
         final int after = CustomConverter.total;
-        assertEquals(before + 1, after);
+        assertThat(after).isEqualTo(before + 1);
     }
 
     @XStreamConverter(EnumToStringConverter.class)
     public static class InvalidForConverter {}
 
+    @Test
     public void testCausingExceptionIsNotSuppressed() {
         try {
             toXML(new InvalidForConverter());
@@ -261,9 +274,9 @@ public class FieldConverterTest extends AbstractAcceptanceTest {
             Throwable th = e.getCause();
             for (;;) {
                 th = th.getCause();
-                assertNotNull("No causing InitializationException.", th);
+                assertThat(th).as("No causing InitializationException.").isNotNull();
                 if (th instanceof InitializationException) {
-                    assertTrue("No hint for enum types only", th.getMessage().contains(" enum "));
+                    assertThat(th.getMessage().contains(" enum ")).as("No hint for enum types only").isTrue();
                     break;
                 }
             }

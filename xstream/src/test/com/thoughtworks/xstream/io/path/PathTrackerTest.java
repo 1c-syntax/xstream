@@ -11,74 +11,78 @@
  */
 package com.thoughtworks.xstream.io.path;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class PathTrackerTest extends TestCase {
+public class PathTrackerTest {
 
     private PathTracker pathTracker;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         // small initial capacity to ensure resizing works
         pathTracker = new PathTracker(1);
     }
 
+    @Test
     public void testExposesXpathLikeExpressionOfLocationInWriter() {
 
-        assertEquals(new Path(""), pathTracker.getPath());
-        assertEquals(0, pathTracker.depth());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path(""));
+        assertThat(pathTracker.depth()).isEqualTo(0);
 
         // <root>
         pathTracker.pushElement("root");
-        assertEquals(new Path("/root"), pathTracker.getPath());
-        assertEquals(1, pathTracker.depth());
-        assertEquals("root", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root"));
+        assertThat(pathTracker.depth()).isEqualTo(1);
+        assertThat(pathTracker.peekElement()).isEqualTo("root");
 
         // <childA>
         pathTracker.pushElement("childA");
-        assertEquals(new Path("/root/childA"), pathTracker.getPath());
-        assertEquals(2, pathTracker.depth());
-        assertEquals("childA", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/childA"));
+        assertThat(pathTracker.depth()).isEqualTo(2);
+        assertThat(pathTracker.peekElement()).isEqualTo("childA");
         // </childA>
         pathTracker.popElement();
-        assertEquals(new Path("/root"), pathTracker.getPath());
-        assertEquals(1, pathTracker.depth());
-        assertEquals("root", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root"));
+        assertThat(pathTracker.depth()).isEqualTo(1);
+        assertThat(pathTracker.peekElement()).isEqualTo("root");
 
         // <childB>
         pathTracker.pushElement("childB");
-        assertEquals(new Path("/root/childB"), pathTracker.getPath());
-        assertEquals(2, pathTracker.depth());
-        assertEquals("childB", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/childB"));
+        assertThat(pathTracker.depth()).isEqualTo(2);
+        assertThat(pathTracker.peekElement()).isEqualTo("childB");
 
         // <grandchild>
         pathTracker.pushElement("grandchild");
-        assertEquals(new Path("/root/childB/grandchild"), pathTracker.getPath());
-        assertEquals(3, pathTracker.depth());
-        assertEquals("grandchild", pathTracker.peekElement(0));
-        assertEquals("childB", pathTracker.peekElement(-1));
-        assertEquals("root", pathTracker.peekElement(-2));
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/childB/grandchild"));
+        assertThat(pathTracker.depth()).isEqualTo(3);
+        assertThat(pathTracker.peekElement(0)).isEqualTo("grandchild");
+        assertThat(pathTracker.peekElement(-1)).isEqualTo("childB");
+        assertThat(pathTracker.peekElement(-2)).isEqualTo("root");
         // </grandchild>
         pathTracker.popElement();
-        assertEquals(new Path("/root/childB"), pathTracker.getPath());
-        assertEquals(2, pathTracker.depth());
-        assertEquals("childB", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/childB"));
+        assertThat(pathTracker.depth()).isEqualTo(2);
+        assertThat(pathTracker.peekElement()).isEqualTo("childB");
 
         // </childB>
         pathTracker.popElement();
-        assertEquals(new Path("/root"), pathTracker.getPath());
-        assertEquals(1, pathTracker.depth());
-        assertEquals("root", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root"));
+        assertThat(pathTracker.depth()).isEqualTo(1);
+        assertThat(pathTracker.peekElement()).isEqualTo("root");
 
         // </root>
         pathTracker.popElement();
-        assertEquals(new Path(""), pathTracker.getPath());
-        assertEquals(0, pathTracker.depth());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path(""));
+        assertThat(pathTracker.depth()).isEqualTo(0);
 
     }
 
+    @Test
     public void testAddsIndexIfSiblingOfSameTypeAlreadyExists() {
 
         // <root>
@@ -86,33 +90,34 @@ public class PathTrackerTest extends TestCase {
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child"));
         // </child>
         pathTracker.popElement();
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child[2]"), pathTracker.getPath());
-        assertEquals("child[2]", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child[2]"));
+        assertThat(pathTracker.peekElement()).isEqualTo("child[2]");
         // </child>
         pathTracker.popElement();
 
         // <another>
         pathTracker.pushElement("another");
-        assertEquals(new Path("/root/another"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/another"));
         // </another>
         pathTracker.popElement();
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child[3]"), pathTracker.getPath());
-        assertEquals("child[3]", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child[3]"));
+        assertThat(pathTracker.peekElement()).isEqualTo("child[3]");
         // </child>
         pathTracker.popElement();
 
         // ...
     }
 
+    @Test
     public void testAssociatesIndexOnlyWithDirectParent() {
 
         // <root>
@@ -123,13 +128,13 @@ public class PathTrackerTest extends TestCase {
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child/child"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child/child"));
         // </child>
         pathTracker.popElement();
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child/child[2]"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child/child[2]"));
         // </child>
         pathTracker.popElement();
 
@@ -141,13 +146,13 @@ public class PathTrackerTest extends TestCase {
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child[2]/child"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child[2]/child"));
         // </child>
         pathTracker.popElement();
 
         // <child>
         pathTracker.pushElement("child");
-        assertEquals(new Path("/root/child[2]/child[2]"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/root/child[2]/child[2]"));
 
         // ...
     }

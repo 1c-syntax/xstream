@@ -13,20 +13,22 @@ package com.thoughtworks.xstream.io.path;
 
 import java.io.StringWriter;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.io.xml.CompactWriter;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class PathTrackingWriterTest extends TestCase {
+public class PathTrackingWriterTest {
     private StringWriter out;
     private HierarchicalStreamWriter writer;
     private PathTracker pathTracker;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         pathTracker = new PathTracker();
         out = new StringWriter();
         try (final HierarchicalStreamWriter originalWriter = new CompactWriter(out)) {
@@ -34,6 +36,7 @@ public class PathTrackingWriterTest extends TestCase {
         }
     }
 
+    @Test
     public void testDecoratesXmlWriterProxyingAllInvocations() {
 
         writer.startNode("foo");
@@ -41,40 +44,42 @@ public class PathTrackingWriterTest extends TestCase {
         writer.setValue("getValue");
         writer.endNode();
 
-        assertEquals("<foo att=\"something\">getValue</foo>", out.toString());
+        assertThat(out.toString()).isEqualTo("<foo att=\"something\">getValue</foo>");
     }
 
+    @Test
     public void testInterceptsWhenWriterMovesLocationInDocumentAndUpdatesPathTracker() {
 
-        assertEquals(new Path(""), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path(""));
 
         writer.startNode("foo");
-        assertEquals(new Path("/foo"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/foo"));
 
         writer.startNode("do");
-        assertEquals(new Path("/foo/do"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/foo/do"));
 
         writer.endNode();
-        assertEquals(new Path("/foo"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/foo"));
 
         writer.endNode();
-        assertEquals(new Path(""), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path(""));
     }
 
+    @Test
     public void testEncodesPathInTracker() {
-        assertEquals(new Path(""), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path(""));
 
         writer.startNode("foo");
-        assertEquals(new Path("/foo"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/foo"));
 
         writer.startNode("b_1");
-        assertEquals(new Path("/foo/b__1"), pathTracker.getPath());
-        assertEquals("b__1", pathTracker.peekElement());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/foo/b__1"));
+        assertThat(pathTracker.peekElement()).isEqualTo("b__1");
 
         writer.endNode();
-        assertEquals(new Path("/foo"), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path("/foo"));
 
         writer.endNode();
-        assertEquals(new Path(""), pathTracker.getPath());
+        assertThat(pathTracker.getPath()).isEqualTo(new Path(""));
     }
 }

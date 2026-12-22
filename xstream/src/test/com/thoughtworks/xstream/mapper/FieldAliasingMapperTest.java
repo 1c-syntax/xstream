@@ -11,11 +11,14 @@
  */
 package com.thoughtworks.xstream.mapper;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.Software;
 
 public class FieldAliasingMapperTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testAllowsIndividualFieldsToBeAliased() {
         Software in = new Software("ms", "word");
         xstream.alias("software", Software.class);
