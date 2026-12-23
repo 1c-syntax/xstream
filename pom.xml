@@ -14,7 +14,7 @@
   <groupId>io.github.1c-syntax</groupId>
   <artifactId>xstream-parent</artifactId>
   <packaging>pom</packaging>
-  <version>1.5.0-SNAPSHOT</version>
+  <version>1.6.0-SNAPSHOT</version>
   <name>XStream Parent</name>
   <url>https://github.com/1c-syntax/xstream</url>
   <description>
@@ -294,12 +294,12 @@
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
         <classifier>tests</classifier>
         <type>test-jar</type>
         <scope>test</scope>
@@ -307,31 +307,31 @@
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
         <classifier>javadoc</classifier>
         <scope>provided</scope>
       </dependency>
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-hibernate</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-hibernate</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
         <classifier>javadoc</classifier>
         <scope>provided</scope>
       </dependency>
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-jmh</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream-jmh</artifactId>
-        <version>1.5.0-SNAPSHOT</version>
+        <version>1.6.0-SNAPSHOT</version>
         <classifier>javadoc</classifier>
         <scope>provided</scope>
       </dependency>

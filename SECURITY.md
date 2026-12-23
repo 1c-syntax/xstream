@@ -2,15 +2,26 @@
 
 ## Supported Versions
 
-The 1.5.x version is actively maintained. This project is a hardfork of
+The 1.6.x version is actively maintained. This project is a hardfork of
 [x-stream/xstream](https://github.com/x-stream/xstream); the Maven coordinates
 of the fork are `io.github.1c-syntax:xstream`.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.5.x   | :white_check_mark: |
+| 1.6.x   | :white_check_mark: |
+| 1.5.x   | :x:                |
 | 1.4.x   | :x:                |
 | < 1.4.0 | :x:                |
+
+## Security Fixes in 1.6.0
+
+- **CachingMapper permission-revocation bypass** (no CVE; latent upstream bug
+  activated by the fork's CVE-2026-154293 fix) — `CachingMapper.checkPermissions()`
+  cached a successful check as a "success marker", so subsequent checks of the
+  same type skipped the security framework entirely: a dynamically revoked type
+  permission was not honored (reachable via `RecordConverter` on JDK 14+). The
+  success marker is no longer cached, and `realClass()` is hardened against
+  stale cache values. Affects 1.5.0; fixed in 1.6.0 — upgrade recommended.
 
 ## Security Fixes in 1.5.0
 

@@ -13,7 +13,7 @@
   <parent>
     <groupId>io.github.1c-syntax</groupId>
     <artifactId>xstream-parent</artifactId>
-    <version>1.5.0-SNAPSHOT</version>
+    <version>1.6.0-SNAPSHOT</version>
   </parent>
   <artifactId>xstream-jmh</artifactId>
   <packaging>jar</packaging>
