@@ -28,11 +28,16 @@ import java.util.concurrent.ConcurrentMap;
  * only possibility to set final fields prior to Java 5.
  * <p>
  *
+ * @deprecated sun.misc.Unsafe-based instantiation is deprecated for removal (Unsafe memory-access methods are
+ *             deprecated for removal since JDK 23). This provider may be removed in a future version of XStream.
+ *             Use {@link PureJavaReflectionProvider} or the default reflection provider selection of
+ *             {@link com.thoughtworks.xstream.XStream} instead.
  * @author Joe Walnes
  * @author Brian Slesinsky
  * @author J&ouml;rg Schaible
  * @since 1.4.7
  */
+@Deprecated
 public class SunUnsafeReflectionProvider extends SunLimitedUnsafeReflectionProvider {
 
     // references to the Field key are kept in the FieldDictionary

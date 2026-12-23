@@ -21,6 +21,8 @@ import java.io.StringWriter;
 import java.io.UnsupportedEncodingException;
 
 import org.dom4j.Element;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.StandardObject;
@@ -41,16 +43,16 @@ import com.thoughtworks.xstream.io.StreamException;
 import com.thoughtworks.xstream.io.xml.AbstractDocumentReader;
 import com.thoughtworks.xstream.io.xml.Dom4JDriver;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class XStreamTest extends TestCase {
+public class XStreamTest {
 
     private transient XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
         xstream.allowTypesByWildcard(AbstractAcceptanceTest.class.getPackage().getName() + ".*objects.**");
         xstream.allowTypesByWildcard(this.getClass().getName() + "$*");
@@ -60,6 +62,7 @@ public class XStreamTest extends TestCase {
         xstream.alias("with-list", WithList.class);
     }
 
+    @Test
     public void testUnmarshalsObjectFromXmlWithUnderscores() {
         final String xml = ""//
             + "<u-u>"
@@ -72,10 +75,11 @@ public class XStreamTest extends TestCase {
         xstream.aliasField("u_f", U.class, "a_Str");
         final U u = (U)xstream.fromXML(xml);
 
-        assertEquals("foo", u.aStr);
-        assertEquals("_foo", u.a_Str);
+        assertThat(u.aStr).isEqualTo("foo");
+        assertThat(u.a_Str).isEqualTo("_foo");
     }
 
+    @Test
     public void testUnmarshalsObjectFromXmlWithClassContainingUnderscores() {
         final String xml = ""//
             + "<com.thoughtworks.xstream.XStreamTest_-U_U>"
@@ -84,9 +88,10 @@ public class XStreamTest extends TestCase {
 
         final U_U u = (U_U)xstream.fromXML(xml);
 
-        assertEquals("custom value", u.aStr);
+        assertThat(u.aStr).isEqualTo("custom value");
     }
 
+    @Test
     public void testUnmarshalsObjectFromXmlWithUnderscoresWithoutAliasingFields() {
         final String xml = ""//
             + "<u-u>"
@@ -97,13 +102,14 @@ public class XStreamTest extends TestCase {
 
         final U u = (U)xstream.fromXML(xml);
 
-        assertEquals("custom value", u.a_Str);
+        assertThat(u.a_Str).isEqualTo("custom value");
     }
 
     public static class U_U {
         String aStr;
     }
 
+    @Test
     public void testUnmarshalsObjectFromXml() {
 
         final String xml = ""//
@@ -117,11 +123,12 @@ public class XStreamTest extends TestCase {
 
         final X x = (X)xstream.fromXML(xml);
 
-        assertEquals("joe", x.aStr);
-        assertEquals(8, x.anInt);
-        assertEquals("walnes", x.innerObj.yField);
+        assertThat(x.aStr).isEqualTo("joe");
+        assertThat(x.anInt).isEqualTo(8);
+        assertThat(x.innerObj.yField).isEqualTo("walnes");
     }
 
+    @Test
     public void testMarshalsObjectToXml() {
         final X x = new X();
         x.anInt = 9;
@@ -138,9 +145,10 @@ public class XStreamTest extends TestCase {
             + "  </innerObj>\n"
             + "</x>";
 
-        assertEquals(xstream.fromXML(expected), x);
+        assertThat(x).isEqualTo(xstream.fromXML(expected));
     }
 
+    @Test
     public void testUnmarshalsClassWithoutDefaultConstructor() {
         final String xml = ""//
             + "<funny>"
@@ -149,9 +157,10 @@ public class XStreamTest extends TestCase {
 
         final FunnyConstructor funnyConstructor = (FunnyConstructor)xstream.fromXML(xml);
 
-        assertEquals(999, funnyConstructor.i);
+        assertThat(funnyConstructor.i).isEqualTo(999);
     }
 
+    @Test
     public void testHandlesLists() {
         final WithList<Object> original = new WithList<>();
         final Y y = new Y();
@@ -177,13 +186,14 @@ public class XStreamTest extends TestCase {
             + "  </things>\n"
             + "</with-list>";
 
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
 
         final WithList<Object> result = xstream.fromXML(xml);
-        assertEquals(original, result);
+        assertThat(result).isEqualTo(original);
 
     }
 
+    @Test
     public void testCanHandleNonStaticPrivateInnerClass() {
         final NonStaticInnerClass obj = new NonStaticInnerClass();
         obj.field = 3;
@@ -196,16 +206,16 @@ public class XStreamTest extends TestCase {
             + "<inner>\n"
             + "  <field>3</field>\n"
             + "  <outer-class>\n"
-            + "    <fName>testCanHandleNonStaticPrivateInnerClass</fName>\n"
             + "  </outer-class>\n"
             + "</inner>";
 
-        assertEquals(xstream.fromXML(expected), obj);
+        assertThat(obj).isEqualTo(xstream.fromXML(expected));
 
         final NonStaticInnerClass result = (NonStaticInnerClass)xstream.fromXML(xml);
-        assertEquals(obj.field, result.field);
+        assertThat(result.field).isEqualTo(obj.field);
     }
 
+    @Test
     public void testClassWithoutMappingUsesFullyQualifiedName() {
         final Person obj = new Person();
 
@@ -213,10 +223,10 @@ public class XStreamTest extends TestCase {
 
         final String expected = "<com.thoughtworks.xstream.XStreamTest_-Person/>";
 
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
 
         final Person result = (Person)xstream.fromXML(xml);
-        assertEquals(obj, result);
+        assertThat(result).isEqualTo(obj);
     }
 
     private class NonStaticInnerClass extends StandardObject {
@@ -224,13 +234,15 @@ public class XStreamTest extends TestCase {
         int field;
     }
 
+    @Test
     public void testCanBeBeUsedMultipleTimesWithSameInstance() {
         final Y obj = new Y();
         obj.yField = "x";
 
-        assertEquals(xstream.toXML(obj), xstream.toXML(obj));
+        assertThat(xstream.toXML(obj)).isEqualTo(xstream.toXML(obj));
     }
 
+    @Test
     public void testAccessToUnderlyingDom4JImplementation() throws Exception {
 
         final String xml = ""//
@@ -249,10 +261,10 @@ public class XStreamTest extends TestCase {
         @SuppressWarnings("resource")
         final Person person = (Person)xstream.unmarshal(driver.createReader(new StringReader(xml)));
 
-        assertEquals("jason", person.firstName);
-        assertEquals("van Zyl", person.lastName);
-        assertNotNull(person.element);
-        assertEquals("bar", person.element.element("foo").getText());
+        assertThat(person.firstName).isEqualTo("jason");
+        assertThat(person.lastName).isEqualTo("van Zyl");
+        assertThat(person.element).isNotNull();
+        assertThat(person.element.element("foo").getText()).isEqualTo("bar");
     }
 
     public static class Person extends StandardObject {
@@ -290,6 +302,7 @@ public class XStreamTest extends TestCase {
         }
     }
 
+    @Test
     public void testPopulationOfAnObjectGraphStartingWithALiveRootObject() throws Exception {
 
         final String xml = ""//
@@ -302,9 +315,9 @@ public class XStreamTest extends TestCase {
 
         final Component component0 = new Component();
         final Component component1 = xstream.fromXML(xml, component0);
-        assertSame(component0, component1);
-        assertEquals("host", component0.host);
-        assertEquals(8000, component0.port);
+        assertThat(component1).isSameAs(component0);
+        assertThat(component0.host).isEqualTo("host");
+        assertThat(component0.port).isEqualTo(8000);
     }
 
     static class Component {
@@ -312,6 +325,7 @@ public class XStreamTest extends TestCase {
         int port;
     }
 
+    @Test
     public void testPopulationOfThisAsRootObject() throws Exception {
 
         final String xml = ""//
@@ -324,12 +338,12 @@ public class XStreamTest extends TestCase {
         final SelfSerializingComponent component = new SelfSerializingComponent();
         component.host = "host";
         component.port = 8000;
-        assertEquals(xml, component.toXML(xstream));
+        assertThat(component.toXML(xstream)).isEqualTo(xml);
         component.host = "foo";
         component.port = -1;
         component.fromXML(xstream, xml);
-        assertEquals("host", component.host);
-        assertEquals(8000, component.port);
+        assertThat(component.host).isEqualTo("host");
+        assertThat(component.port).isEqualTo(8000);
     }
 
     static class SelfSerializingComponent extends Component {
@@ -342,6 +356,7 @@ public class XStreamTest extends TestCase {
         }
     }
 
+    @Test
     public void testUnmarshalsWhenAllImplementationsAreSpecifiedUsingAClassIdentifier() throws Exception {
 
         final String xml = ""//
@@ -358,9 +373,10 @@ public class XStreamTest extends TestCase {
         final HandlerManager hm = (HandlerManager)xstream.fromXML(xml);
         final Handler h = hm.getHandlers().get(0);
         final Protocol p = h.getProtocol();
-        assertEquals("foo", p.getId());
+        assertThat(p.getId()).isEqualTo("foo");
     }
 
+    @Test
     public void testObjectOutputStreamCloseTwice() throws IOException {
         final ObjectOutputStream oout = xstream.createObjectOutputStream(new StringWriter());
         oout.writeObject(Integer.valueOf(1));
@@ -368,6 +384,7 @@ public class XStreamTest extends TestCase {
         oout.close();
     }
 
+    @Test
     public void testObjectOutputStreamCloseAndFlush() throws IOException {
         final ObjectOutputStream oout = xstream.createObjectOutputStream(new StringWriter());
         oout.writeObject(Integer.valueOf(1));
@@ -380,6 +397,7 @@ public class XStreamTest extends TestCase {
         }
     }
 
+    @Test
     public void testObjectOutputStreamCloseAndWrite() throws IOException {
         final ObjectOutputStream oout = xstream.createObjectOutputStream(new StringWriter());
         oout.writeObject(Integer.valueOf(1));
@@ -392,19 +410,21 @@ public class XStreamTest extends TestCase {
         }
     }
 
+    @Test
     public void testUnmarshalsFromFile() throws IOException {
         final File file = createTestFile();
         xstream.registerConverter(new ElementConverter());
         xstream.alias("component", Component.class);
         final Component person = (Component)xstream.fromXML(file);
-        assertEquals(8000, person.port);
+        assertThat(person.port).isEqualTo(8000);
     }
 
+    @Test
     public void testUnmarshalsFromURL() throws IOException {
         final File file = createTestFile();
         xstream.alias("component", Component.class);
         final Component person = (Component)xstream.fromXML(file);
-        assertEquals(8000, person.port);
+        assertThat(person.port).isEqualTo(8000);
     }
 
     private File createTestFile() throws FileNotFoundException, IOException, UnsupportedEncodingException {

@@ -19,8 +19,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.InitializationException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class ImplicitCollectionTest extends AbstractAcceptanceTest {
@@ -49,6 +55,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("zoo", Zoo.class);
@@ -64,6 +71,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         xstream.ignoreUnknownElements();
     }
 
+    @Test
     public void testWithout() {
         final Farm farm = new Farm(100);
         farm.add(new Animal("Cow"));
@@ -85,6 +93,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testWithList() {
         final Farm farm = new Farm(100);
         farm.add(new Animal("Cow"));
@@ -105,6 +114,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testWithReferencedImplicitElement() {
         final List<Object> list = new ArrayList<>();
         final Animal cow = new Animal("Cow");
@@ -145,6 +155,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testInheritsImplicitCollectionFromSuperclass() {
         xstream.alias("MEGA-farm", MegaFarm.class);
 
@@ -168,6 +179,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testSupportsInheritedAndDirectDeclaredImplicitCollectionAtOnce() {
         xstream.alias("MEGA-farm", MegaFarm.class);
 
@@ -197,6 +209,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testInheritedAndDirectDeclaredImplicitCollectionAtOnceIsNotDeclarationSequenceDependent() {
         xstream.alias("MEGA-farm", MegaFarm.class);
 
@@ -226,6 +239,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testAllowsSubclassToOverrideImplicitCollectionInSuperclass() {
         xstream.alias("MEGA-farm", MegaFarm.class);
 
@@ -249,6 +263,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testAllowDifferentImplicitCollectionDefinitionsInSubclass() {
         xstream.alias("MEGA-farm", MegaFarm.class);
 
@@ -343,6 +358,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testDefaultCollectionBasedOnType() {
         final House house = new House();
         house.add(new Room("kitchen"));
@@ -384,11 +400,12 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         xstream.addImplicitCollection(Person.class, "emailAddresses", "email", String.class);
 
         final House serializedHouse = assertBothWays(house, expected);
-        assertEquals(house.getPeople(), serializedHouse.getPeople());
-        assertEquals(house.getRooms(), serializedHouse.getRooms());
+        assertThat(serializedHouse.getPeople()).isEqualTo(house.getPeople());
+        assertThat(serializedHouse.getRooms()).isEqualTo(house.getRooms());
     }
 
     @SuppressWarnings("unchecked")
+    @Test
     public void testWithEMPTY_LIST() {
         final House house = new House();
         house.people = Collections.EMPTY_LIST;
@@ -399,9 +416,10 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
             + "<house>\n"
             + "  <separator>---</separator>\n"
             + "</house>";
-        assertEquals(expected, xstream.toXML(house));
+        assertThat(xstream.toXML(house)).isEqualTo(expected);
     }
 
+    @Test
     public void testWithEmptyList() {
         final House house = new House();
         house.people = Collections.emptyList();
@@ -412,7 +430,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
             + "<house>\n"
             + "  <separator>---</separator>\n"
             + "</house>";
-        assertEquals(expected, xstream.toXML(house));
+        assertThat(xstream.toXML(house)).isEqualTo(expected);
     }
 
     public static class Zoo extends StandardObject {
@@ -432,6 +450,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWithSet() {
         final Zoo zoo = new Zoo();
         zoo.add(new Animal("Lion"));
@@ -451,6 +470,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWaysNormalized(zoo, expected, "zoo", "animal", "name");
     }
 
+    @Test
     public void testWithDifferentDefaultImplementation() {
         final String xml = ""
             + "<zoo>\n"
@@ -465,9 +485,10 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         xstream.addImplicitCollection(Zoo.class, "animals");
         xstream.addDefaultImplementation(TreeSet.class, Set.class);
         final Zoo zoo = xstream.fromXML(xml);
-        assertTrue("Collection was a " + zoo.animals.getClass().getName(), zoo.animals instanceof TreeSet);
+        assertThat(zoo.animals instanceof TreeSet).as("Collection was a " + zoo.animals.getClass().getName()).isTrue();
     }
 
+    @Test
     public void testWithSortedSet() {
         final Zoo zoo = new Zoo(new TreeSet<Animal>());
         zoo.add(new Animal("Lion"));
@@ -502,6 +523,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWithExplicitItemNameMatchingTheNameOfTheFieldWithTheCollection() {
         final Aquarium aquarium = new Aquarium("hatchery");
         aquarium.addFish("salmon");
@@ -522,6 +544,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(aquarium, expected);
     }
 
+    @Test
     public void testWithImplicitNameMatchingTheNameOfTheFieldWithTheCollection() {
         final Aquarium aquarium = new Aquarium("hatchery");
         aquarium.addFish("salmon");
@@ -543,6 +566,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(aquarium, expected);
     }
 
+    @Test
     public void testWithAliasedItemNameMatchingTheAliasedNameOfTheFieldWithTheCollection() {
         final Aquarium aquarium = new Aquarium("hatchery");
         aquarium.addFish("salmon");
@@ -564,15 +588,17 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(aquarium, expected);
     }
 
+    @Test
     public void testCanBeDeclaredOnlyForMatchingType() {
         try {
             xstream.addImplicitCollection(Animal.class, "name");
             fail("Thrown " + InitializationException.class.getName() + " expected");
         } catch (final InitializationException e) {
-            assertTrue(e.getMessage().contains("declares no collection"));
+            assertThat(e.getMessage().contains("declares no collection")).isTrue();
         }
     }
 
+    @Test
     public void testWithNullElement() {
         final Farm farm = new Farm(100);
         farm.add(null);
@@ -591,6 +617,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(farm, expected);
     }
 
+    @Test
     public void testWithAliasAndNullElement() {
         final Farm farm = new Farm(100);
         farm.add(null);
@@ -621,6 +648,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testWithHiddenList() {
         final Area area = new Area(1000);
         area.add(new Animal("Cow"));
@@ -650,6 +678,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(area, expected);
     }
 
+    @Test
     public void testWithHiddenListAndDifferentAlias() {
         final Area area = new Area(1000);
         area.add(new Animal("Cow"));
@@ -679,6 +708,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(area, expected);
     }
 
+    @Test
     public void testDoesNotInheritFromHiddenListOfSuperclass() {
         final Area area = new Area(1000);
         area.add(new Animal("Cow"));
@@ -709,6 +739,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         assertBothWays(area, expected);
     }
 
+    @Test
     public void testDoesNotPropagateToHiddenListOfSuperclass() {
         final Area area = new Area(1000);
         area.add(new Animal("Cow"));
@@ -753,6 +784,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         List<Animal> animals = new ArrayList<>();
     }
 
+    @Test
     public void testWithDoubleHiddenList() {
         final Country country = new Country();
         country.add(new Animal("Cow"));
@@ -807,6 +839,7 @@ public class ImplicitCollectionTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCollectsDifferentTypesWithFieldOfSameName() {
         final Farm farm = new Farm(100);
         farm.add(new Dog("Lessie"));

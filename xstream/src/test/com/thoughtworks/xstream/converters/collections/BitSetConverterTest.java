@@ -11,12 +11,15 @@
  */
 package com.thoughtworks.xstream.converters.collections;
 
-import com.thoughtworks.acceptance.AbstractAcceptanceTest;
-
 import java.util.BitSet;
+
+import org.junit.jupiter.api.Test;
+
+import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 public class BitSetConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testConvertsToSingleCommaDelimitedString() {
         BitSet bitSet = new BitSet();
         bitSet.set(0);

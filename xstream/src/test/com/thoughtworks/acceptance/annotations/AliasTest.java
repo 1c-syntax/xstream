@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
@@ -49,6 +51,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         return xstream;
     }
 
+    @Test
     public void testAnnotationForClassWithAnnotatedConverter() {
         final Map<String, Person> map = new HashMap<String, Person>();
         map.put("first person", new Person("john doe"));
@@ -67,6 +70,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWaysNormalized(map, xml, "map", "entry", "string");
     }
 
+    @Test
     public void testAnnotationForFieldWithAliasCycle() {
         final Cycle cycle = new Cycle();
         cycle.internal = cycle;
@@ -83,6 +87,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         private Cycle internal;
     }
 
+    @Test
     public void testAnnotationForField() {
         final List<String> nickNames = new ArrayList<String>();
         nickNames.add("johnny");
@@ -290,6 +295,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         int camelCase = 5;
     }
 
+    @Test
     public void testAnnotationForFieldWithAttributeDefinitionForFieldType() {
         xstream.alias("dash", Dash.class);
         xstream.useAttributeFor(int.class);
@@ -319,6 +325,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotationIsInheritedTogetherWithAsAttribute() {
         final String xml = "<thing age=\"99\" name=\"Name\"/>";
         assertBothWays(new AgedThing("Name", 99), xml);
@@ -335,6 +342,7 @@ public class AliasTest extends AbstractAcceptanceTest {
 
     public static class BB extends B {}
 
+    @Test
     public void testAnnotationForATypeAlias() {
         xstream.registerConverter(new SingleValueConverter() {
             Mapper mapper = xstream.getMapper();

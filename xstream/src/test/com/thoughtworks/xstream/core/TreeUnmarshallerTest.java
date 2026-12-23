@@ -14,23 +14,30 @@ package com.thoughtworks.xstream.core;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class TreeUnmarshallerTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
     }
 
+    @Test
     public void testUnmarshallingOfAliasedInterfaces() {
         xstream.alias("addressBookInfo", AddressBookInfo.class, AddressBook.class);
         xstream.alias("addressInfo", AddressInfo.class, Address.class);
         final AddressBookInfo initialObject = new AddressBook();
         final String marshalledXML = xstream.toXML(initialObject);
         final AddressBookInfo unmarshalledObject = (AddressBookInfo)xstream.fromXML(marshalledXML);
-        assertEquals(marshalledXML, xstream.toXML(unmarshalledObject));
+        assertThat(xstream.toXML(unmarshalledObject)).isEqualTo(marshalledXML);
     }
 
     public interface AddressBookInfo {

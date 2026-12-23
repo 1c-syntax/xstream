@@ -23,6 +23,10 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.TimeZone;
 
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 /**
  * <p>
@@ -89,6 +93,7 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
         }
     }
 
+    @Test
     public void testObjectInputStream() throws Exception {
         xstream.alias("parent", Parent.class);
         xstream.alias("child", Child.class);
@@ -116,10 +121,11 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
 
         final Parent parent = (Parent)objectInputStream.readObject();
 
-        assertEquals("ze-name", parent.getName());
-        assertEquals(1, parent.getChild().getI());
+        assertThat(parent.getName()).isEqualTo("ze-name");
+        assertThat(parent.getChild().getI()).isEqualTo(1);
     }
 
+    @Test
     public void testObjectOutputStream() throws Exception {
         xstream.alias("parent", Parent.class);
         xstream.alias("child", Child.class);
@@ -148,9 +154,10 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
 			os.writeObject(parent);
 		}
         final String actualXml = stringWriter.getBuffer().toString();
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
     }
 
+    @Test
     public void testToXML() {
 
         xstream.alias("parent", Parent.class);
@@ -203,6 +210,7 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
         }
     }
 
+    @Test
     public void testCanHandleRawBytes() throws IOException, ClassNotFoundException {
         xstream.alias("raw", RawString.class);
 
@@ -221,13 +229,13 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
 			os.writeObject(new RawString("XStream"));
 		}
         final String actualXml = stringWriter.getBuffer().toString();
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         @SuppressWarnings("resource")
         final ObjectInputStream objectInputStream = xstream.createObjectInputStream(new StringReader(actualXml));
 
         final RawString rawString = (RawString)objectInputStream.readObject();
-        assertEquals("XStream", rawString.getS());
+        assertThat(rawString.getS()).isEqualTo("XStream");
     }
 
     static class Store<T> implements Serializable {
@@ -270,6 +278,7 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
         }
     }
 
+    @Test
     public void testCachingInheritedWriteObject() throws Exception {
         xstream.alias("store", Store.class);
         xstream.alias("my", MyStore.class);
@@ -313,11 +322,12 @@ public class SerializationNestedWriteObjectsTest extends AbstractAcceptanceTest 
         }
     }
 
+    @Test
     public void testNestedSerializationOfDefaultType() {
         final Calendar in = new MoscowCalendar();
         in.setTimeInMillis(44444);
         final String xml = xstream.toXML(in);
         final Calendar out = (Calendar)xstream.fromXML(xml);
-        assertEquals(in.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
     }
 }

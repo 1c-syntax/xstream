@@ -13,9 +13,14 @@ package com.thoughtworks.acceptance;
 
 import java.io.StringReader;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.converters.reflection.ReflectionConverter;
 import com.thoughtworks.xstream.core.util.DefaultDriver;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class CustomClassesTest extends AbstractAcceptanceTest {
@@ -28,6 +33,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         transient String aComment = "";
     }
 
+    @Test
     public void testCustomObjectWithBasicFields() {
         xstream.alias("friend", SamplePerson.class);
 
@@ -63,6 +69,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCustomObjectWithCustomObjectField() {
         xstream.alias("friend", SamplePerson.class);
         xstream.alias("personHolder", SamplePersonHolder.class);
@@ -90,6 +97,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         assertBothWays(personHolder, expected);
     }
 
+    @Test
     public void testCustomObjectWithCustomObjectFieldsSetToNull() {
         xstream.alias("friend", SamplePerson.class);
         xstream.alias("personHolder", SamplePersonHolder.class);
@@ -115,6 +123,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         assertBothWays(personHolder, expected);
     }
 
+    @Test
     public void testCustomObjectCanBeInstantiatedExternallyBeforeDeserialization() {
         xstream.alias("friend", SamplePerson.class);
         xstream.alias("personHolder", SamplePersonHolder.class);
@@ -143,9 +152,10 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         expectedPerson.lastName = "Walnes";
         expectedResult.brother = expectedPerson;
 
-        assertEquals(expectedResult, alreadyInstantiated);
+        assertThat(alreadyInstantiated).isEqualTo(expectedResult);
     }
 
+    @Test
     public void testCustomObjectWillNotUnmarshalTransientFields() {
         xstream.alias("friend", SamplePerson.class);
 
@@ -157,7 +167,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
             + "</friend>";
 
         final SamplePerson person = xstream.fromXML(xml);
-        assertNull(person.aComment);
+        assertThat(person.aComment).isNull();
     }
 
     static class Joe extends SamplePerson {
@@ -165,6 +175,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         boolean aBoolean;
     }
 
+    @Test
     public void testCustomObjectWillNotUnmarshalInheritedTransientFields() {
         xstream.alias("joe", Joe.class);
 
@@ -178,9 +189,10 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
             + "</joe>";
 
         final Joe joe = xstream.fromXML(xml);
-        assertNull(joe.aComment);
+        assertThat(joe.aComment).isNull();
     }
 
+    @Test
     public void testCustomObjectWillNotUnmarshalTransientFieldsFromAttributes() {
         xstream.alias("friend", SamplePerson.class);
 
@@ -193,15 +205,16 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
 
         // without attribute definition
         SamplePerson person = xstream.fromXML(xml);
-        assertNull(person.aComment);
+        assertThat(person.aComment).isNull();
 
         xstream.useAttributeFor("aComment", String.class);
 
         // with attribute definition
         person = xstream.fromXML(xml);
-        assertNull(person.aComment);
+        assertThat(person.aComment).isNull();
     }
 
+    @Test
     public void testNullObjectsDoNotHaveFieldsWritten() {
         xstream.alias("cls", WithSomeFields.class);
 
@@ -210,6 +223,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         assertBothWays(obj, expected);
     }
 
+    @Test
     public void testEmptyStringsAreNotTreatedAsNulls() {
         xstream.alias("cls", WithSomeFields.class);
 
@@ -230,6 +244,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         String b;
     }
 
+    @Test
     public void testNullsAreDistinguishedFromEmptyStrings() {
         final LotsOfStrings in = new LotsOfStrings();
         in.a = ".";
@@ -239,9 +254,9 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(in);
         final LotsOfStrings out = xstream.fromXML(xml);
 
-        assertEquals(".", out.a);
-        assertEquals("", out.b);
-        assertNull(out.c);
+        assertThat(out.a).isEqualTo(".");
+        assertThat(out.b).isEqualTo("");
+        assertThat(out.c).isNull();
     }
 
     public static class LotsOfStrings {
@@ -250,6 +265,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         String c;
     }
 
+    @Test
     public void testFieldWithObjectType() {
         final String expected = ""
             + "<thing>\n"
@@ -267,6 +283,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         Object two = Double.valueOf(2.0);
     }
 
+    @Test
     public void testFailsFastIfFieldIsDefinedTwice() {
         final String input = "" //
             + "<thing>\n"
@@ -279,7 +296,7 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
             xstream.fromXML(input);
             fail("Expected exception");
         } catch (final ReflectionConverter.DuplicateFieldException expected) {
-            assertEquals("one", expected.get("field"));
+            assertThat(expected.get("field")).isEqualTo("one");
         }
     }
 
@@ -293,12 +310,13 @@ public class CustomClassesTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCustomObjectWithTransientFieldInitialization() {
         xstream.alias("tran", TransientInitializingClass.class);
 
         final TransientInitializingClass tran = new TransientInitializingClass();
         final String expected = "<tran/>";
         final TransientInitializingClass serialized = assertBothWays(tran, expected);
-        assertEquals("foo", serialized.s);
+        assertThat(serialized.s).isEqualTo("foo");
     }
 }

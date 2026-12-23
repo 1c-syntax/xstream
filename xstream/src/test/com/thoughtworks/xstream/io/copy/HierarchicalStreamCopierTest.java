@@ -14,6 +14,7 @@ package com.thoughtworks.xstream.io.copy;
 import java.io.StringReader;
 import java.io.StringWriter;
 
+import org.junit.jupiter.api.Test;
 import org.xmlpull.v1.XmlPullParserException;
 
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
@@ -23,6 +24,8 @@ import com.thoughtworks.xstream.io.xml.CompactWriter;
 import com.thoughtworks.xstream.io.xml.MXParserDriver;
 import com.thoughtworks.xstream.io.xml.XppReader;
 import com.thoughtworks.xstream.io.xml.xppdom.XppFactory;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class HierarchicalStreamCopierTest extends AbstractReaderTest {
@@ -46,6 +49,7 @@ public class HierarchicalStreamCopierTest extends AbstractReaderTest {
         return new XppReader(new StringReader(buffer.toString()), XppFactory.createDefaultParser());
     }
 
+    @Test
     public void testSkipsValueIfEmpty() throws XmlPullParserException {
         final String input = "<root><empty1/><empty2></empty2><not-empty>blah</not-empty></root>";
         final String expected = "<root><empty1/><empty2/><not-empty>blah</not-empty></root>";
@@ -56,6 +60,6 @@ public class HierarchicalStreamCopierTest extends AbstractReaderTest {
             copier.copy(sourceReader, destinationWriter);
         }
 
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 }

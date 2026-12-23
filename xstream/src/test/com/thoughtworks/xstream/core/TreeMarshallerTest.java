@@ -11,8 +11,13 @@
  */
 package com.thoughtworks.xstream.core;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class TreeMarshallerTest extends AbstractAcceptanceTest {
@@ -22,11 +27,13 @@ public class TreeMarshallerTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.setMode(XStream.NO_REFERENCES);
     }
 
+    @Test
     public void testThrowsExceptionWhenDetectingCircularReferences() {
         final Thing a = new Thing();
         final Thing b = new Thing();

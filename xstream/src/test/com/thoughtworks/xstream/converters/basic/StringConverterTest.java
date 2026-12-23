@@ -14,52 +14,58 @@ package com.thoughtworks.xstream.converters.basic;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * Tests {@link StringConverter}.
  */
-public class StringConverterTest extends TestCase {
+public class StringConverterTest {
 
     /**
      * Tests use of own map implementation for cache.
      */
+    @Test
     public void testOwnMapImplementationForCache() {
         // Using the parameter map constructor
         final Map<String, String> map = new ConcurrentHashMap<>();
         final StringConverter converter = new StringConverter(map);
-        assertSame(converter.fromString("JUnit"), converter.fromString(new String("JUnit"))); // cached value
-        assertEquals(1, map.size());
+        assertThat(converter.fromString(new String("JUnit"))).isSameAs(converter.fromString("JUnit")); // cached value
+        assertThat(map.size()).isEqualTo(1);
     }
 
     /**
      * Tests cache limitation for string length.
      */
+    @Test
     public void testCacheLimitationBasedOnStringLength() {
         // Using the int constructor
         final StringConverter converter = new StringConverter(4);
-        assertSame(converter.fromString("Test"), converter.fromString(new String("Test"))); // cached value
-        assertNotSame(converter.fromString("JUnit"), converter.fromString(new String("JUnit"))); // non-cached value
+        assertThat(converter.fromString(new String("Test"))).isSameAs(converter.fromString("Test")); // cached value
+        assertThat(converter.fromString(new String("JUnit"))).isNotSameAs(converter.fromString("JUnit")); // non-cached value
     }
 
     /**
      * Tests no cache.
      */
+    @Test
     public void testNoCache() {
         final StringConverter converter = new StringConverter(null);
-        assertNotSame(converter.fromString("JUnit"), converter.fromString(new String("JUnit"))); // non-cached value
+        assertThat(converter.fromString(new String("JUnit"))).isNotSameAs(converter.fromString("JUnit")); // non-cached value
     }
 
     /**
      * Tests own map implementation and string length limit for cache.
      */
+    @Test
     public void testOwnMapImplementationAndStringLegnthLimitForCache() {
         // Using the map and int constructor
         final Map<String, String> map = new ConcurrentHashMap<>();
         final StringConverter converter = new StringConverter(map, 4);
-        assertSame(converter.fromString("Test"), converter.fromString(new String("Test"))); // cached value
-        assertNotSame(converter.fromString("JUnit"), converter.fromString(new String("JUnit"))); // non-cached value
-        assertEquals(1, map.size());
+        assertThat(converter.fromString(new String("Test"))).isSameAs(converter.fromString("Test")); // cached value
+        assertThat(converter.fromString(new String("JUnit"))).isNotSameAs(converter.fromString("JUnit")); // non-cached value
+        assertThat(map.size()).isEqualTo(1);
     }
 }

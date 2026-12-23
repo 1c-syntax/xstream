@@ -16,6 +16,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.StringReader;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.io.copy.HierarchicalStreamCopier;
@@ -23,12 +26,16 @@ import com.thoughtworks.xstream.io.xml.AbstractReaderTest;
 import com.thoughtworks.xstream.io.xml.MXParserDriver;
 import com.thoughtworks.xstream.security.InputManipulationException;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 public class BinaryStreamTest extends AbstractReaderTest {
 
     private final HierarchicalStreamCopier copier = new HierarchicalStreamCopier();
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
     }
@@ -47,6 +54,7 @@ public class BinaryStreamTest extends AbstractReaderTest {
         return new BinaryStreamReader(new ByteArrayInputStream(buffer.toByteArray()));
     }
 
+    @Test
     public void testHandlesMoreThan256Ids() {
         final int count = 500;
 
@@ -66,23 +74,24 @@ public class BinaryStreamTest extends AbstractReaderTest {
 
         try (final HierarchicalStreamReader binaryReader = new BinaryStreamReader(new ByteArrayInputStream(buffer
             .toByteArray()))) {
-            assertEquals("root", binaryReader.getNodeName());
+            assertThat(binaryReader.getNodeName()).isEqualTo("root");
             for (int i = 0; i < count; i++) {
-                assertTrue("Expected child " + i, binaryReader.hasMoreChildren());
+                assertThat(binaryReader.hasMoreChildren()).as("Expected child " + i).isTrue();
                 binaryReader.moveDown();
-                assertEquals("node" + i, binaryReader.getNodeName());
+                assertThat(binaryReader.getNodeName()).isEqualTo("node" + i);
                 binaryReader.moveUp();
             }
             for (int i = 0; i < count; i++) {
-                assertTrue("Expected child " + i, binaryReader.hasMoreChildren());
+                assertThat(binaryReader.hasMoreChildren()).as("Expected child " + i).isTrue();
                 binaryReader.moveDown();
-                assertEquals("node" + i, binaryReader.getNodeName());
+                assertThat(binaryReader.getNodeName()).isEqualTo("node" + i);
                 binaryReader.moveUp();
             }
         }
     }
 
     @SuppressWarnings("resource")
+    @Test
     public void testHandleMaliciousInputsOfIdMappingTokens() {
         // Insert two successive id mapping tokens into the stream
         final byte[] byteArray = new byte[8];

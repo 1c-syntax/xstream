@@ -11,11 +11,16 @@
  */
 package com.thoughtworks.xstream.converters.extended;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class JavaClassConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testHandlesPrimitivesAndWrappers() {
         assertBothWays(int.class, "<java-class>int</java-class>");
         assertBothWays(Integer.class, "<java-class>java.lang.Integer</java-class>");
@@ -29,12 +34,14 @@ public class JavaClassConverterTest extends AbstractAcceptanceTest {
 
     public static class A {}
 
+    @Test
     public void testHandlesArrays() {
         assertBothWays(A[].class,
             "<java-class>[Lcom.thoughtworks.xstream.converters.extended.JavaClassConverterTest$A;</java-class>");
         assertBothWays(int[].class, "<java-class>[I</java-class>");
     }
 
+    @Test
     public void testHandlesMultidimensioanlArrays() {
         assertBothWays(A[][].class,
             "<java-class>[[Lcom.thoughtworks.xstream.converters.extended.JavaClassConverterTest$A;</java-class>");
@@ -47,18 +54,20 @@ public class JavaClassConverterTest extends AbstractAcceptanceTest {
 
     public static class B {}
 
+    @Test
     public void testResolvesUnloadedClassThatIsAnArray() {
         // subtleties in classloaders make this an awkward one
         final String input =
                 "<java-class>[Lcom.thoughtworks.xstream.converters.extended.JavaClassConverterTest$B;</java-class>";
         final Class<?> result = xstream.<Class<?>>fromXML(input);
-        assertEquals("[Lcom.thoughtworks.xstream.converters.extended.JavaClassConverterTest$B;", result.getName());
-        assertTrue("Should be an array", result.isArray());
-        assertEquals("com.thoughtworks.xstream.converters.extended.JavaClassConverterTest$B", result
+        assertThat(result.getName()).isEqualTo("[Lcom.thoughtworks.xstream.converters.extended.JavaClassConverterTest$B;");
+        assertThat(result.isArray()).as("Should be an array").isTrue();
+        assertThat(result
             .getComponentType()
-            .getName());
+            .getName()).isEqualTo("com.thoughtworks.xstream.converters.extended.JavaClassConverterTest$B");
     }
 
+    @Test
     public void testHandlesJavaClassArray() {
         xstream.registerConverter(new JavaClassConverter(xstream.getMapper()) {});
 

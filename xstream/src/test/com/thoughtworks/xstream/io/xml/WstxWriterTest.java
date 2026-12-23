@@ -14,6 +14,8 @@ import javax.xml.stream.XMLOutputFactory;
 
 import com.ctc.wstx.stax.WstxOutputFactory;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public final class WstxWriterTest extends AbstractStaxWriterTest {
     @Override
@@ -24,7 +26,7 @@ public final class WstxWriterTest extends AbstractStaxWriterTest {
         expected = expected.replace("&#x0D;", "&#xd;");
         expected = expected.replace("&gt;", ">"); // unusual behavior in Woodstox, but allowed in spec
         expected = getXMLHeader() + expected;
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
     @Override

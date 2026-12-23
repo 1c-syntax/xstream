@@ -13,7 +13,7 @@ package com.thoughtworks.xstream.core;
 
 import java.util.BitSet;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.Converter;
@@ -21,11 +21,14 @@ import com.thoughtworks.xstream.converters.SingleValueConverterWrapper;
 import com.thoughtworks.xstream.converters.basic.StringConverter;
 import com.thoughtworks.xstream.converters.collections.BitSetConverter;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 /**
  * @author Guilherme Silveira
  */
-public class DefaultConverterLookupTest extends TestCase {
+public class DefaultConverterLookupTest {
 
+	@Test
 	public void testCanReplaceWithHigherPriority() {
 		
 		// this test actually depends on the keyset implementation of the corresponding cache map.
@@ -35,10 +38,10 @@ public class DefaultConverterLookupTest extends TestCase {
 		lookup.registerConverter(currentConverter, -100);
 		lookup.lookupConverterForType(String.class);
 		lookup.lookupConverterForType(BitSet.class);
-		assertEquals(lookup.lookupConverterForType(String.class), currentConverter);
+		assertThat(lookup.lookupConverterForType(String.class)).isEqualTo(currentConverter);
 		Converter newConverter = new SingleValueConverterWrapper(new StringConverter());
 		lookup.registerConverter(newConverter, 100);
-		assertEquals(lookup.lookupConverterForType(String.class), newConverter);
+		assertThat(lookup.lookupConverterForType(String.class)).isEqualTo(newConverter);
 	}
 
 }

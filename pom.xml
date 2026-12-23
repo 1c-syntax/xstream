@@ -285,6 +285,13 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${version.junit.jupiter}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
         <groupId>io.github.1c-syntax</groupId>
         <artifactId>xstream</artifactId>
         <version>1.5.0-SNAPSHOT</version>
@@ -345,18 +352,6 @@
         <groupId>org.jdom</groupId>
         <artifactId>jdom2</artifactId>
         <version>${version.org.jdom2}</version>
-      </dependency>
-
-      <dependency>
-        <groupId>com.megginson.sax</groupId>
-        <artifactId>xml-writer</artifactId>
-        <version>${version.com.megginson.sax.xml-writer}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>xml-apis</groupId>
-            <artifactId>xml-apis</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
 
       <dependency>
@@ -463,23 +458,18 @@
         <artifactId>commons-codec</artifactId>
         <version>${version.commons.codec}</version>
       </dependency>
-      <dependency>
-        <groupId>com.brsanthu</groupId>
-        <artifactId>migbase64</artifactId>
-        <version>${version.com.brsanthu.migbase64}</version>
-      </dependency>
 
       <!-- always test-scoped -->
       <dependency>
-        <groupId>junit</groupId>
-        <artifactId>junit</artifactId>
-        <version>${version.junit}</version>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-core</artifactId>
+        <version>${version.assertj}</version>
         <scope>test</scope>
       </dependency>
       <dependency>
-        <groupId>jmock</groupId>
-        <artifactId>jmock</artifactId>
-        <version>${version.jmock}</version>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-core</artifactId>
+        <version>${version.mockito}</version>
         <scope>test</scope>
       </dependency>
     </dependencies>
@@ -861,16 +851,15 @@
     <version.plugin.io.github.git-commit-id>10.1.1</version.plugin.io.github.git-commit-id>
     <version.plugin.jacoco>0.8.16</version.plugin.jacoco>
 
-    <version.com.brsanthu.migbase64>2.2</version.com.brsanthu.migbase64>
-    <version.com.megginson.sax.xml-writer>0.2</version.com.megginson.sax.xml-writer>
     <version.commons.codec>1.23.0</version.commons.codec>
     <version.commons.lang3>3.22.0</version.commons.lang3>
     <version.hsqldb>2.7.4</version.hsqldb>
     <version.io.github.x-stream.mxparser>1.2.3</version.io.github.x-stream.mxparser>
     <version.jakarta.activation.api>2.1.4</version.jakarta.activation.api>
     <version.javax.activation>1.1.1</version.javax.activation>
-    <version.jmock>1.2.0</version.jmock>
-    <version.junit>4.13.2</version.junit>
+    <version.junit.jupiter>5.14.5</version.junit.jupiter>
+    <version.assertj>3.27.7</version.assertj>
+    <version.mockito>5.25.0</version.mockito>
     <version.net.sf.kxml.kxml2>2.3.0</version.net.sf.kxml.kxml2>
     <version.org.codehaus.jettison>1.5.8</version.org.codehaus.jettison>
     <version.com.fasterxml.woodstox.core>7.3.0</version.com.fasterxml.woodstox.core>

@@ -10,9 +10,9 @@
  */
 package com.thoughtworks.xstream.converters.extended;
 
-import jakarta.activation.ActivationDataFlavor;
-
 import com.thoughtworks.xstream.XStream;
+
+import jakarta.activation.ActivationDataFlavor;
 
 
 public class ActivationDataFlavorJakartaConverterTest extends AbstractActivationDataFlavorConverterTest {

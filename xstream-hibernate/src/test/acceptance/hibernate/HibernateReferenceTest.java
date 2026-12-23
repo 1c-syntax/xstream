@@ -13,12 +13,17 @@ package acceptance.hibernate;
 
 import org.hibernate.Session;
 import org.hibernate.proxy.HibernateProxy;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import acceptance.hibernate.reference.BaseDomainObject;
 import acceptance.hibernate.reference.Department;
 import acceptance.hibernate.reference.Division;
 import acceptance.hibernate.reference.Person;
 import acceptance.hibernate.reference.Site;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -28,6 +33,7 @@ import acceptance.hibernate.reference.Site;
 public class HibernateReferenceTest extends AbstractHibernateAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         // don't write the primary keys in this test
@@ -39,6 +45,7 @@ public class HibernateReferenceTest extends AbstractHibernateAcceptanceTest {
     }
 
     @Override
+    @AfterEach
     protected void tearDown() {
         try {
             final Session session = getSessionFactory().getCurrentSession();
@@ -51,6 +58,7 @@ public class HibernateReferenceTest extends AbstractHibernateAcceptanceTest {
         }
     }
 
+    @Test
     public void testObjectGraphWithReferences() {
         final Division memory = setupNonpersistentDivision();
         final Division persisted = setupPersistentDivision();
@@ -64,10 +72,11 @@ public class HibernateReferenceTest extends AbstractHibernateAcceptanceTest {
         final String loadedXml = xstream.toXML(loaded);
         session.flush();
         session.getTransaction().commit();
-        assertEquals(expectedXml, persistedXml);
-        assertEquals(expectedXml, loadedXml);
+        assertThat(persistedXml).isEqualTo(expectedXml);
+        assertThat(loadedXml).isEqualTo(expectedXml);
     }
 
+    @Test
     public void testLazyProxyWithReferences() {
         setupPersistentDivision();
 
@@ -77,7 +86,7 @@ public class HibernateReferenceTest extends AbstractHibernateAcceptanceTest {
         final Department dept = loaded.getDepartments().iterator().next();
         final Person person = dept.getPeople().iterator().next();
         final Site site = person.getSite();
-        assertTrue(HibernateProxy.class.isAssignableFrom(site.getClass()));
+        assertThat(HibernateProxy.class.isAssignableFrom(site.getClass())).isTrue();
         final String loadedXml = xstream.toXML(site);
         session.flush();
         session.getTransaction().commit();
@@ -104,7 +113,7 @@ public class HibernateReferenceTest extends AbstractHibernateAcceptanceTest {
             + "    </person>\n"
             + "  </people>\n"
             + "</site>";
-        assertEquals(expectedXml, loadedXml);
+        assertThat(loadedXml).isEqualTo(expectedXml);
     }
 
     /**

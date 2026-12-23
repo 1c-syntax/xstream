@@ -16,6 +16,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.SampleLists;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.xstream.converters.Converter;
@@ -25,6 +29,8 @@ import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.persistence.FilePersistenceStrategy;
 import com.thoughtworks.xstream.persistence.XmlArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -37,6 +43,7 @@ public class PersistenceTest extends AbstractAcceptanceTest {
     private File dir;
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         dir = new File("target/test-storage");
@@ -45,6 +52,7 @@ public class PersistenceTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         cleanUp();
         dir.delete();
@@ -86,6 +94,7 @@ public class PersistenceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanUsePersistenceCollectionAsConverter() throws IOException {
         xstream.alias("lists", SampleLists.class);
         xstream.alias("software", Software.class);
@@ -108,11 +117,11 @@ public class PersistenceTest extends AbstractAcceptanceTest {
         final SampleLists<Object, ?> serialized = assertBothWays(lists, expected);
 
         // compare original list and list written in separate XML file
-        assertEquals(lists.good, serialized.good);
+        assertThat(serialized.good).isEqualTo(lists.good);
 
         // retrieve value from external file
         try (final FileInputStream inputStream = new FileInputStream(new File(dir, "int@2.xml"))) {
-            assertEquals(lists.good.get(2), xstream.fromXML(inputStream));
+            assertThat(xstream.<Object>fromXML(inputStream)).isEqualTo(lists.good.get(2));
         }
     }
 }

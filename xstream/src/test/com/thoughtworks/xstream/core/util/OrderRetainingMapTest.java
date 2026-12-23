@@ -14,33 +14,35 @@ package com.thoughtworks.xstream.core.util;
 import java.util.Iterator;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class OrderRetainingMapTest extends TestCase {
+public class OrderRetainingMapTest {
     private Map<String, String> map;
 
     private void assertNextEquals(final Object expected, final Iterator<String> iterator) {
-        assertTrue("Expected to pull of another item from iterator : " + expected, iterator.hasNext());
-        assertEquals(expected, iterator.next());
+        assertThat(iterator.hasNext()).as("Expected to pull of another item from iterator : " + expected).isTrue();
+        assertThat(iterator.next()).isEqualTo(expected);
     }
 
     private void assertNextEntryEquals(final Object expectedKey, final Object expectedValue,
             final Iterator<Map.Entry<String, String>> iterator) {
-        assertTrue("Expected to pull of another item from iterator : " + expectedKey + "=" + expectedValue, iterator
-            .hasNext());
+        assertThat(iterator.hasNext()).as("Expected to pull of another item from iterator : " + expectedKey + "="
+            + expectedValue).isTrue();
         final Map.Entry<String, String> actual = iterator.next();
-        assertEquals(expectedKey, actual.getKey());
-        assertEquals(expectedValue, actual.getValue());
+        assertThat(actual.getKey()).isEqualTo(expectedKey);
+        assertThat(actual.getValue()).isEqualTo(expectedValue);
     }
 
     private void assertNoMore(final Iterator<?> iterator) {
-        assertFalse("Should be no more items in iterator", iterator.hasNext());
+        assertThat(iterator.hasNext()).as("Should be no more items in iterator").isFalse();
     }
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         map = new OrderRetainingMap<String, String>();
         map.put("one", "ONE");
         map.put("two", "TWO");
@@ -48,6 +50,7 @@ public class OrderRetainingMapTest extends TestCase {
         map.put("four", "FOUR");
     }
 
+    @Test
     public void testMaintainsOrderOfKeySet() {
         final Iterator<String> keySetIterator = map.keySet().iterator();
         assertNextEquals("one", keySetIterator);
@@ -57,6 +60,7 @@ public class OrderRetainingMapTest extends TestCase {
         assertNoMore(keySetIterator);
     }
 
+    @Test
     public void testMaintainsOrderOfValues() {
         final Iterator<String> valuesIterator = map.values().iterator();
         assertNextEquals("ONE", valuesIterator);
@@ -66,6 +70,7 @@ public class OrderRetainingMapTest extends TestCase {
         assertNoMore(valuesIterator);
     }
 
+    @Test
     public void testMaintainsOrderOfEntries() {
         final Iterator<Map.Entry<String, String>> entrySetIterator = map.entrySet().iterator();
         assertNextEntryEquals("one", "ONE", entrySetIterator);
@@ -75,6 +80,7 @@ public class OrderRetainingMapTest extends TestCase {
         assertNoMore(entrySetIterator);
     }
 
+    @Test
     public void testMaintainsOrderOfEntriesAfterCopyCtor() {
         final Iterator<Map.Entry<String, String>> entrySetIterator = new OrderRetainingMap<String, String>(map)
             .entrySet()

@@ -15,10 +15,15 @@ import java.io.StringReader;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.xml.xppdom.XppDom;
 import com.thoughtworks.xstream.io.xml.xppdom.XppFactory;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class XppDomReaderTest extends AbstractXMLReaderTest {
@@ -31,6 +36,7 @@ public class XppDomReaderTest extends AbstractXMLReaderTest {
         return new KXml2DomDriver().createReader(new StringReader(xml));
     }
 
+    @Test
     public void testCanReadFromElementOfLargerDocument() throws Exception {
         final String xml = ""
             + "<big>"
@@ -45,13 +51,14 @@ public class XppDomReaderTest extends AbstractXMLReaderTest {
         final XppDom small = document.getChild("small");
 
         try (final HierarchicalStreamReader xmlReader = new XppDomReader(small)) {
-            assertEquals("small", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("small");
             xmlReader.moveDown();
-            assertEquals("tiny", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("tiny");
         }
     }
 
     @Override
+    @Test
     public void testExposesAttributesKeysAndValuesByIndex() throws Exception {
 
         // overrides test in superclass, because XppDom does not retain order of actualAttributes.
@@ -59,7 +66,7 @@ public class XppDomReaderTest extends AbstractXMLReaderTest {
         try (final HierarchicalStreamReader xmlReader = createReader(
             "<node hello='world' a='b' c='d'><empty/></node>")) {
 
-            assertEquals(3, xmlReader.getAttributeCount());
+            assertThat(xmlReader.getAttributeCount()).isEqualTo(3);
 
             final Map<String, String> expectedAttributes = new HashMap<>();
             expectedAttributes.put("hello", "world");
@@ -73,15 +80,16 @@ public class XppDomReaderTest extends AbstractXMLReaderTest {
                 actualAttributes.put(name, value);
             }
 
-            assertEquals(expectedAttributes, actualAttributes);
+            assertThat(actualAttributes).isEqualTo(expectedAttributes);
 
             xmlReader.moveDown();
-            assertEquals("empty", xmlReader.getNodeName());
-            assertEquals(0, xmlReader.getAttributeCount());
+            assertThat(xmlReader.getNodeName()).isEqualTo("empty");
+            assertThat(xmlReader.getAttributeCount()).isEqualTo(0);
         }
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalGeneralEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalGeneralEntity();

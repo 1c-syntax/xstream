@@ -10,6 +10,8 @@
  */
 package com.thoughtworks.xstream.io.xml;
 
+import org.junit.jupiter.api.BeforeEach;
+
 import com.thoughtworks.xstream.io.xml.xppdom.XppDom;
 
 
@@ -19,6 +21,7 @@ import com.thoughtworks.xstream.io.xml.xppdom.XppDom;
 public class XppDomWriterTest extends AbstractDocumentWriterTest<XppDom> {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         writer = new XppDomWriter();

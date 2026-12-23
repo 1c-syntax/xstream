@@ -10,6 +10,9 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.SingleValueConverter;
 import com.thoughtworks.xstream.converters.basic.BooleanConverter;
@@ -41,6 +44,7 @@ public class LocalConverterTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("mbool", MultiBoolean.class);
@@ -48,6 +52,7 @@ public class LocalConverterTest extends AbstractAcceptanceTest {
             XStream.PRIORITY_VERY_LOW);
     }
 
+    @Test
     public void testCanBeAppliedToIndividualFields() {
         final MultiBoolean multiBool = new MultiBoolean(true, true, true);
         final String xml = ""
@@ -95,6 +100,7 @@ public class LocalConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanBeUsedForAttributeValue() {
         final SymbolParameter multiBool = new SymbolParameter(1, 0xff00ff, 100);
         final String xml = ""

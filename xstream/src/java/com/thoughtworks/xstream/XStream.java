@@ -1197,9 +1197,9 @@ public class XStream {
     /**
      * Set time limit for adding elements to collections or maps. Manipulated content may be used to create recursive
      * hash code calculations or sort operations. An {@link InputManipulationException} is thrown, if the summed up time
-     * to add elements to collections or maps exceeds the provided limit. Note, that the time to add an individual
-     * element is calculated in seconds, not milliseconds. However, attacks typically use objects with exponential
-     * growing calculation times.
+     * to add elements to collections or maps exceeds the provided limit. Note, that the time to add individual
+     * elements is accumulated in milliseconds, while the limit is specified in seconds. However, attacks typically
+     * use objects with exponential growing calculation times.
      *
      * @param maxSeconds limit in seconds or 0 to disable check
      * @since 1.4.19
@@ -1424,8 +1424,7 @@ public class XStream {
                     dataHolder = new MapBackedDataHolder();
                 }
                 dataHolder.put(COLLECTION_UPDATE_LIMIT, Integer.valueOf(collectionUpdateLimit));
-                dataHolder.put(COLLECTION_UPDATE_SECONDS, Integer.valueOf(0));
-            dataHolder.put(COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
+                dataHolder.put(COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
             }
 
             @SuppressWarnings("unchecked")
@@ -2123,7 +2122,6 @@ public class XStream {
                 dataHolder = new MapBackedDataHolder();
             }
             dataHolder.put(COLLECTION_UPDATE_LIMIT, Integer.valueOf(collectionUpdateLimit));
-            dataHolder.put(COLLECTION_UPDATE_SECONDS, Integer.valueOf(0));
             dataHolder.put(COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
         }
         final DataHolder dh = dataHolder;

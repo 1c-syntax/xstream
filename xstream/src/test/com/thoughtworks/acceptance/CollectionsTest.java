@@ -25,14 +25,19 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.Vector;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Hardware;
 import com.thoughtworks.acceptance.objects.SampleLists;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.xstream.XStream;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class CollectionsTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testListsCanContainCustomObjects() {
         final SampleLists<Object, Object> lists = new SampleLists<>();
         lists.good.add(new Software("apache", "geronimo"));
@@ -71,6 +76,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
         assertBothWays(lists, expected);
     }
 
+    @Test
     public void testListsCanContainBasicObjects() {
         final SampleLists<Object, ?> lists = new SampleLists<>();
         lists.good.add("hello");
@@ -92,6 +98,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
         assertBothWays(lists, expected);
     }
 
+    @Test
     public void testListCanBeRootObject() {
         final Collection<String> list = new ArrayList<>();
         list.add("hi");
@@ -106,6 +113,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
         assertBothWays(list, expected);
     }
 
+    @Test
     public void testSetCanBeRootObject() {
         final Collection<String> set = new HashSet<>();
         set.add("hi");
@@ -120,6 +128,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
         assertBothWaysNormalized(set, expected, "set", "string", null);
     }
 
+    @Test
     public void testVector() {
         final Vector<String> vector = new Vector<>();
         vector.addElement("a");
@@ -132,6 +141,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</vector>");
     }
 
+    @Test
     public void testSyncronizedList() {
         final String xml = ""
             + "<java.util.Collections_-SynchronizedList serialization=\"custom\">\n"
@@ -159,6 +169,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
         assertBothWays(list, xml);
     }
 
+    @Test
     public void testSyncronizedArrayList() {
         final String xml = ""
             + "<java.util.Collections_-SynchronizedRandomAccessList resolves-to=\"java.util.Collections$SynchronizedList\" serialization=\"custom\">\n"
@@ -186,16 +197,19 @@ public class CollectionsTest extends AbstractAcceptanceTest {
         assertBothWays(list, xml);
     }
 
+    @Test
     public void testEmptyList() {
         assertBothWays(Collections.EMPTY_LIST, "<empty-list/>");
         assertBothWays(Collections.emptyList(), "<empty-list/>");
     }
 
+    @Test
     public void testEmptySet() {
         assertBothWays(Collections.EMPTY_SET, "<empty-set/>");
         assertBothWays(Collections.emptySet(), "<empty-set/>");
     }
 
+    @Test
     public void testEmptyListIsImmutable() {
         final List<List<?>> list = new ArrayList<>();
         list.add(Collections.EMPTY_LIST);
@@ -207,6 +221,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</list>");
     }
 
+    @Test
     public void testEmptySetIsImmutable() {
         final List<Set<?>> list = new ArrayList<>();
         list.add(Collections.EMPTY_SET);
@@ -218,14 +233,17 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</list>");
     }
 
+    @Test
     public void testEmptyListIsSingleton() {
-        assertSame(Collections.EMPTY_LIST, xstream.fromXML("<empty-list/>"));
+        assertThat(xstream.<List>fromXML("<empty-list/>")).isSameAs(Collections.EMPTY_LIST);
     }
 
+    @Test
     public void testEmptySetIsSingleton() {
-        assertSame(Collections.EMPTY_SET, xstream.fromXML("<empty-set/>"));
+        assertThat(xstream.<Set>fromXML("<empty-set/>")).isSameAs(Collections.EMPTY_SET);
     }
 
+    @Test
     public void testSingletonList() {
         assertBothWays(Collections.singletonList("XStream"), ""//
             + "<singleton-list>\n"
@@ -233,6 +251,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</singleton-list>");
     }
 
+    @Test
     public void testSingletonSet() {
         assertBothWays(Collections.singleton("XStream"), ""//
             + "<singleton-set>\n"
@@ -240,6 +259,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</singleton-set>");
     }
 
+    @Test
     public void testPropertiesWithDefaults() {
         final Properties defaults = new Properties();
         defaults.setProperty("1", "one");
@@ -259,6 +279,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</properties>", "properties", "property", "@name");
     }
 
+    @Test
     public void testUnmodifiableList() {
         // unmodifiable list has duplicate references
         xstream.setMode(XStream.XPATH_RELATIVE_REFERENCES);
@@ -276,6 +297,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</java.util.Collections_-UnmodifiableRandomAccessList>");
     }
 
+    @Test
     public void testLinkedHashSetRetainsOrdering() {
         final Set<String> set = new LinkedHashSet<>();
         set.add("Z");
@@ -290,11 +312,12 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</linked-hash-set>");
 
         final Object[] values = result.toArray();
-        assertEquals("Z", values[0]);
-        assertEquals("C", values[1]);
-        assertEquals("X", values[2]);
+        assertThat(values[0]).isEqualTo("Z");
+        assertThat(values[1]).isEqualTo("C");
+        assertThat(values[2]).isEqualTo("X");
     }
 
+    @Test
     public void testListFromArrayAsList() {
         final List<String> list = Arrays.asList("hi", "bye");
 
@@ -307,6 +330,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</java.util.Arrays_-ArrayList>");
     }
 
+    @Test
     public void testKeySetOfHashMapCanBeSerialized() {
         final Map<String, ?> map = new HashMap<>();
         map.put("JUnit", null);
@@ -325,6 +349,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</key-set>");
     }
 
+    @Test
     public void testValueSetOfHashMapCanBeSerialized() {
         final Map<Boolean, String> map = new HashMap<>();
         map.put(Boolean.TRUE, "JUnit");
@@ -342,6 +367,7 @@ public class CollectionsTest extends AbstractAcceptanceTest {
             + "</value-set>");
     }
 
+    @Test
     public void testEntrySetOfHashMapCanBeSerialized() {
         final Map<Boolean, String> map = new HashMap<>();
         map.put(Boolean.TRUE, "JUnit");

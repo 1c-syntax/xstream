@@ -13,10 +13,14 @@ package com.thoughtworks.xstream.io.xml;
 
 import java.io.StringReader;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 
 import io.github.xstream.mxparser.MXParser;
+
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class XppReaderTest extends AbstractXMLReaderTest {
@@ -26,6 +30,7 @@ public class XppReaderTest extends AbstractXMLReaderTest {
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalGeneralEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalGeneralEntity();
@@ -39,6 +44,7 @@ public class XppReaderTest extends AbstractXMLReaderTest {
     }
     
     @Override
+    @Test
     public void testSupportsFieldsWithSpecialCharsInXml11() throws Exception {
         // no support for XML 1.1 if XPP implementation is Xpp3
         if (!(XppDriver.createDefaultParser() instanceof MXParser)) {

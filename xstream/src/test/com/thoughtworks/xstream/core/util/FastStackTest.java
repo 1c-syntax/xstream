@@ -11,11 +11,14 @@
  */
 package com.thoughtworks.xstream.core.util;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class FastStackTest extends TestCase {
+public class FastStackTest {
 
+    @Test
     public void test() {
         final FastStack<String> stack = new FastStack<String>(2);
 
@@ -24,12 +27,12 @@ public class FastStackTest extends TestCase {
         stack.push("c");
         stack.push("d");
 
-        assertEquals("d", stack.peek());
-        assertEquals("d", stack.peek());
-        assertEquals("d", stack.pop());
-        assertEquals("c", stack.pop());
+        assertThat(stack.peek()).isEqualTo("d");
+        assertThat(stack.peek()).isEqualTo("d");
+        assertThat(stack.pop()).isEqualTo("d");
+        assertThat(stack.pop()).isEqualTo("c");
         stack.popSilently();
-        assertEquals("a", stack.peek());
-        assertEquals("a", stack.pop());
+        assertThat(stack.peek()).isEqualTo("a");
+        assertThat(stack.pop()).isEqualTo("a");
     }
 }

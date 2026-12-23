@@ -24,10 +24,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.acceptance.objects.Original;
 import com.thoughtworks.acceptance.objects.Replaced;
 import com.thoughtworks.acceptance.objects.StandardObject;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class WriteReplaceTest extends AbstractAcceptanceTest {
@@ -57,6 +60,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testReplacesAndResolves() throws IOException, ClassNotFoundException {
         final Thing thing = new Thing(3, 6);
 
@@ -68,7 +72,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
 
         final ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());
         final ObjectInputStream ios = new ObjectInputStream(bais);
-        assertEquals(thing, ios.readObject());
+        assertThat(ios.readObject()).isEqualTo(thing);
         ios.close();
 
         // ensure that XStream does not cause endless loop for a Thing
@@ -79,6 +83,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         assertBothWays(thing, expectedXml);
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstituted() {
         xstream.alias("original-class", Original.class);
         xstream.alias("replaced-class", Replaced.class);
@@ -93,6 +98,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         assertBothWays(in, expectedXml);
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedInList() {
         xstream.alias("original-class", Original.class);
         xstream.alias("replaced-class", Replaced.class);
@@ -115,6 +121,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         Original original;
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedAsMember() {
         xstream.alias("container", Container.class);
         xstream.alias("original-class", Original.class);
@@ -147,6 +154,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedInExternalizable() {
         xstream.alias("container", ExternalizableContainer.class);
         xstream.alias("original-class", Original.class);
@@ -165,6 +173,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         assertBothWays(in, expectedXml);
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedWithNonExistingClass() {
         xstream.alias("original-class", Original.class);
         xstream.alias("replaced-class", Replaced.class);
@@ -176,9 +185,10 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
             + "  <replacedValue>HELLO WORLD</replacedValue>\n"
             + "</original-class>";
 
-        assertEquals(in, xstream.fromXML(xml));
+        assertThat(xstream.<Original>fromXML(xml)).isEqualTo(in);
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedWithNonExistingClassInList() {
         xstream.alias("original-class", Original.class);
         xstream.alias("replaced-class", Replaced.class);
@@ -193,9 +203,10 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
             + "  </original-class>\n"
             + "</list>";
 
-        assertEquals(in, xstream.fromXML(xml));
+        assertThat(xstream.<List<Original>>fromXML(xml)).isEqualTo(in);
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedWithNonExistingClassAsMember() {
         xstream.alias("container", Container.class);
         xstream.alias("original-class", Original.class);
@@ -211,9 +222,10 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
             + "  </original>\n"
             + "</container>";
 
-        assertEquals(in, xstream.fromXML(xml));
+        assertThat(xstream.<Container>fromXML(xml)).isEqualTo(in);
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedWithNonExistingClassInExternalizable() {
         xstream.alias("container", ExternalizableContainer.class);
         xstream.alias("original-class", Original.class);
@@ -229,7 +241,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
             + "  </original-class>\n"
             + "</container>";
 
-        assertEquals(in, xstream.fromXML(xml));
+        assertThat(xstream.<ExternalizableContainer>fromXML(xml)).isEqualTo(in);
     }
 
     public static class OriginalSerializable extends StandardObject {
@@ -272,6 +284,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedForCustomSerializableObjects() {
         xstream.alias("original-serializable-class", OriginalSerializable.class);
         xstream.alias("replaced-serializable-class", ReplacedSerializable.class);
@@ -340,6 +353,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAllowsDifferentTypeToBeSubstitutedForCustomExternalizableObjects() {
         xstream.alias("original-externalizable-class", OriginalExternalizable.class);
         xstream.alias("replaced-externalizable-class", ReplacedExternalizable.class);
@@ -395,6 +409,7 @@ public class WriteReplaceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCascadedWriteReplace() {
         xstream.alias("original-thing", OriginalThing.class);
         xstream.alias("intermediate-thing", IntermediateThing.class);

@@ -13,11 +13,15 @@ package com.thoughtworks.xstream.converters.collections;
 
 import java.util.Arrays;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 
 
 public class ByteArrayConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testMarshallByteArrays() {
         final Dummy input = new Dummy(new byte[0]);
 
@@ -78,6 +82,7 @@ public class ByteArrayConverterTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("dummy", Dummy.class);

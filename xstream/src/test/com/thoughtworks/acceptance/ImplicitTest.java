@@ -15,6 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 
 public class ImplicitTest extends AbstractAcceptanceTest {
 
@@ -39,6 +41,7 @@ public class ImplicitTest extends AbstractAcceptanceTest {
         public Map<Integer, C> cMap = new LinkedHashMap<Integer, C>();
     }
 
+    @Test
     public void testAllImplicitTypesAtOnceWithImplicitElementTypes() {
         xstream.alias("implicits", AllImplicitTypes.class);
         xstream.alias("a", AllImplicitTypes.A.class);
@@ -90,6 +93,7 @@ public class ImplicitTest extends AbstractAcceptanceTest {
         assertBothWays(implicits, expected);
     }
 
+    @Test
     public void testAllImplicitTypesAtOnceWithExplicitElementTypes() {
         xstream.alias("implicits", AllImplicitTypes.class);
         xstream.alias("a", AllImplicitTypes.A.class);
@@ -145,6 +149,7 @@ public class ImplicitTest extends AbstractAcceptanceTest {
         assertBothWays(implicits, stripSeparator(expected));
     }
 
+    @Test
     public void testAllImplicitTypesAtOnceWithExplicitElementNames() {
         xstream.alias("implicits", AllImplicitTypes.class);
         xstream.addDefaultImplementation(LinkedHashMap.class, Map.class);
@@ -220,6 +225,7 @@ public class ImplicitTest extends AbstractAcceptanceTest {
         public Map<Integer, C> cMap = new LinkedHashMap<Integer, C>();
     }
 
+    @Test
     public void testHiddenImplicitTypesAtOnceWithExplicitElementNames() {
         xstream.alias("implicits", AllHidingImplicitTypes.class);
         xstream.alias("hiding", AllHidingTypes.class);

@@ -13,8 +13,13 @@ package com.thoughtworks.acceptance;
 import java.text.DecimalFormat;
 import java.text.ParseException;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.SingleValueConverter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class CustomConverterTest extends AbstractAcceptanceTest {
@@ -55,6 +60,7 @@ public class CustomConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWrongObjectTypeReturned() {
         xstream.alias("dw", DoubleWrapper.class);
         xstream.registerConverter(new DoubleConverter());
@@ -68,7 +74,7 @@ public class CustomConverterTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertTrue(e.getMessage().indexOf(Long.class.getName()) > 0);
+            assertThat(e.getMessage().indexOf(Long.class.getName()) > 0).isTrue();
         }
     }
 }

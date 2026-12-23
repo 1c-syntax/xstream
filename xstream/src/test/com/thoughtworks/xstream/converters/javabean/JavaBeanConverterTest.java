@@ -13,14 +13,17 @@ package com.thoughtworks.xstream.converters.javabean;
 
 import java.util.Comparator;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class JavaBeanConverterTest extends TestCase {
+public class JavaBeanConverterTest {
 
     // Different JDK versions deliver properties in different order - so sort them!
     static class StringComparator implements Comparator<String> {
@@ -173,6 +176,7 @@ public class JavaBeanConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testSerializesAllPrimitiveFieldsInACustomObject() {
         final World world = new World();
 
@@ -202,9 +206,10 @@ public class JavaBeanConverterTest extends TestCase {
 
         final String result = xstream.toXML(world);
 
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
     }
 
+    @Test
     public void testSerializesNullValue() {
         final World world = new World();
         world.setAString(null);
@@ -236,10 +241,10 @@ public class JavaBeanConverterTest extends TestCase {
 
         final String result = xstream.toXML(world);
 
-        assertEquals(expected, result);
+        assertThat(result).isEqualTo(expected);
 
         final World world2 = xstream.<World>fromXML(result);
-        assertEquals(null, world2.getAString());
+        assertThat(world2.getAString()).isNull();
     }
 
     /**
@@ -286,6 +291,7 @@ public class JavaBeanConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testDoesNotSerializeStaticFields() {
         final TypesOfFields fields = new TypesOfFields();
         final String expected = ""
@@ -300,7 +306,7 @@ public class JavaBeanConverterTest extends TestCase {
         xstream.alias("types", TypesOfFields.class);
 
         final String xml = xstream.toXML(fields);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
 
     }
 
@@ -319,6 +325,7 @@ public class JavaBeanConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testSupportsTypeAlias() {
         final SimpleBean innerBean = new SimpleBean();
         final SimpleBean bean = new SimpleBean();
@@ -337,9 +344,10 @@ public class JavaBeanConverterTest extends TestCase {
         xstream.alias("bean", SimpleBean.class);
 
         final String xml = xstream.toXML(bean);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
     }
 
+    @Test
     public void testDoesNotSerializeOmittedFields() {
         final TypesOfFields fields = new TypesOfFields();
         final String expected = "<types/>";
@@ -352,9 +360,10 @@ public class JavaBeanConverterTest extends TestCase {
         xstream.omitField(TypesOfFields.class, "normal");
 
         final String xml = xstream.toXML(fields);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
     }
 
+    @Test
     public void testDoesNotDeserializeOmittedFields() {
         final TypesOfFields fields = new TypesOfFields();
         final String xml = "" //
@@ -372,9 +381,10 @@ public class JavaBeanConverterTest extends TestCase {
         xstream.omitField(TypesOfFields.class, "normal");
 
         final TypesOfFields unmarshalledFields = xstream.<TypesOfFields>fromXML(xml);
-        assertEquals(fields, unmarshalledFields);
+        assertThat(unmarshalledFields).isEqualTo(fields);
     }
 
+    @Test
     public void testIgnoresUnknownFieldsMatchingPattern() {
         final TypesOfFields fields = new TypesOfFields();
         fields.setNormal("foo");
@@ -392,7 +402,7 @@ public class JavaBeanConverterTest extends TestCase {
         xstream.ignoreUnknownElements("fo.*");
 
         final TypesOfFields unmarshalledFields = xstream.<TypesOfFields>fromXML(xml);
-        assertEquals(fields, unmarshalledFields);
+        assertThat(unmarshalledFields).isEqualTo(fields);
     }
 
     public static class UnsafeBean {
@@ -405,6 +415,7 @@ public class JavaBeanConverterTest extends TestCase {
         }
     }
 
+    @Test
     public void testDoesNotGetValueOfOmittedFields() {
         final UnsafeBean bean = new UnsafeBean();
         final String expected = "<unsafeBean/>";
@@ -415,7 +426,7 @@ public class JavaBeanConverterTest extends TestCase {
         xstream.omitField(UnsafeBean.class, "unsafe");
 
         final String xml = xstream.toXML(bean);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
     }
 
     public static class Person {
@@ -461,6 +472,7 @@ public class JavaBeanConverterTest extends TestCase {
 
     }
 
+    @Test
     public void testDoesNotSerializeOmittedInheritedFields() {
         final XStream xstream = new XStream();
         xstream.registerConverter(new JavaBeanConverter(xstream.getMapper()), XStream.PRIORITY_LOW);
@@ -473,9 +485,10 @@ public class JavaBeanConverterTest extends TestCase {
             + "  <firstName>John</firstName>\n"
             + "</man>";
 
-        assertEquals(expected, xstream.toXML(man));
+        assertThat(xstream.toXML(man)).isEqualTo(expected);
     }
 
+    @Test
     public void testUseAliasInheritedFields() {
         final XStream xstream = new XStream();
         xstream.registerConverter(new JavaBeanConverter(xstream.getMapper(), new BeanProvider(new StringComparator())),
@@ -491,9 +504,10 @@ public class JavaBeanConverterTest extends TestCase {
             + "  <last-name>Doe</last-name>\n"
             + "</man>";
 
-        assertEquals(expected, xstream.toXML(man));
+        assertThat(xstream.toXML(man)).isEqualTo(expected);
     }
 
+    @Test
     public void testFailsFastIfPropertyIsDefinedTwice() {
         final XStream xstream = new XStream();
         xstream.allowTypesByWildcard(AbstractAcceptanceTest.class.getPackage().getName() + ".*objects.**");
@@ -512,15 +526,16 @@ public class JavaBeanConverterTest extends TestCase {
             fail("Expected exception");
 
         } catch (final JavaBeanConverter.DuplicatePropertyException expected) {
-            assertEquals("normal", expected.get("property"));
+            assertThat(expected.get("property")).isEqualTo("normal");
         }
     }
 
+    @Test
     public void testCanConvertDoesNotThrowException() {
         final JavaBeanConverter converter = new JavaBeanConverter(null);
-        assertTrue(converter.canConvert(SimpleBean.class));
-        assertFalse(converter.canConvert(null));
-        assertFalse(converter.canConvert(long.class));
-        assertFalse(converter.canConvert(Object[].class));
+        assertThat(converter.canConvert(SimpleBean.class)).isTrue();
+        assertThat(converter.canConvert(null)).isFalse();
+        assertThat(converter.canConvert(long.class)).isFalse();
+        assertThat(converter.canConvert(Object[].class)).isFalse();
     }
 }

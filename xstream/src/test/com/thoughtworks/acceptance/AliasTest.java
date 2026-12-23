@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Category;
 import com.thoughtworks.acceptance.objects.Product;
 import com.thoughtworks.acceptance.objects.Software;
@@ -34,6 +36,9 @@ import com.thoughtworks.xstream.mapper.CannotResolveClassException;
 import com.thoughtworks.xstream.mapper.Mapper;
 import com.thoughtworks.xstream.mapper.MapperWrapper;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 /**
  * @author Paul Hammant
@@ -41,6 +46,7 @@ import com.thoughtworks.xstream.mapper.MapperWrapper;
  */
 public class AliasTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testBarfsIfItDoesNotExist() {
 
         final String xml = "" //
@@ -60,6 +66,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWithUnderscore() {
         xstream = new XStream(DefaultDriver.create(new XmlFriendlyNameCoder("_-", "_")));
         setupSecurity(xstream);
@@ -78,6 +85,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         String _attr = "foo";
     }
 
+    @Test
     public void testWithPrefixedUnderscore() {
         final HasUnderscore x = new HasUnderscore();
 
@@ -92,6 +100,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(x, xml);
     }
 
+    @Test
     public void testForFieldAsAttribute() {
         final Software software = new Software("walness", "xstream");
 
@@ -104,6 +113,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(software, xml);
     }
 
+    @Test
     public void testOmitAliasesAttributeWithRealName() {
         xstream.alias("software", Software.class);
         xstream.useAttributeFor(String.class);
@@ -112,10 +122,11 @@ public class AliasTest extends AbstractAcceptanceTest {
         xstream.omitField(Software.class, "foo");
 
         final String xml = "<software vendor=\"walness\" name=\"xstream\"/>";
-        assertEquals(new Software("walness", null), xstream.fromXML(xml));
-        assertEquals(new Software("walness", "xstream"), xstream.fromXML(xml.replace("name", "id")));
+        assertThat(xstream.<Software>fromXML(xml)).isEqualTo(new Software("walness", null));
+        assertThat(xstream.<Software>fromXML(xml.replace("name", "id"))).isEqualTo(new Software("walness", "xstream"));
     }
 
+    @Test
     public void testForReferenceSystemAttribute() {
         final List<Software> list = new ArrayList<>();
         final Software software = new Software("walness", "xstream");
@@ -135,6 +146,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(list, xml);
     }
 
+    @Test
     public void testForSystemAttributes() {
         final List<Category<?>> list = new LinkedList<>();
         final Category<Category<?>> category = new Category<>("walness", "xstream");
@@ -158,6 +170,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(category, xml);
     }
 
+    @Test
     public void testIdentityForFields() {
         final Software software = new Software("walness", "xstream");
 
@@ -179,6 +192,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         String ref;
     }
 
+    @Test
     public void testCanUseInternalNameAsFieldAlias() {
         final FieldsWithInternalNames object = new FieldsWithInternalNames();
         object.clazz = "TestIt";
@@ -197,6 +211,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(object, xml);
     }
 
+    @Test
     public void testCanAliasPrimitiveTypes() {
         final Object object = new boolean[]{true, false};
         xstream.alias("bo", Boolean.TYPE);
@@ -208,6 +223,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(object, xml);
     }
 
+    @Test
     public void testCanAliasArray() {
         final Object object = new boolean[]{true, false};
         xstream.alias("boa", boolean[].class);
@@ -219,6 +235,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(object, xml);
     }
 
+    @Test
     public void testCanAliasArrayInMultiDimension() {
         final Object object = new boolean[][]{{true, false}};
         xstream.alias("boa", boolean[].class);
@@ -244,6 +261,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         final String attrC = "testC";
     }
 
+    @Test
     public void testCanAliasInheritedFields() {
         xstream.alias("test", TypeC.class);
         xstream.aliasField("a", TypeA.class, "attrA");
@@ -259,6 +277,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(object, xml);
     }
 
+    @Test
     public void testCanDeserializeAliasedInheritedFieldsToSameName() {
         xstream.alias("test", TypeC.class);
         xstream.alias("A", TypeA.class);
@@ -277,6 +296,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         // assertBothWays(object, xml);
     }
 
+    @Test
     public void testCanOverwriteInheritedAlias() {
         xstream.alias("test", TypeC.class);
         xstream.aliasField("a", TypeA.class, "attrA");
@@ -288,6 +308,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(object, xml);
     }
 
+    @Test
     public void testCanAliasArrayElements() {
         final Object[] software = new Object[]{new Software("walness", "xstream")};
 
@@ -306,6 +327,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(software, xml);
     }
 
+    @Test
     public void testCanAliasCompletePackage() {
         final Software software = new Software("walness", "xstream");
         xstream.aliasPackage("org.codehaus", "com.thoughtworks.acceptance.objects");
@@ -319,6 +341,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(software, xml);
     }
 
+    @Test
     public void testCanAliasSubPackage() {
         final Software software = new Software("walness", "xstream");
         xstream.aliasPackage("org.codehaus", "com.thoughtworks");
@@ -332,6 +355,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(software, xml);
     }
 
+    @Test
     public void testToDefaultPackage() {
         final Software software = new Software("walness", "xstream");
         xstream.aliasPackage("", "com.thoughtworks.acceptance.objects");
@@ -345,6 +369,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(software, xml);
     }
 
+    @Test
     public void testForLongerPackageNameTakesPrecedence() {
         final WithList<Object> withList = new WithList<>();
         withList.things.add(new Software("walness", "xstream"));
@@ -369,6 +394,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         assertBothWays(withList, xml);
     }
 
+    @Test
     public void testClassTakesPrecedenceOfPackage() {
         final WithList<Software> withList = new WithList<>();
         withList.things.add(new Software("walness", "xstream"));
@@ -393,6 +419,7 @@ public class AliasTest extends AbstractAcceptanceTest {
     private void takingDoubles(final Double d1, final double d2) {
     }
 
+    @Test
     public void testCanCreateAliasingJavaTypeConverter() throws NoSuchFieldException, NoSuchMethodException {
         final Mapper mapper = new MapperWrapper(xstream.getMapper().lookupMapperOfType(ArrayMapper.class)) {
             @Override
@@ -474,6 +501,7 @@ public class AliasTest extends AbstractAcceptanceTest {
         Protocol udp;
     }
 
+    @Test
     public void testErasesSystemAttribute() {
         xstream.alias("protocols", Protocols.class);
         xstream.aliasSystemAttribute(null, "class");
@@ -495,6 +523,6 @@ public class AliasTest extends AbstractAcceptanceTest {
             + "    <id>udp</id>\n"
             + "  </udp>\n"
             + "</protocols>";
-        assertEquals(expected, xstream.toXML(exceptions));
+        assertThat(xstream.toXML(exceptions)).isEqualTo(expected);
     }
 }

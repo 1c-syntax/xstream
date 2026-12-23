@@ -18,6 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
@@ -53,6 +56,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("my-map", MyMap.class);
@@ -68,6 +72,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         xstream.processAnnotations(ContainsCollection.class);
     }
 
+    @Test
     public void testAnnotationForConvertersWithParameters() {
         final MyMap value = new MyMap();
         value.put("key1", "value1");
@@ -106,6 +111,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
     /**
      * Tests a class-level XStreamConverter annotation subclassed from BigDecimal
      */
+    @Test
     public void testCanUseCurrentTypeAsParameter() {
         final Decimal value = new Decimal("5.5");
         final String expected = "<decimal>5.5</decimal>";
@@ -117,6 +123,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
      * Tests three field-level XStreamConverter annotations for different types, which guarantees the internal
      * converterCache on AnnotationMapper is functioning properly.
      */
+    @Test
     public void testSameConverterWithDifferentType() {
         final Type value = new Type(new Decimal("1.5"), Boolean.TRUE);
         final String expected = ""
@@ -138,6 +145,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testDerivedTypeWithParent() {
         final Type value = new Type(new Decimal("1.5"), Boolean.TRUE);
         final String expected = ""
@@ -166,6 +174,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testConverterRequiringNull() {
         final Type value = new DerivedType(new Decimal("1.5"), Boolean.TRUE, DerivedType.E.FOO);
         final String expected = "<dtype boolean='true' agreement='yes' enum='FOO'>1.5</dtype>".replace('\'', '"');
@@ -180,6 +189,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testConverterWithSecondTypeParameter() {
         final Type value = new DerivedType(new Decimal("1.5"), Boolean.TRUE, DerivedType.E.FOO);
         final String expected = "<dtype boolean='true' agreement='yes' enum='FOO'>1.5</dtype>".replace('\'', '"');
@@ -202,6 +212,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testConverterWithAllAttributes() {
         final Type value = new DerivedType2(new Decimal("1.5"), Boolean.TRUE, DerivedType2.E.FOO);
         final String expected = "<dtype2 decimal='1.5' boolean='true' agreement='yes' enum='FOO'/>".replace('\'', '"');
@@ -224,6 +235,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotatedJavaBeanConverter() {
         final SimpleBean value = new SimpleBean();
         value.setName("joe");
@@ -249,6 +261,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotatedNamedMapConverter() {
         final Map<ContainsMap.E, String> map = new MyEnumMap();
         map.put(ContainsMap.E.FOO, "foo");
@@ -282,6 +295,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotatedNamedMapConverterWithMultipleSameArguments() {
         xstream.addDefaultImplementation(LinkedHashMap.class, Map.class);
 
@@ -318,6 +332,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         private static final long serialVersionUID = 201309L;
     }
 
+    @Test
     public void testAnnotatedNamedCollectionConverter() {
         final List<String> names = new ArrayList<>(Arrays.asList("joe", "joerg", "mauro"));
         final ContainsCollection container = new ContainsCollection(names);
@@ -344,6 +359,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnnotatedConverterFromBaseClass() {
         xstream.processAnnotations(DerivedBase.class);
 
@@ -356,6 +372,7 @@ public class ParametrizedConverterTest extends AbstractAcceptanceTest {
         assertBothWays(list, expected);
     }
 
+    @Test
     public void testAutoDetectedAnnotatedConverterFromBaseClass() {
         xstream.autodetectAnnotations(true);
 

@@ -16,22 +16,27 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class ThreadSafeSimpleDateFormatTest extends TestCase {
+public class ThreadSafeSimpleDateFormatTest {
 
+    @Test
     public void testDateFormatting() throws ParseException {
         final ThreadSafeSimpleDateFormat format = new ThreadSafeSimpleDateFormat("yyyy-MM-dd HH:mm:ss,S z", TimeZone
             .getTimeZone("UTC"), 2, 4, false);
         final Date now = new Date();
         final String formatted = format.format(now);
-        assertEquals(now, format.parse(formatted));
+        assertThat(format.parse(formatted)).isEqualTo(now);
     }
 
+    @Test
     public void testConcurrentDateFormatting() throws InterruptedException {
 
         final ThreadSafeSimpleDateFormat format = new ThreadSafeSimpleDateFormat("yyyy-MM-dd HH:mm:ss,S z", TimeZone
@@ -39,7 +44,8 @@ public class ThreadSafeSimpleDateFormatTest extends TestCase {
         final Date now = new Date();
 
         final Map<Throwable, String> exceptions = new HashMap<Throwable, String>();
-        final ThreadGroup tg = new ThreadGroup(getName()) {
+        // getName() was TestCase#getName (the running test method name); the test class is not a TestCase anymore.
+        final ThreadGroup tg = new ThreadGroup("testConcurrentDateFormatting") {
             @Override
             public void uncaughtException(final Thread t, final Throwable e) {
                 exceptions.put(e, t.getName());
@@ -64,7 +70,7 @@ public class ThreadSafeSimpleDateFormatTest extends TestCase {
                         while (i < 1000 && !interrupted()) {
                             final String formatted = format.format(now);
                             Thread.yield();
-                            assertEquals(now, format.parse(formatted));
+                            assertThat(format.parse(formatted)).isEqualTo(now);
                             ++i;
                         }
                     } catch (final InterruptedException e) {
@@ -104,8 +110,8 @@ public class ThreadSafeSimpleDateFormatTest extends TestCase {
             }
         }
 
-        assertEquals("Exceptions have been thrown: " + exceptions, 0, exceptions.size());
-        assertTrue("Each thread should have made at least 1 conversion", counter[0] >= threads.length);
+        assertThat(exceptions.size()).as("Exceptions have been thrown: " + exceptions).isEqualTo(0);
+        assertThat(counter[0] >= threads.length).as("Each thread should have made at least 1 conversion").isTrue();
     }
 
 }

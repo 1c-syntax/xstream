@@ -16,9 +16,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.thoughtworks.acceptance.objects.OpenSourceSoftware;
 import com.thoughtworks.acceptance.objects.SampleLists;
@@ -33,12 +39,9 @@ import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.converters.extended.ToStringConverter;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
-import com.thoughtworks.xstream.io.json.JsonWriter.Format;
 
-import junit.framework.AssertionFailedError;
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 
 /**
@@ -46,13 +49,7 @@ import junit.framework.TestSuite;
  *
  * @author J&ouml;rg Schaible
  */
-public class JsonWriterFormatTest extends TestCase {
-
-    private final XStream xstream;
-    private final Object target;
-    private final int mode;
-    private final Format format;
-    private final String json;
+public class JsonWriterFormatTest {
 
     public static class YString extends Y {
         private static final long serialVersionUID = 201101L;
@@ -102,16 +99,11 @@ public class JsonWriterFormatTest extends TestCase {
         }
     }
 
-    public JsonWriterFormatTest(
-            final String name, final Object target, final String json, final int writerMode,
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("formatData")
+    void test(final String name, final Object target, final String json, final int writerMode,
             final JsonWriter.Format format) {
-        super(name);
-        this.target = target;
-        this.json = json;
-        mode = writerMode;
-        this.format = format;
-
-        xstream = new XStream();
+        final XStream xstream = new XStream();
         xstream.setMode(name.endsWith("+ID") ? XStream.ID_REFERENCES : XStream.NO_REFERENCES);
         xstream.alias("chseq", CharSequence.class);
         xstream.alias("oss", OpenSourceSoftware.class);
@@ -123,27 +115,25 @@ public class JsonWriterFormatTest extends TestCase {
         try {
             xstream.registerConverter(new ToStringConverter(YString.class));
         } catch (final NoSuchMethodException e) {
-            throw new AssertionFailedError(e.getMessage());
+            throw new AssertionError(e.getMessage());
         }
         xstream.registerConverter(new HandlerConverter());
+
+        assertThat(toJSON(xstream, target, writerMode, format)).isEqualTo(json);
     }
 
-    @Override
-    protected void runTest() throws Throwable {
-        assertEquals(json, toJSON(mode, format));
-    }
-
-    private String toJSON(final int mode, final JsonWriter.Format format) {
+    private String toJSON(final XStream xstream, final Object target, final int mode, final JsonWriter.Format format) {
         final StringWriter writer = new StringWriter(1024);
         try {
-            writeJSON(writer, mode, format);
+            writeJSON(writer, xstream, target, mode, format);
             return writer.toString();
         } finally {
             // System.out.println(writer.toString() + " ---> " + getName());
         }
     }
 
-    private void writeJSON(final Writer writer, final int mode, final JsonWriter.Format format) {
+    private void writeJSON(final Writer writer, final XStream xstream, final Object target, final int mode,
+            final JsonWriter.Format format) {
         @SuppressWarnings("resource")
         final JsonWriter jsonWriter = new JsonWriter(writer, mode, format, 0);
         try {
@@ -153,7 +143,7 @@ public class JsonWriterFormatTest extends TestCase {
         }
     }
 
-    public static Test suite() {
+    private static Stream<Arguments> formatData() {
         final Map<String, Integer> modes = new LinkedHashMap<String, Integer>();
         modes.put("optimized", Integer.valueOf(0));
         modes.put("noRoot", Integer.valueOf(AbstractJsonWriter.DROP_ROOT_MODE));
@@ -364,7 +354,7 @@ public class JsonWriterFormatTest extends TestCase {
         results.put("explicitCompactCustomConverter",
             "{'h': [\n  [],\n  [\n    {\n      'str': [\n        [],\n        [\n          'test'\n        ]\n      ]\n    },\n    {\n      'protocol': [\n        [],\n        [\n          {\n            'id': [\n              [],\n              [\n                'ldap'\n              ]\n            ]\n          }\n        ]\n      ]\n    },\n    {\n      'i': [\n        [],\n        [\n          42\n        ]\n      ]\n    }\n  ]\n]}");
 
-        final TestSuite suite = new TestSuite(JsonWriterFormatTest.class.getName());
+        final List<Arguments> invocations = new ArrayList<>();
         for (final Map.Entry<String, Integer> entryMode : modes.entrySet()) {
             final String modeName = entryMode.getKey();
             final int mode = entryMode.getValue().intValue();
@@ -377,11 +367,11 @@ public class JsonWriterFormatTest extends TestCase {
                     final String name = modeName + formatName + targetName;
                     final String result = results.get(name).replace('\'', '"');
 
-                    suite.addTest(new JsonWriterFormatTest(name, target, result, mode, format));
+                    invocations.add(arguments(name, target, result, mode, format));
                 }
             }
         }
 
-        return suite;
+        return invocations.stream();
     }
 }

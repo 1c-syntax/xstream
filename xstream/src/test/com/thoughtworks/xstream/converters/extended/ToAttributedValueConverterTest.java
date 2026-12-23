@@ -14,6 +14,9 @@ package com.thoughtworks.xstream.converters.extended;
 import java.io.StringReader;
 import java.io.StringWriter;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.OpenSourceSoftware;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.someobjects.X;
@@ -41,7 +44,8 @@ import com.thoughtworks.xstream.mapper.DefaultImplementationsMapper;
 import com.thoughtworks.xstream.mapper.DefaultMapper;
 import com.thoughtworks.xstream.mapper.Mapper;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -49,16 +53,14 @@ import junit.framework.TestCase;
  *
  * @author jos / last modified by $Author$
  */
-public class ToAttributedValueConverterTest extends TestCase {
+public class ToAttributedValueConverterTest {
     private HierarchicalStreamDriver driver;
     private DefaultConverterLookup converterLookup;
     private ReflectionProvider reflectionProvider;
     private Mapper mapper;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
-
         final ClassAliasingMapper classAliasingMapper = new ClassAliasingMapper(new DefaultMapper(
             new ClassLoaderReference(getClass().getClassLoader())));
         classAliasingMapper.addClassAlias("x", X.class);
@@ -79,6 +81,7 @@ public class ToAttributedValueConverterTest extends TestCase {
     /**
      * Tests conversion with field defined in converted class.
      */
+    @Test
     public void testWithValueInConvertedClass() {
         converterLookup.registerConverter(new ToAttributedValueConverter(Software.class, mapper, reflectionProvider,
             converterLookup, "name"), 0);
@@ -89,16 +92,17 @@ public class ToAttributedValueConverterTest extends TestCase {
         final CompactWriter compactWriter = new CompactWriter(writer);
         new TreeMarshaller(compactWriter, converterLookup, mapper).start(name, null);
         compactWriter.flush();
-        assertEquals("<software>XStream</software>", writer.toString());
+        assertThat(writer.toString()).isEqualTo("<software>XStream</software>");
 
         try (final HierarchicalStreamReader reader = driver.createReader(new StringReader(writer.toString()))) {
-            assertEquals(name, new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null));
+            assertThat(new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null)).isEqualTo(name);
         }
     }
 
     /**
      * Tests conversion with field defined in superclass.
      */
+    @Test
     public void testWithValueInSuperclass() {
         converterLookup.registerConverter(new ToAttributedValueConverter(OpenSourceSoftware.class, mapper,
             reflectionProvider, converterLookup, "name", Software.class), 0);
@@ -109,16 +113,17 @@ public class ToAttributedValueConverterTest extends TestCase {
             new TreeMarshaller(compactWriter, converterLookup, mapper).start(software, null);
             compactWriter.flush();
         }
-        assertEquals("<open-source vendor=\"Codehaus\" license=\"BSD\">XStream</open-source>", writer.toString());
+        assertThat(writer.toString()).isEqualTo("<open-source vendor=\"Codehaus\" license=\"BSD\">XStream</open-source>");
 
         try (final HierarchicalStreamReader reader = driver.createReader(new StringReader(writer.toString()))) {
-            assertEquals(software, new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null));
+            assertThat(new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null)).isEqualTo(software);
         }
     }
 
     /**
      * Tests conversion distinguishes between different types.
      */
+    @Test
     public void testWillDistinguishBetweenDifferentTypes() {
         converterLookup.registerConverter(new ToAttributedValueConverter(Software.class, mapper, reflectionProvider,
             converterLookup, "name"), 0);
@@ -132,23 +137,24 @@ public class ToAttributedValueConverterTest extends TestCase {
             new TreeMarshaller(prettyPrintWriter, converterLookup, mapper).start(software, null);
             prettyPrintWriter.flush();
         }
-        assertEquals(""
+        assertThat(writer.toString()).isEqualTo(""
             + "<software-array>\n"
             + "  <software vendor=\"Microsoft\">Windows</software>\n"
             + "  <open-source vendor=\"Codehaus\" name=\"XStream\">BSD</open-source>\n"
-            + "</software-array>", writer.toString());
+            + "</software-array>");
 
         try (final HierarchicalStreamReader reader = driver.createReader(new StringReader(writer.toString()))) {
             final Software[] array = (Software[])new TreeUnmarshaller(null, reader, converterLookup, mapper).start(
                 null);
-            assertEquals(software[0], array[0]);
-            assertEquals(software[1], array[1]);
+            assertThat(array[0]).isEqualTo(software[0]);
+            assertThat(array[1]).isEqualTo(software[1]);
         }
     }
 
     /**
      * Tests conversion with null in field value.
      */
+    @Test
     public void testWithNullValueDeserializedAsEmptyString() {
         converterLookup.registerConverter(new ToAttributedValueConverter(Software.class, mapper, reflectionProvider,
             converterLookup, "name"), 0);
@@ -159,16 +165,18 @@ public class ToAttributedValueConverterTest extends TestCase {
             new TreeMarshaller(compactWriter, converterLookup, mapper).start(software, null);
             compactWriter.flush();
         }
-        assertEquals("<software/>", writer.toString());
+        assertThat(writer.toString()).isEqualTo("<software/>");
 
         try (final HierarchicalStreamReader reader = driver.createReader(new StringReader(writer.toString()))) {
-            assertEquals("", ((Software)new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null)).name);
+            assertThat(((Software)new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null)).name)
+                .isEqualTo("");
         }
     }
 
     /**
      * Tests conversion with null in field value.
      */
+    @Test
     public void testWithoutValueField() {
         converterLookup.registerConverter(new ToAttributedValueConverter(Software.class, mapper, reflectionProvider,
             converterLookup, null), 0);
@@ -179,16 +187,17 @@ public class ToAttributedValueConverterTest extends TestCase {
             new TreeMarshaller(compactWriter, converterLookup, mapper).start(software, null);
             compactWriter.flush();
         }
-        assertEquals("<software vendor=\"Codehaus\" name=\"XStream\"/>", writer.toString());
+        assertThat(writer.toString()).isEqualTo("<software vendor=\"Codehaus\" name=\"XStream\"/>");
 
         try (final HierarchicalStreamReader reader = driver.createReader(new StringReader(writer.toString()))) {
-            assertEquals(software, new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null));
+            assertThat(new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null)).isEqualTo(software);
         }
     }
 
     /**
      * Tests conversion with complex value field.
      */
+    @Test
     public void testWithComplexValueField() {
         converterLookup.registerConverter(new ToAttributedValueConverter(X.class, mapper, reflectionProvider,
             converterLookup, "innerObj"), 0);
@@ -202,13 +211,14 @@ public class ToAttributedValueConverterTest extends TestCase {
             new TreeMarshaller(compactWriter, converterLookup, mapper).start(x, null);
             compactWriter.flush();
         }
-        assertEquals("<x aStr=\"xXx\" anInt=\"42\"><yField>inner</yField></x>", writer.toString());
+        assertThat(writer.toString()).isEqualTo("<x aStr=\"xXx\" anInt=\"42\"><yField>inner</yField></x>");
 
         try (final HierarchicalStreamReader reader = driver.createReader(new StringReader(writer.toString()))) {
-            assertEquals(x, new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null));
+            assertThat(new TreeUnmarshaller(null, reader, converterLookup, mapper).start(null)).isEqualTo(x);
         }
     }
 
+    @Test
     public void testFailsWhenFieldCannotBeWrittenAsAttribute() {
         converterLookup.registerConverter(new ToAttributedValueConverter(X.class, mapper, reflectionProvider,
             converterLookup, "aStr"), 0);
@@ -222,7 +232,7 @@ public class ToAttributedValueConverterTest extends TestCase {
             new TreeMarshaller(compactWriter, converterLookup, mapper).start(x, null);
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertTrue(e.getMessage().contains("innerObj"));
+            assertThat(e.getMessage().contains("innerObj")).isTrue();
         }
     }
 }

@@ -17,6 +17,10 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.Callable;
 
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 /**
  * @author J&ouml;rg Schaible
@@ -36,6 +40,7 @@ public class LambdaTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testLambdaExpression() {
         final LambdaKeeper keeper = new LambdaKeeper();
         keeper.keep((Callable<String>)() -> "result");
@@ -44,10 +49,11 @@ public class LambdaTest extends AbstractAcceptanceTest {
         xstream.alias("keeper", LambdaKeeper.class);
         xstream.allowTypes(SerializedLambda.class);
 
-        assertEquals(expected, xstream.toXML(keeper));
+        assertThat(xstream.toXML(keeper)).isEqualTo(expected);
         assertBothWays(xstream.fromXML(expected), "<keeper/>");
     }
 
+    @Test
     public void testSerializableLambdaExpression() {
         final LambdaKeeper keeper = new LambdaKeeper();
         keeper.keep((Callable<String> & Serializable)() -> "result");
@@ -77,6 +83,7 @@ public class LambdaTest extends AbstractAcceptanceTest {
         // assertNotNull(resultRoot);
     }
 
+    @Test
     public void testReferencedLambdaExpression() {
         final LambdaKeeper keeper = new LambdaKeeper();
         keeper.keep((Callable<String> & Serializable)() -> "result");
@@ -116,6 +123,7 @@ public class LambdaTest extends AbstractAcceptanceTest {
 
     public interface SerializableCallable<T> extends X, Serializable, Callable<T> {}
 
+    @Test
     public void testLambdaArray() {
         @SuppressWarnings("unchecked")
         final Object[] lambdas = {
@@ -162,10 +170,10 @@ public class LambdaTest extends AbstractAcceptanceTest {
             // capturing lambdas; javac 11..14 emitted REF_invokeSpecial (7).
             + "    <implMethodKind>5</implMethodKind>\n"
             + "    <instantiatedMethodType>()V</instantiatedMethodType>\n"
+            // before the JUnit 5 migration the captured test instance serialized the
+            // inherited JUnit 3 TestCase field fName; that node disappeared with it
             + "    <capturedArgs>\n"
-            + "      <com.thoughtworks.acceptance.LambdaTest>\n"
-            + "        <fName>testLambdaArray</fName>\n"
-            + "      </com.thoughtworks.acceptance.LambdaTest>\n"
+            + "      <com.thoughtworks.acceptance.LambdaTest/>\n"
             + "    </capturedArgs>\n"
             + "  </runnable>\n"
             + "  <callable resolves-to=\"serialized-lambda\">\n"
@@ -193,11 +201,11 @@ public class LambdaTest extends AbstractAcceptanceTest {
 
     private void assertBothWaysNormalized(final Object original, final String expected) {
         String resultXml = toXML(original);
-        assertEquals(normalizeLambda(expected), normalizeLambda(resultXml));
+        assertThat(normalizeLambda(resultXml)).isEqualTo(normalizeLambda(expected));
 
         final Object resultRoot = xstream.fromXML(resultXml);
         resultXml = toXML(resultRoot);
-        assertEquals(normalizeLambda(expected), normalizeLambda(resultXml));
+        assertThat(normalizeLambda(resultXml)).isEqualTo(normalizeLambda(expected));
     }
 
     private String normalizeLambda(final String xml) {
@@ -205,6 +213,7 @@ public class LambdaTest extends AbstractAcceptanceTest {
         return xml.replaceAll(">lambda\\$[^<]+<", ">lambda\\$0<");
     }
 
+    @Test
     public void testTreeSetWithLambda() {
         final Set<String> set = new TreeSet<String>(Comparator.<String>comparingInt(s -> -s.length()));
         set.add("L");
@@ -234,5 +243,15 @@ public class LambdaTest extends AbstractAcceptanceTest {
         xstream.allowTypes(SerializedLambda.class);
         
         assertBothWaysNormalized(set, expected);
+    }
+
+    /**
+     * Local replacement for the JUnit 3 {@code TestCase.run()} method, which used to be
+     * inherited via {@code AbstractAcceptanceTest} before the migration. The
+     * capturing lambdas in {@link #testLambdaArray()} need an instance-method call to
+     * capture {@code this}; the body is never executed by the test.
+     */
+    private void run() {
+        // no-op
     }
 }

@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.acceptance.someobjects.WithList;
@@ -26,6 +28,8 @@ import com.thoughtworks.xstream.mapper.CannotResolveClassException;
 import com.thoughtworks.xstream.mapper.DefaultMapper;
 import com.thoughtworks.xstream.mapper.Mapper;
 import com.thoughtworks.xstream.mapper.MapperWrapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class CustomMapperTest extends AbstractAcceptanceTest {
@@ -83,6 +87,7 @@ public class CustomMapperTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testUserDefinedMappingCanAlterFieldName() {
         xstream = new XStream() {
             @Override
@@ -115,6 +120,7 @@ public class CustomMapperTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testStripsPackagesUponDeserialization() {
         // obviously this isn't deserializable!
         xstream = new XStream() {
@@ -131,9 +137,10 @@ public class CustomMapperTest extends AbstractAcceptanceTest {
             + "  <vendor>ms</vendor>\n"
             + "  <name>word</name>\n"
             + "</Software>";
-        assertEquals(expectedXml, xstream.toXML(new Software("ms", "word")));
+        assertThat(xstream.toXML(new Software("ms", "word"))).isEqualTo(expectedXml);
     }
 
+    @Test
     public void testOwnMapperChainCanBeRegistered() {
         final ClassLoaderReference classLoaderReference = new ClassLoaderReference(getClass().getClassLoader());
         final Mapper mapper = new DefaultMapper(classLoaderReference);
@@ -144,9 +151,10 @@ public class CustomMapperTest extends AbstractAcceptanceTest {
             + "  <vendor>ms</vendor>\n"
             + "  <name>word</name>\n"
             + "</com.thoughtworks.acceptance.objects.Software>";
-        assertEquals(expected, xstream.toXML(new Software("ms", "word")));
+        assertThat(xstream.toXML(new Software("ms", "word"))).isEqualTo(expected);
     }
 
+    @Test
     public void testCanBeUsedToOmitUnexpectedElements() {
         final String expectedXml = ""
             + "<software>\n"
@@ -174,10 +182,11 @@ public class CustomMapperTest extends AbstractAcceptanceTest {
         xstream.alias("software", Software.class);
 
         final Software out = xstream.fromXML(expectedXml);
-        assertEquals("Joe", out.vendor);
-        assertEquals("XStream", out.name);
+        assertThat(out.vendor).isEqualTo("Joe");
+        assertThat(out.name).isEqualTo("XStream");
     }
 
+    @Test
     public void testInjectingReplacements() {
         final XStream xstream = new XStream() {
 
@@ -213,7 +222,7 @@ public class CustomMapperTest extends AbstractAcceptanceTest {
             + "    <cocoo>2</cocoo>\n"
             + "  </things>\n"
             + "</wl>");
-        assertEquals(new ArrayList<>(Arrays.asList(new Integer[]{Integer.valueOf(1), Integer.valueOf(2)})), wl.things);
-        assertTrue(wl.things instanceof LinkedList);
+        assertThat(wl.things).isEqualTo(new ArrayList<>(Arrays.asList(new Integer[]{Integer.valueOf(1), Integer.valueOf(2)})));
+        assertThat(wl.things instanceof LinkedList).isTrue();
     }
 }

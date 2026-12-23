@@ -10,27 +10,30 @@
  */
 package com.thoughtworks.xstream.converters.extended;
 
-import com.thoughtworks.xstream.converters.SingleValueConverter;
-
-import junit.framework.TestCase;
-
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.Duration;
+
+import org.junit.jupiter.api.Test;
+
+import com.thoughtworks.xstream.converters.SingleValueConverter;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author John Kristian
  */
-public class DurationConverterTest extends TestCase {
+public class DurationConverterTest {
     private static final String[] STRINGS = {"-P1Y2M3DT4H5M6.7S", "P1Y", "PT1H2M"};
 
+    @Test
     public void testConversion() throws Exception {
         final SingleValueConverter converter = new DurationConverter();
         DatatypeFactory factory = DatatypeFactory.newInstance();
 	for (String s : STRINGS) {
 	    Duration o = factory.newDuration(s);
-	    assertEquals(s, converter.toString(o));
-	    assertEquals(o, converter.fromString(s));
+	    assertThat(converter.toString(o)).isEqualTo(s);
+	    assertThat(converter.fromString(s)).isEqualTo(o);
 	}
     }
 

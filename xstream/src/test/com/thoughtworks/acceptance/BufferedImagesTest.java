@@ -19,23 +19,17 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
-import junit.framework.TestSuite;
-
 
 /**
  * Tests with buffered images. Note, these tests are deactivated by default. They normally work at first sight, but they
  * are highly dangerous, since some of the serialized objects contain member variables that reference native memory.
  * Typical result is a JVM crash somewhat later because of double freed memory.
  *
+ * Deactivated: not annotated with @Test on purpose; see class javadoc (native-memory JVM crash risk).
+ *
  * @author J&ouml;rg Schaible
  */
 public class BufferedImagesTest extends AbstractAcceptanceTest {
-
-    public static TestSuite suite() {
-        final TestSuite suite = new TestSuite("BufferedImagesSuite");
-        // suite.addTestSuite(BufferedImagesTest.class);
-        return suite;
-    }
 
     public void testInBWCanBeMarshalled() throws IOException {
         final BufferedImage image = new BufferedImage(3, 3, BufferedImage.TYPE_BYTE_BINARY);

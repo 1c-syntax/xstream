@@ -13,31 +13,35 @@ package com.thoughtworks.xstream.converters.enums;
 
 import java.util.EnumSet;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class EnumSetConverterTest extends TestCase {
+public class EnumSetConverterTest {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
     }
 
+    @Test
     public void testPutsEnumsInCompactCommaSeparatedString() {
         xstream.alias("simple", SimpleEnum.class);
         final EnumSet<SimpleEnum> set = EnumSet.of(SimpleEnum.GREEN, SimpleEnum.BLUE);
 
         final String expectedXml = "<enum-set enum-type=\"simple\">GREEN,BLUE</enum-set>";
 
-        assertEquals(expectedXml, xstream.toXML(set));
-        assertEquals(set, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(set)).isEqualTo(expectedXml);
+        assertThat(xstream.<EnumSet<SimpleEnum>>fromXML(expectedXml)).isEqualTo(set);
     }
 
+    @Test
     public void testSupportsJumboEnumSetsForMoreThan64Elements() {
         xstream.alias("big", BigEnum.class);
         final EnumSet<BigEnum> jumboSet = EnumSet.allOf(BigEnum.class);
@@ -48,28 +52,30 @@ public class EnumSetConverterTest extends TestCase {
             + "A3,B3,C3,D3,E3,F3,G3,H3,I3,J3,K3,L3,M3,N3,O3,P3,Q3,R3,S3,T3,U3,V3,W3,X3,Y3,Z3"
             + "</enum-set>";
 
-        assertEquals(expectedXml, xstream.toXML(jumboSet));
-        assertEquals(jumboSet, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(jumboSet)).isEqualTo(expectedXml);
+        assertThat(xstream.<EnumSet<BigEnum>>fromXML(expectedXml)).isEqualTo(jumboSet);
     }
 
+    @Test
     public void testSupportsPolymorphicEnums() {
         xstream.alias("poly", PolymorphicEnum.class);
         final EnumSet<PolymorphicEnum> set = EnumSet.allOf(PolymorphicEnum.class);
 
         final String expectedXml = "<enum-set enum-type=\"poly\">A,B,C</enum-set>";
 
-        assertEquals(expectedXml, xstream.toXML(set));
-        assertEquals(set, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(set)).isEqualTo(expectedXml);
+        assertThat(xstream.<EnumSet<PolymorphicEnum>>fromXML(expectedXml)).isEqualTo(set);
     }
 
+    @Test
     public void testEmptyEnumSet() {
         xstream.alias("simple", SimpleEnum.class);
         final EnumSet<SimpleEnum> set = EnumSet.noneOf(SimpleEnum.class);
 
         final String expectedXml = "<enum-set enum-type=\"simple\"></enum-set>";
 
-        assertEquals(expectedXml, xstream.toXML(set));
-        assertEquals(set, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(set)).isEqualTo(expectedXml);
+        assertThat(xstream.<EnumSet<SimpleEnum>>fromXML(expectedXml)).isEqualTo(set);
     }
 
 }

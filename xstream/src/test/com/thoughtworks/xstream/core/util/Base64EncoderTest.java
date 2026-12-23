@@ -11,20 +11,26 @@
  */
 package com.thoughtworks.xstream.core.util;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class Base64EncoderTest extends AbstractAcceptanceTest {
 
     private Base64Encoder encoder = new Base64Encoder(true);
 
+    @Test
     public void testEncodesEntireByteArrayAsString() {
         final byte input[] = "hello world".getBytes();
         final String expected = "aGVsbG8gd29ybGQ=";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testWrapsLinesAt76Chars() {
         final byte input[] =
                 ("hello world. hello world. hello world. hello world. hello world. hello world. hello world. "
@@ -34,17 +40,19 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
             + "IHdvcmxkLiBoZWxsbyB3b3JsZC4gaGVsbG8gd29ybGQuIGhlbGxvIHdvcmxkLiBoZWxsbyB3b3Js\n"
             + "ZC4gaGVsbG8gd29ybGQuIGhlbGxvIHdvcmxkLiBoZWxsbyB3b3JsZC4gaGVsbG8gd29ybGQuIGhl\n"
             + "bGxvIHdvcmxkLiA=";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testExactly76Chars() {
         final byte input[] = "hello world. hello world. hello world. hello world. hello".getBytes();
         final String expected = "aGVsbG8gd29ybGQuIGhlbGxvIHdvcmxkLiBoZWxsbyB3b3JsZC4gaGVsbG8gd29ybGQuIGhlbGxv";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testModeWithoutLineWraps() {
         final byte input[] =
                 "hello world. hello world. hello world. hello world. hello world. hello world. hello world. "
@@ -52,10 +60,11 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
         final String expected = "aGVsbG8gd29ybGQuIGhlbGxvIHdvcmxkLiBoZWxsbyB3b3JsZC4gaGVsbG8gd29ybGQuIGhlbGxv"
             + "IHdvcmxkLiBoZWxsbyB3b3JsZC4gaGVsbG8gd29ybGQuIA==";
         encoder = new Base64Encoder(false);
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testDecodesLinesWithLF() {
         final byte data[] =
                 "hello world. hello world. hello world. hello world. hello world. hello world. hello world. "
@@ -66,6 +75,7 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
         assertByteArrayEquals(data, encoder.decode(input));
     }
 
+    @Test
     public void testDecodesLinesWithCRLF() {
         final byte data[] =
                 "hello world. hello world. hello world. hello world. hello world. hello world. hello world. "
@@ -76,6 +86,7 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
         assertByteArrayEquals(data, encoder.decode(input));
     }
 
+    @Test
     public void testDecodesUnwrappedLines() {
         final byte data[] =
                 "hello world. hello world. hello world. hello world. hello world. hello world. hello world. "
@@ -86,33 +97,38 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
         assertByteArrayEquals(data, encoder.decode(input));
     }
 
+    @Test
     public void testDecodesShortLines() {
         final byte data[] = "hello world".getBytes();
         final String input = "aGVs\nbG8g\nd29y\nbGQ=";
         assertByteArrayEquals(data, encoder.decode(input));
     }
 
+    @Test
     public void testPadsSingleMissingByteWhenNotMultipleOfThree() {
         final byte input[] = {1, 2, 3, 4, 5};
         final String expected = "AQIDBAU=";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testPadsDoubleMissingByteWhenNotMultipleOfThree() {
         final byte input[] = {1, 2, 3, 4};
         final String expected = "AQIDBA==";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testDoesNotPadWhenMultipleOfThree() {
         final byte input[] = {1, 2, 3, 4, 5, 6};
         final String expected = "AQIDBAUG";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testHandlesAllPositiveBytes() {
         final byte input[] = new byte[127];
         for (int i = 0; i < 126; i++) {
@@ -121,10 +137,11 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
         final String expected = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5\n"
             + "Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFy\n"
             + "c3R1dnd4eXp7fH1+AA==";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testHandlesAllNegativeBytes() {
         final byte input[] = new byte[128];
         for (int i = 0; i < 127; i++) {
@@ -133,45 +150,51 @@ public class Base64EncoderTest extends AbstractAcceptanceTest {
         final String expected = "//79/Pv6+fj39vX08/Lx8O/u7ezr6uno5+bl5OPi4eDf3t3c29rZ2NfW1dTT0tHQz87NzMvKycjH\n"
             + "xsXEw8LBwL++vby7urm4t7a1tLOysbCvrq2sq6qpqKempaSjoqGgn56dnJuamZiXlpWUk5KRkI+O\n"
             + "jYyLiomIh4aFhIOCgQA=";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testHandlesZeroByte() {
         final byte input[] = {0, 0, 0, 0};
         final String expected = "AAAAAA==";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testProducesEmptyStringWhenNoBytesGiven() {
         final byte input[] = new byte[0];
         final String expected = "";
-        assertEquals(expected, encoder.encode(input));
+        assertThat(encoder.encode(input)).isEqualTo(expected);
         assertByteArrayEquals(input, encoder.decode(expected));
     }
 
+    @Test
     public void testInitializeStringBufferWithExpectedSizeUsing6BytesInput() throws Exception {
         final byte input[] = {1, 2, 3, 4, 5, 6};
-        assertEquals(encoder.encode(input).length(), encoder.computeResultingStringSize(input));
+        assertThat(encoder.computeResultingStringSize(input)).isEqualTo(encoder.encode(input).length());
     }
 
+    @Test
     public void testInitializeStringBufferWithExpectedSizeUsing1BytesInput() throws Exception {
         final byte input[] = {1};
-        assertEquals(encoder.encode(input).length(), encoder.computeResultingStringSize(input));
+        assertThat(encoder.computeResultingStringSize(input)).isEqualTo(encoder.encode(input).length());
     }
 
+    @Test
     public void testInitializeStringBufferWithExpectedSizeUsing4BytesInput() throws Exception {
         final byte input[] = {1, 2, 3, 4};
-        assertEquals(encoder.encode(input).length(), encoder.computeResultingStringSize(input));
+        assertThat(encoder.computeResultingStringSize(input)).isEqualTo(encoder.encode(input).length());
     }
 
+    @Test
     public void testInitializeStringBufferWithExpectedSizeUsing140BytesInput() throws Exception {
         final byte input[] = new byte[140];
         for (int i = 0; i < 139; i++) {
             input[i] = (byte)(i + 1);
         }
-        assertEquals(encoder.encode(input).length(), encoder.computeResultingStringSize(input));
+        assertThat(encoder.computeResultingStringSize(input)).isEqualTo(encoder.encode(input).length());
     }
 
 }

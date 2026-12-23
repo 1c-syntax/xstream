@@ -16,8 +16,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.someobjects.WithNamedList;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -25,6 +30,7 @@ import com.thoughtworks.acceptance.someobjects.WithNamedList;
  */
 public class ConcurrencyTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testConcurrentXStreaming() throws InterruptedException {
         xstream.alias("thing", WithNamedList.class);
         xstream.addImplicitCollection(WithNamedList.class, "things");
@@ -40,7 +46,9 @@ public class ConcurrencyTest extends AbstractAcceptanceTest {
         }
 
         final Map<Throwable, String> exceptions = new HashMap<>();
-        final ThreadGroup tg = new ThreadGroup(getName()) {
+        // junit 3's TestCase.getName() used to supply the test name here; the group name
+        // is informational only (threads are named explicitly and never serialized)
+        final ThreadGroup tg = new ThreadGroup(ConcurrencyTest.class.getSimpleName()) {
             @Override
             public void uncaughtException(final Thread t, final Throwable e) {
                 exceptions.put(e, t.getName());
@@ -103,7 +111,7 @@ public class ConcurrencyTest extends AbstractAcceptanceTest {
             }
         }
 
-        assertEquals("Exceptions has been thrown: " + exceptions, 0, exceptions.size());
-        assertTrue("Each thread should have made at least 1 conversion", counter[0] >= threads.length);
+        assertThat(exceptions.size()).as("Exceptions has been thrown: " + exceptions).isEqualTo(0);
+        assertThat(counter[0] >= threads.length).as("Each thread should have made at least 1 conversion").isTrue();
     }
 }

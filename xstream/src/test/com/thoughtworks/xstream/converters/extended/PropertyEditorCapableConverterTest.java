@@ -14,16 +14,19 @@ import java.beans.PropertyEditorSupport;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.xstream.converters.SingleValueConverter;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class PropertyEditorCapableConverterTest extends TestCase {
+public class PropertyEditorCapableConverterTest {
 
     public static class SoftwarePropertyEditor extends PropertyEditorSupport {
 
@@ -41,21 +44,24 @@ public class PropertyEditorCapableConverterTest extends TestCase {
 
     }
 
+    @Test
     public void testCanBeUsedForCustomTypes() {
         final Software software = new Software("Joe Walnes", "XStream");
         final SingleValueConverter converter = new PropertyEditorCapableConverter(SoftwarePropertyEditor.class,
             Software.class);
-        assertTrue(converter.canConvert(Software.class));
-        assertEquals("Joe Walnes:XStream", converter.toString(software));
-        assertEquals(software, converter.fromString("Joe Walnes:XStream"));
+        assertThat(converter.canConvert(Software.class)).isTrue();
+        assertThat(converter.toString(software)).isEqualTo("Joe Walnes:XStream");
+        assertThat(converter.fromString("Joe Walnes:XStream")).isEqualTo(software);
     }
 
+    @Test
     public void testConcurrentConversion() throws InterruptedException {
         final SingleValueConverter converter = new PropertyEditorCapableConverter(SoftwarePropertyEditor.class,
             Software.class);
 
         final Map<Throwable, String> exceptions = new HashMap<Throwable, String>();
-        final ThreadGroup tg = new ThreadGroup(getName()) {
+        // JUnit3's getName() is unavailable; the group name is not asserted
+        final ThreadGroup tg = new ThreadGroup("testConcurrentConversion") {
             @Override
             public void uncaughtException(final Thread t, final Throwable e) {
                 exceptions.put(e, t.getName());
@@ -84,7 +90,7 @@ public class PropertyEditorCapableConverterTest extends TestCase {
                         while (i < 1000 && !interrupted()) {
                             final String formatted = converter.toString(software);
                             Thread.yield();
-                            assertEquals(software, converter.fromString(formatted));
+                            assertThat(converter.fromString(formatted)).isEqualTo(software);
                             ++i;
                         }
                     } catch (final InterruptedException e) {
@@ -122,8 +128,8 @@ public class PropertyEditorCapableConverterTest extends TestCase {
             }
         }
 
-        assertEquals("Exceptions have been thrown: " + exceptions, 0, exceptions.size());
-        assertTrue("Each thread should have made at least 1 conversion", counter[0] >= threads.length);
+        assertThat(exceptions.size()).as("Exceptions have been thrown: " + exceptions).isEqualTo(0);
+        assertThat(counter[0] >= threads.length).as("Each thread should have made at least 1 conversion").isTrue();
     }
 
 }

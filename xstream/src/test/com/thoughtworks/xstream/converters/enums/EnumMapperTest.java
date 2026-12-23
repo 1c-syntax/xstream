@@ -13,22 +13,24 @@ package com.thoughtworks.xstream.converters.enums;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class EnumMapperTest extends TestCase {
+public class EnumMapperTest {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
         xstream.alias("simple", SimpleEnum.class);
         xstream.alias("polymorphic", PolymorphicEnum.class);
@@ -39,6 +41,7 @@ public class EnumMapperTest extends TestCase {
         Fruit fruit;
     }
 
+    @Test
     public void testSupportsDefaultImplementationToBeAnEnum() {
         xstream.alias("bowl", Bowl.class);
         xstream.addDefaultImplementation(PolymorphicEnum.class, Fruit.class);
@@ -48,9 +51,9 @@ public class EnumMapperTest extends TestCase {
             + "</bowl>";
         final Bowl in = new Bowl();
         in.fruit = PolymorphicEnum.B;
-        assertEquals(expectedXml, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
         final Bowl out = xstream.<Bowl>fromXML(expectedXml);
-        assertSame(out.fruit, PolymorphicEnum.B);
+        assertThat(PolymorphicEnum.B).isSameAs(out.fruit);
     }
 
     static class TypeWithEnums {
@@ -60,6 +63,7 @@ public class EnumMapperTest extends TestCase {
         BigEnum big;
     }
 
+    @Test
     public void testSupportsEnumAsAttribute() {
         xstream.alias("type", TypeWithEnums.class);
         xstream.useAttributeFor(PolymorphicEnum.class);
@@ -72,12 +76,13 @@ public class EnumMapperTest extends TestCase {
         in.poly = PolymorphicEnum.B;
         in.simple = SimpleEnum.GREEN;
         in.big = BigEnum.C3;
-        assertEquals(expectedXml, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
         final TypeWithEnums out = xstream.<TypeWithEnums>fromXML(expectedXml);
-        assertSame(out.poly, PolymorphicEnum.B);
-        assertSame(out.simple, SimpleEnum.GREEN);
+        assertThat(PolymorphicEnum.B).isSameAs(out.poly);
+        assertThat(SimpleEnum.GREEN).isSameAs(out.simple);
     }
 
+    @Test
     public void testEnumsAreImmutable() {
         final List<Enum<?>> in = new ArrayList<Enum<?>>();
         in.add(SimpleEnum.GREEN);
@@ -91,7 +96,7 @@ public class EnumMapperTest extends TestCase {
             + "  <polymorphic>A</polymorphic>\n"
             + "  <polymorphic>A</polymorphic>\n"
             + "</list>";
-        assertEquals(expectedXml, xstream.toXML(in));
-        assertEquals(in, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
+        assertThat(xstream.<List<Enum<?>>>fromXML(expectedXml)).isEqualTo(in);
     }
 }

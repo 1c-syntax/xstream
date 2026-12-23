@@ -10,6 +10,8 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.reflection.FieldDictionary;
 import com.thoughtworks.xstream.converters.reflection.PureJavaReflectionProvider;
@@ -18,6 +20,7 @@ import com.thoughtworks.xstream.converters.reflection.SortableFieldKeySorter;
 
 public class SortableFieldListTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testSortsFieldOrderWithArray() {
 
         final SortableFieldKeySorter sorter = new SortableFieldKeySorter();
@@ -33,6 +36,7 @@ public class SortableFieldListTest extends AbstractAcceptanceTest {
         assertBothWays(root, "<mommy>\n" + "  <b>bbb</b>\n" + "  <c>ccc</c>\n" + "  <a>aaa</a>\n" + "</mommy>");
     }
 
+    @Test
     public void testSortsFieldOrderWhileUsingInheritance() {
 
         final SortableFieldKeySorter sorter = new SortableFieldKeySorter();

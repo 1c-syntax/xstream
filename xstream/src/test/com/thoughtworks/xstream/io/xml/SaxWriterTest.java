@@ -29,20 +29,23 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
-import com.megginson.sax.DataWriter;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.someobjects.X;
 import com.thoughtworks.acceptance.someobjects.Y;
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /*
  * @author Laurent Bihanic
  * @author Joerg Schaible
  */
-public class SaxWriterTest extends TestCase {
+public class SaxWriterTest {
 
     private final static String IDENTITY_STYLESHEET = ""
         + "<xsl:stylesheet version=\"1.0\""
@@ -64,9 +67,8 @@ public class SaxWriterTest extends TestCase {
     private X testInput;
     private Templates identityStylesheet;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
         xstream.alias("x", X.class);
         xstream.alias("y", Y.class);
@@ -83,6 +85,7 @@ public class SaxWriterTest extends TestCase {
             .newTemplates(new StreamSource(new StringReader(IDENTITY_STYLESHEET)));
     }
 
+    @Test
     public void testMarshalsObjectToSAX() {
         final String expected = ""
             + "<?xml version=\"1.0\" standalone=\"yes\"?>\n\n"
@@ -96,7 +99,7 @@ public class SaxWriterTest extends TestCase {
 
         final Writer buffer = new StringWriter();
         try (final SaxWriter writer = new SaxWriter()) {
-            final DataWriter outputter = new DataWriter(writer, buffer);
+            final IndentingDataWriter outputter = new IndentingDataWriter(buffer);
             outputter.setIndentStep(2);
 
             writer.setContentHandler(outputter);
@@ -104,9 +107,10 @@ public class SaxWriterTest extends TestCase {
             xstream.marshal(testInput, writer);
         }
 
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
+    @Test
     public void testAllowsStartAndEndDocCallbacksToBeSkipped() {
         final String expected = "" //
             + "<int>1</int>\n"
@@ -115,7 +119,7 @@ public class SaxWriterTest extends TestCase {
 
         final Writer buffer = new StringWriter();
         try (final SaxWriter writer = new SaxWriter(false)) {
-            final DataWriter outputter = new DataWriter(writer, buffer);
+            final IndentingDataWriter outputter = new IndentingDataWriter(buffer);
             outputter.setIndentStep(2);
 
             writer.setContentHandler(outputter);
@@ -125,9 +129,10 @@ public class SaxWriterTest extends TestCase {
             xstream.marshal(Integer.valueOf(3), writer);
         }
 
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
+    @Test
     public void testMarshalsObjectToTrAX() throws TransformerException {
         final String expected = ""
             + "<x><aStr>zzz</aStr><anInt>9</anInt>"
@@ -144,9 +149,10 @@ public class SaxWriterTest extends TestCase {
 
         transformer.transform(traxSource, new StreamResult(buffer));
 
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
+    @Test
     public void testTransformedObjectOutputStream() throws IOException {
         final String expected = "" //
             + "<root>" //
@@ -175,9 +181,10 @@ public class SaxWriterTest extends TestCase {
                 oos.close();
             }
         }
-        assertEquals(expected, buffer.toString());
+        assertThat(buffer.toString()).isEqualTo(expected);
     }
 
+    @Test
     public void testNullSourceObject() {
         final TraxSource traxSource = new TraxSource();
 
@@ -188,6 +195,7 @@ public class SaxWriterTest extends TestCase {
         }
     }
 
+    @Test
     public void testNullSourceList() {
         final TraxSource traxSource = new TraxSource();
 
@@ -198,6 +206,7 @@ public class SaxWriterTest extends TestCase {
         }
     }
 
+    @Test
     public void testEmptySourceList() {
         final TraxSource traxSource = new TraxSource();
 
@@ -225,6 +234,7 @@ public class SaxWriterTest extends TestCase {
      * This method ensures SAXWriter indeed checks the list content prior starting the parse.
      * </p>
      */
+    @Test
     public void testEmptySourceListAtParse() throws Exception {
         final TraxSource traxSource = new TraxSource();
         final Writer buffer = new StringWriter();

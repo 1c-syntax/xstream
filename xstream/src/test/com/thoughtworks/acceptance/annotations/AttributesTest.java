@@ -12,6 +12,8 @@ package com.thoughtworks.acceptance.annotations;
 
 import java.io.Serializable;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
@@ -43,6 +45,7 @@ public class AttributesTest extends AbstractAcceptanceTest {
         private String myField;
     }
 
+    @Test
     public void testAnnotation() {
         final AnnotatedAttribute value = new AnnotatedAttribute();
         value.myField = "hello";
@@ -57,6 +60,7 @@ public class AttributesTest extends AbstractAcceptanceTest {
         private String myField;
     }
 
+    @Test
     public void testAnnotationInCombinationWithAlias() {
         final AnnotatedAliasedAttribute value = new AnnotatedAliasedAttribute();
         value.myField = "hello";
@@ -72,6 +76,7 @@ public class AttributesTest extends AbstractAcceptanceTest {
         private String myField;
     }
 
+    @Test
     public void testAnnotationInParameterizedClass() {
         final AnnotatedAttributeParameterized<String> value = new AnnotatedAttributeParameterized<String>();
         value.myField = "hello";
@@ -86,6 +91,7 @@ public class AttributesTest extends AbstractAcceptanceTest {
         private T myField;
     }
 
+    @Test
     public void testAnnotationAtGenericTypeInParameterizedClass() {
         final AnnotatedGenericAttributeParameterized<String> value =
                 new AnnotatedGenericAttributeParameterized<String>();
@@ -101,6 +107,7 @@ public class AttributesTest extends AbstractAcceptanceTest {
         private T myField;
     }
 
+    @Test
     public void testAnnotationAtGenericTypeInBoundedClass() {
         final AnnotatedGenericAttributeBounded<String> value = new AnnotatedGenericAttributeBounded<String>();
         value.myField = "hello";
@@ -116,6 +123,7 @@ public class AttributesTest extends AbstractAcceptanceTest {
         private T myField;
     }
 
+    @Test
     public void testAnnotationAtGenericTypeWithLocalConverterInParameterizedClass() {
         final AnnotatedGenericAttributeAndConverterParameterized<String> value =
                 new AnnotatedGenericAttributeAndConverterParameterized<String>();

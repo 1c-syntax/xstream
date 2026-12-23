@@ -15,6 +15,8 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.reflection.FieldDictionary;
 import com.thoughtworks.xstream.converters.reflection.FieldKey;
@@ -50,6 +52,7 @@ public class CustomFieldKeySorterTest extends AbstractAcceptanceTest {
         String zzz = "z";
     }
 
+    @Test
     public void testSortsAlphabetically() {
         xstream.alias("second", Second.class);
 

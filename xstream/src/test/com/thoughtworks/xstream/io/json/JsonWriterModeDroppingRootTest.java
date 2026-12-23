@@ -14,11 +14,17 @@ import java.io.Writer;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Original;
 import com.thoughtworks.acceptance.objects.Replaced;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -30,6 +36,7 @@ import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 public class JsonWriterModeDroppingRootTest extends JsonHierarchicalStreamDriverTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.aliasSystemAttribute(null, "class");
@@ -56,6 +63,7 @@ public class JsonWriterModeDroppingRootTest extends JsonHierarchicalStreamDriver
     }
 
     @Override
+    @Test
     public void testCanMarshalSets() {
         // This from http://www.json.org/example.html
         xstream.alias("menu", MenuWithSet.class);
@@ -64,23 +72,25 @@ public class JsonWriterModeDroppingRootTest extends JsonHierarchicalStreamDriver
         final MenuWithSet menu = new MenuWithSet();
 
         final String json = xstream.toXML(menu);
-        assertTrue(json.startsWith(normalizeExpectation(expectedMenuStart)));
-        assertTrue(json.indexOf(expectedNew.replace('\'', '"')) > 0);
-        assertTrue(json.indexOf(expectedOpen.replace('\'', '"')) > 0);
-        assertTrue(json.indexOf(expectedClose.replace('\'', '"')) > 0);
-        assertTrue(json.endsWith(expectedMenuEnd.replace('\'', '"').substring(0, expectedMenuEnd.length() - 1)));
+        assertThat(json.startsWith(normalizeExpectation(expectedMenuStart))).isTrue();
+        assertThat(json.indexOf(expectedNew.replace('\'', '"')) > 0).isTrue();
+        assertThat(json.indexOf(expectedOpen.replace('\'', '"')) > 0).isTrue();
+        assertThat(json.indexOf(expectedClose.replace('\'', '"')) > 0).isTrue();
+        assertThat(json.endsWith(expectedMenuEnd.replace('\'', '"').substring(0, expectedMenuEnd.length() - 1))).isTrue();
     }
 
     @Override
+    @Test
     public void testBracesAndSquareBracketsAreNotEscaped() {
         final String expected = ("" //
             + "[\n"
             + "  '..{}[],,'\n"
             + "]").replace('\'', '"');
-        assertEquals(expected, xstream.toXML(new String[]{"..{}[],,"}));
+        assertThat(xstream.toXML(new String[]{"..{}[],,"})).isEqualTo(expected);
     }
 
     @Override
+    @Test
     public void testWillWriteTagValueAsDefaultValueIfNecessary() {
         xstream.alias("sa", SystemAttributes.class);
         xstream.alias("original", Original.class);
@@ -100,10 +110,11 @@ public class JsonWriterModeDroppingRootTest extends JsonHierarchicalStreamDriver
             + "  }\n"
             + "}}");
 
-        assertEquals(expected, xstream.toXML(sa));
+        assertThat(xstream.toXML(sa)).isEqualTo(expected);
     }
 
     @Override
+    @Test
     public void testRealTypeIsHonoredWhenWritingTheValue() {
         xstream.alias("sa", SystemAttributes.class);
 
@@ -133,9 +144,10 @@ public class JsonWriterModeDroppingRootTest extends JsonHierarchicalStreamDriver
             + "  }\n"
             + "]}");
 
-        assertEquals(expected, xstream.toXML(sa));
+        assertThat(xstream.toXML(sa)).isEqualTo(expected);
     }
 
+    @Test
     public void testStrictJSON() {
         xstream = new XStream(new JsonHierarchicalStreamDriver() {
 

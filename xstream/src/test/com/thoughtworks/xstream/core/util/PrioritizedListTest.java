@@ -13,20 +13,23 @@ package com.thoughtworks.xstream.core.util;
 
 import java.util.Iterator;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class PrioritizedListTest extends TestCase {
+public class PrioritizedListTest {
 
     private void assertNextEquals(final Object expected, final Iterator<String> iterator) {
-        assertTrue("Expected to pull of another item from iterator : " + expected, iterator.hasNext());
-        assertEquals(expected, iterator.next());
+        assertThat(iterator.hasNext()).as("Expected to pull of another item from iterator : " + expected).isTrue();
+        assertThat(iterator.next()).isEqualTo(expected);
     }
 
     private void assertNoMore(final Iterator<?> iterator) {
-        assertFalse("Should be no more items in iterator", iterator.hasNext());
+        assertThat(iterator.hasNext()).as("Should be no more items in iterator").isFalse();
     }
 
+    @Test
     public void testIteratesOverElementsInReverseOrderTheyWereAdded() {
         final PrioritizedList<String> list = new PrioritizedList<String>();
         list.add("one", 0);
@@ -40,6 +43,7 @@ public class PrioritizedListTest extends TestCase {
         assertNoMore(iterator);
     }
 
+    @Test
     public void testHandlesMultipleIsolatedIterators() {
         final PrioritizedList<String> list = new PrioritizedList<String>();
         list.add("one", 0);
@@ -58,6 +62,7 @@ public class PrioritizedListTest extends TestCase {
         assertNoMore(iteratorOne);
     }
 
+    @Test
     public void testIteratesOverHighestPriorityItemsFirst() {
         final PrioritizedList<String> list = new PrioritizedList<String>();
         list.add("medium one", 0);

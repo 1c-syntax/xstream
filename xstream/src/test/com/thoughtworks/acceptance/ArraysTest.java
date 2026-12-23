@@ -11,11 +11,16 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class ArraysTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testStringArray() {
         String[] array = new String[]{"a", "b", "c"};
 
@@ -29,6 +34,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         assertBothWays(array, expected);
     }
 
+    @Test
     public void testPrimitiveArray() {
         int[] array = new int[]{1, 2};
 
@@ -41,6 +47,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         assertBothWays(array, expected);
     }
 
+    @Test
     public void testBoxedTypeArray() {
         Integer[] array = new Integer[]{Integer.valueOf(1), Integer.valueOf(2)};
 
@@ -58,6 +65,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         String s = "hi";
     }
 
+    @Test
     public void testCustomObjectArray() {
 
         X[] array = new X[]{new X(), new X()};
@@ -75,6 +83,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         assertBothWays(array, expected);
     }
 
+    @Test
     public void testArrayOfMixedTypes() {
 
         Object[] array = new Number[]{Long.valueOf(2), Integer.valueOf(3)};
@@ -89,6 +98,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testEmptyArray() {
         int[] array = new int[]{};
 
@@ -98,6 +108,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testUninitializedArray() {
         String[] array = new String[4];
         array[0] = "zero";
@@ -115,6 +126,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testArrayInCustomObject() {
         ObjWithArray objWithArray = new ObjWithArray();
         objWithArray.strings = new String[]{"hi", "bye"};
@@ -129,6 +141,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         assertBothWays(objWithArray, expected);
     }
 
+    @Test
     public void testNullArrayInCustomObject() {
         ObjWithArray objWithArray = new ObjWithArray();
         xstream.alias("owa", ObjWithArray.class);
@@ -141,6 +154,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         String[] strings;
     }
 
+    @Test
     public void testDeserializingObjectWhichContainsAPrimitiveLongArray() {
         String xml = "" //
             + "<owla>"
@@ -155,15 +169,16 @@ public class ArraysTest extends AbstractAcceptanceTest {
 
         ObjectWithLongArray o = xstream.fromXML(xml);
 
-        assertEquals(o.bits[0], 0);
-        assertEquals(o.bits[1], 1);
-        assertEquals(o.bits[2], 2);
+        assertThat(o.bits[0]).isEqualTo(0);
+        assertThat(o.bits[1]).isEqualTo(1);
+        assertThat(o.bits[2]).isEqualTo(2);
     }
 
     public static class ObjectWithLongArray {
         long[] bits;
     }
 
+    @Test
     public void testMultidimensionalArray() {
         int[][] array = new int[3][2];
         array[0][0] = 2;
@@ -193,24 +208,25 @@ public class ArraysTest extends AbstractAcceptanceTest {
             + "</int-array-array>";
 
         String actualXml = xstream.toXML(array);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         int[][] result = xstream.fromXML(actualXml);
-        assertEquals(2, result[0][0]);
-        assertEquals(4, result[0][1]);
-        assertEquals(8, result[1][0]);
-        assertEquals(16, result[1][1]);
-        assertEquals(99, result[2][2]);
-        assertEquals(3, result.length);
-        assertEquals(2, result[0].length);
-        assertEquals(2, result[1].length);
-        assertEquals(3, result[2].length);
+        assertThat(result[0][0]).isEqualTo(2);
+        assertThat(result[0][1]).isEqualTo(4);
+        assertThat(result[1][0]).isEqualTo(8);
+        assertThat(result[1][1]).isEqualTo(16);
+        assertThat(result[2][2]).isEqualTo(99);
+        assertThat(result.length).isEqualTo(3);
+        assertThat(result[0].length).isEqualTo(2);
+        assertThat(result[1].length).isEqualTo(2);
+        assertThat(result[2].length).isEqualTo(3);
     }
 
     public static class Thing {}
 
     public static class SpecialThing extends Thing {}
 
+    @Test
     public void testMultidimensionalArrayOfMixedTypes() {
         xstream.alias("thing", Thing.class);
         xstream.alias("special-thing", SpecialThing.class);
@@ -234,13 +250,13 @@ public class ArraysTest extends AbstractAcceptanceTest {
             + "</object-array-array>";
 
         String actualXml = xstream.toXML(array);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         Object[][] result = xstream.fromXML(actualXml);
-        assertEquals(Object.class, result[0][0].getClass());
-        assertEquals("a string", result[0][1]);
-        assertEquals(Thing.class, result[1][0].getClass());
-        assertEquals(SpecialThing.class, result[1][1].getClass());
+        assertThat(result[0][0].getClass()).isEqualTo(Object.class);
+        assertThat(result[0][1]).isEqualTo("a string");
+        assertThat(result[1][0].getClass()).isEqualTo(Thing.class);
+        assertThat(result[1][1].getClass()).isEqualTo(SpecialThing.class);
     }
 
     public static class NoOneLikesMe extends StandardObject {
@@ -252,6 +268,7 @@ public class ArraysTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testHandlesArrayClassesThatHaveNotYetBeenLoaded() {
         // Catch weirdness in classloader.
         // Resolved by using Class.forName(x, false, classLoader), instead of classLoader.loadClass(x);
@@ -262,8 +279,8 @@ public class ArraysTest extends AbstractAcceptanceTest {
             + "  </com.thoughtworks.acceptance.ArraysTest_-NoOneLikesMe>\n"
             + "</com.thoughtworks.acceptance.ArraysTest_-NoOneLikesMe-array>";
         NoOneLikesMe[] result = xstream.fromXML(xml);
-        assertEquals(1, result.length);
-        assertEquals(99, result[0].name);
+        assertThat(result.length).isEqualTo(1);
+        assertThat(result[0].name).isEqualTo(99);
     }
 
 }

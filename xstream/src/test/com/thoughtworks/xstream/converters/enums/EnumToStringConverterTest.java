@@ -13,21 +13,23 @@ package com.thoughtworks.xstream.converters.enums;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class EnumToStringConverterTest extends TestCase {
+public class EnumToStringConverterTest {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
         xstream.alias("simple", SimpleEnum.class);
         xstream.alias("big", BigEnum.class);
@@ -42,25 +44,28 @@ public class EnumToStringConverterTest extends TestCase {
         xstream.registerConverter(new EnumToStringConverter<PolymorphicEnum>(PolymorphicEnum.class));
     }
 
+    @Test
     public void testMapsEnumToProvidedStringValue() {
         final String expectedXml = "<simple>0x00ff00</simple>";
         final SimpleEnum in = SimpleEnum.GREEN;
-        assertEquals(expectedXml, xstream.toXML(in));
-        assertEquals(in, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
+        assertThat(xstream.<SimpleEnum>fromXML(expectedXml)).isEqualTo(in);
     }
 
+    @Test
     public void testMapsEnumToStringDefaultValue() {
         final String expectedXml = "<big>C3</big>";
         final BigEnum in = BigEnum.C3;
-        assertEquals(expectedXml, xstream.toXML(in));
-        assertEquals(in, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
+        assertThat(xstream.<BigEnum>fromXML(expectedXml)).isEqualTo(in);
     }
 
+    @Test
     public void testMapsToPolymorphicStringValue() {
         final String expectedXml = "<polymorphic>banana</polymorphic>";
         final PolymorphicEnum in = PolymorphicEnum.B;
-        assertEquals(expectedXml, xstream.toXML(in));
-        assertEquals(in, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
+        assertThat(xstream.<PolymorphicEnum>fromXML(expectedXml)).isEqualTo(in);
     }
 
 }

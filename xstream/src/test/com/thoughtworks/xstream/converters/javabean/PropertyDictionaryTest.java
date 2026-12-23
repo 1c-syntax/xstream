@@ -14,16 +14,18 @@ package com.thoughtworks.xstream.converters.javabean;
 import java.beans.PropertyDescriptor;
 import java.util.Iterator;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class PropertyDictionaryTest extends TestCase {
+public class PropertyDictionaryTest {
 
     private PropertyDictionary propertyDictionary;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         propertyDictionary = new PropertyDictionary();
     }
 
@@ -79,20 +81,21 @@ public class PropertyDictionaryTest extends TestCase {
         }
     }
 
+    @Test
     public void testListsFieldsInClassInDefinitionOrder() {
         final Iterator<BeanProperty> beanProperties = propertyDictionary.serializablePropertiesFor(SomeClass.class);
-        assertEquals("URL", beanProperties.next().getName());
-        assertEquals("a", beanProperties.next().getName());
-        assertEquals("c", beanProperties.next().getName());
-        assertFalse("No more fields should be present", beanProperties.hasNext());
+        assertThat(beanProperties.next().getName()).isEqualTo("URL");
+        assertThat(beanProperties.next().getName()).isEqualTo("a");
+        assertThat(beanProperties.next().getName()).isEqualTo("c");
+        assertThat(beanProperties.hasNext()).as("No more fields should be present").isFalse();
 
         final Iterator<PropertyDescriptor> propertyDesc = propertyDictionary.propertiesFor(SomeClass.class);
-        assertEquals("URL", propertyDesc.next().getName());
-        assertEquals("a", propertyDesc.next().getName());
-        assertEquals("c", propertyDesc.next().getName());
-        assertEquals("d", propertyDesc.next().getName());
-        assertEquals("e", propertyDesc.next().getName());
-        assertFalse("No more fields should be present", propertyDesc.hasNext());
+        assertThat(propertyDesc.next().getName()).isEqualTo("URL");
+        assertThat(propertyDesc.next().getName()).isEqualTo("a");
+        assertThat(propertyDesc.next().getName()).isEqualTo("c");
+        assertThat(propertyDesc.next().getName()).isEqualTo("d");
+        assertThat(propertyDesc.next().getName()).isEqualTo("e");
+        assertThat(propertyDesc.hasNext()).as("No more fields should be present").isFalse();
     }
 
     /**
@@ -119,22 +122,23 @@ public class PropertyDictionaryTest extends TestCase {
         }
     }
 
+    @Test
     public void testIncludesFieldsInSuperClasses() {
         final Iterator<BeanProperty> beanProperties = propertyDictionary.serializablePropertiesFor(SpecialClass.class);
-        assertEquals("URL", beanProperties.next().getName());
-        assertEquals("a", beanProperties.next().getName());
-        assertEquals("brilliant", beanProperties.next().getName());
-        assertEquals("c", beanProperties.next().getName());
-        assertFalse("No more fields should be present", beanProperties.hasNext());
+        assertThat(beanProperties.next().getName()).isEqualTo("URL");
+        assertThat(beanProperties.next().getName()).isEqualTo("a");
+        assertThat(beanProperties.next().getName()).isEqualTo("brilliant");
+        assertThat(beanProperties.next().getName()).isEqualTo("c");
+        assertThat(beanProperties.hasNext()).as("No more fields should be present").isFalse();
 
         final Iterator<PropertyDescriptor> propertyDesc = propertyDictionary.propertiesFor(SpecialClass.class);
-        assertEquals("URL", propertyDesc.next().getName());
-        assertEquals("a", propertyDesc.next().getName());
-        assertEquals("brilliant", propertyDesc.next().getName());
-        assertEquals("c", propertyDesc.next().getName());
-        assertEquals("d", propertyDesc.next().getName());
-        assertEquals("e", propertyDesc.next().getName());
-        assertEquals("private", propertyDesc.next().getName());
-        assertFalse("No more fields should be present", propertyDesc.hasNext());
+        assertThat(propertyDesc.next().getName()).isEqualTo("URL");
+        assertThat(propertyDesc.next().getName()).isEqualTo("a");
+        assertThat(propertyDesc.next().getName()).isEqualTo("brilliant");
+        assertThat(propertyDesc.next().getName()).isEqualTo("c");
+        assertThat(propertyDesc.next().getName()).isEqualTo("d");
+        assertThat(propertyDesc.next().getName()).isEqualTo("e");
+        assertThat(propertyDesc.next().getName()).isEqualTo("private");
+        assertThat(propertyDesc.hasNext()).as("No more fields should be present").isFalse();
     }
 }

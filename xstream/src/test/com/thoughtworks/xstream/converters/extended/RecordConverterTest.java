@@ -11,12 +11,17 @@
 
 package com.thoughtworks.xstream.converters.extended;
 
+import java.util.stream.IntStream;
+
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.security.ForbiddenClassException;
 
-import java.util.stream.IntStream;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -40,6 +45,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordRectangle>
             """.strip();
 
+    @Test
     public void testBasicRecord() {
         final String xml = RR_XML;
         final var expectedObject = RR;
@@ -63,6 +69,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordWithArray>
             """.strip();
 
+    @Test
     public void testRecordWithArray() {
         final String xml = RWA_XML;
         final var expectedObject = RWA;
@@ -85,6 +92,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordOfRecord>
             """.strip();
 
+    @Test
     public void testRecordOfRecord() {
         final String xml = ROR_XML;
         final var expectedObject = ROR;
@@ -109,6 +117,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-Curly>
             """.strip();
 
+    @Test
     public void testRecordOfRecordWithSubtypes() {
         final String xml = CURLY_XML;
         final var expectedObject = CURLY;
@@ -132,6 +141,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordWithConstructor>
             """.strip();
 
+    @Test
     public void testRecordWithConstructor() {
         final String xml = RWC_XML;
         final var expectedObject = RWC;
@@ -161,6 +171,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             """.strip();
     // String str is omitted because is is null
 
+    @Test
     public void testRecordOmittedNonPrimitive() {
         final String xml = RONP_XML;
         final var expectedObject = RONP;
@@ -181,13 +192,14 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-RecordOmittedPrimitive>
             """.strip();
 
+    @Test
     public void testDeserializeRecordOmittedPrimitive() {
         final String xml = ROP_XML;
         final var expectedObject = ROP;
         final var xstream = new XStream();
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var fromXML = (RecordOmittedPrimitive)xstream.fromXML(xml);
-        assertEquals(expectedObject, fromXML);
+        assertThat(fromXML).isEqualTo(expectedObject);
     }
 
     public record Empty() {}
@@ -196,6 +208,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             <com.thoughtworks.xstream.converters.extended.RecordConverterTest_-Empty/>
             """.strip();
 
+    @Test
     public void testEmpty() {
         final String xml = EMPTY_XML;
         final var expectedObject = new Empty();
@@ -207,13 +220,14 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             </com.thoughtworks.xstream.converters.extended.RecordConverterTest_-Empty>
             """.strip();
 
+    @Test
     public void testEmpty2() {
         final String xml = EMPTY_XML_2;
         final var expectedObject = new Empty();
         final var xstream = new XStream();
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var fromXML = (Empty)xstream.fromXML(xml);
-        assertEquals(expectedObject, fromXML);
+        assertThat(fromXML).isEqualTo(expectedObject);
     }
 
     public record Point(int x, int y) {}
@@ -226,22 +240,24 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             """.strip();
     // values of x and y reversed
 
+    @Test
     public void testDeserializeOfPoint() {
         final String xml = POINT_XML;
         final var expectedObject = new Point(1, 2);
         final var xstream = new XStream();
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var fromXML = (Point)xstream.fromXML(xml);
-        assertEquals(expectedObject, fromXML);
+        assertThat(fromXML).isEqualTo(expectedObject);
     }
 
+    @Test
     public void testArrayOfPoints() {
         Point[] points = new Point[100];
         IntStream.range(0, 100).forEach(i -> points[i] = new Point(i, i + 100));
         final var xstream = new XStream();
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var deserPoints = (Point[])xstream.fromXML(xstream.toXML(points));
-        IntStream.range(0, 100).forEach(i -> assertEquals(points[i], deserPoints[i]));
+        IntStream.range(0, 100).forEach(i -> assertThat(deserPoints[i]).isEqualTo(points[i]));
     }
 
     public record PositivePoint(int x, int y) {
@@ -261,12 +277,13 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             """.strip();
     // the value of x is negative (illegal) !
 
+    @Test
     public void testDeserializeOfPositivePointBadX() {
         final String xml = POSITIVE_POINT_BAD_X_XML;
         final var xstream = new XStream();
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var e = expectThrows(IllegalArgumentException.class, () -> xstream.fromXML(xml));
-        assertEquals("negative x:-1", e.getMessage());
+        assertThat(e.getMessage()).isEqualTo("negative x:-1");
     }
 
     static final String POSITIVE_POINT_BAD_Y_XML = """
@@ -277,12 +294,13 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
             """.strip();
     // the value of y is negative (illegal) !
 
+    @Test
     public void testDeserializeOfPositivePointBadY() {
         final String xml = POSITIVE_POINT_BAD_Y_XML;
         final var xstream = new XStream();
         xstream.allowTypesByRegExp("com.thoughtworks.xstream.converters.extended.RecordConverterTest.*");
         var e = expectThrows(IllegalArgumentException.class, () -> xstream.fromXML(xml));
-        assertEquals("negative y:-2", e.getMessage());
+        assertThat(e.getMessage()).isEqualTo("negative y:-2");
     }
 
     /**
@@ -290,6 +308,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
      * security framework BEFORE the class is loaded, and loading must not initialize the static block of a
      * forbidden class.
      */
+    @Test
     public void testComponentClassAttributeIsSecurityChecked() {
         SecurityEvilGadget.initialized = false;
         final var xstream = new XStream();
@@ -305,7 +324,7 @@ public class RecordConverterTest extends AbstractAcceptanceTest {
         } catch (final ForbiddenClassException e) {
             // expected: SecurityEvilGadget is not covered by the allow-list
         }
-        assertFalse("Static initializer of a forbidden class must not be executed", SecurityEvilGadget.initialized);
+        assertThat(SecurityEvilGadget.initialized).as("Static initializer of a forbidden class must not be executed").isFalse();
     }
 
     static <T extends Throwable> T expectThrows(Class<T> throwableClass, Runnable task) {

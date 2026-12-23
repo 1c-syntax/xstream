@@ -21,21 +21,24 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.core.JVM;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class ISO8601GregorianCalendarConverterTest extends TestCase {
+public class ISO8601GregorianCalendarConverterTest {
 
     private Locale locale;
     private ISO8601GregorianCalendarConverter converter;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         converter = new ISO8601GregorianCalendarConverter();
         locale = Locale.getDefault();
         Locale.setDefault(Locale.GERMANY);
@@ -46,13 +49,13 @@ public class ISO8601GregorianCalendarConverterTest extends TestCase {
         TimeZoneChanger.change("America/Panama");
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
         Locale.setDefault(locale);
-        super.tearDown();
     }
 
+    @Test
     public void testRetainsDetailDownToMillisecondLevel() {
         // setup
         final Calendar in = Calendar.getInstance();
@@ -62,19 +65,21 @@ public class ISO8601GregorianCalendarConverterTest extends TestCase {
         final Calendar out = (Calendar)converter.fromString(text);
 
         // verify
-        assertEquals(in.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
     }
 
+    @Test
     public void testSavedTimeIsInUTC() {
         final Calendar in = Calendar.getInstance();
         final String iso8601 = OffsetDateTime.ofInstant(in.toInstant(), ZoneId.of("America/Panama")).toString();
         final String converterXML = converter.toString(in);
-        assertEquals(iso8601, converterXML);
+        assertThat(converterXML).isEqualTo(iso8601);
 
         final Calendar out = (Calendar)converter.fromString(converterXML);
-        assertEquals(in.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
     }
 
+    @Test
     public void testCanLoadTimeInDifferentTimeZone() {
         final Calendar in = Calendar.getInstance();
         final String converterXML = converter.toString(in);
@@ -83,230 +88,251 @@ public class ISO8601GregorianCalendarConverterTest extends TestCase {
         final Calendar timeInMoscow = Calendar.getInstance();
         timeInMoscow.setTime(in.getTime());
         final Calendar out = (Calendar)converter.fromString(converterXML);
-        assertEquals(timeInMoscow.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(timeInMoscow.getTime());
     }
 
+    @Test
     public void testParsesBasicDateTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 4, 7, 19, 11, 22);
         Calendar out = (Calendar)converter.fromString("20170508T001122Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("20170508T001122.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(2017, 3, 20, 19, 11, 22);
     }
 
+    @Test
     public void testParsesBasicOrdinalDateTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 20, 19, 11, 22);
         Calendar out = (Calendar)converter.fromString("2017111T001122Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("2017111T001122.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(1970, 0, 1, 13, 11, 22);
     }
 
+    @Test
     public void testParsesBasicTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(1970, 0, 1, 13, 11, 22);
         Calendar out = (Calendar)converter.fromString("181122Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("181122.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesBasicTTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(1970, 0, 1, 13, 11, 22);
         Calendar out = (Calendar)converter.fromString("T181122Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("T181122.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesBasicWeekDateTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 4, 8, 13, 11, 22);
         Calendar out = (Calendar)converter.fromString("2017W191T181122Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("2017W191T181122.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesBasicDate() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         final Calendar out = (Calendar)converter.fromString("20170421");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesBasicOrdinalDate() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         final Calendar out = (Calendar)converter.fromString("2017111");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesBasicWeekDate() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         final Calendar out = (Calendar)converter.fromString("2017W165");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardDateTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 4, 7, 19, 11, 22);
         Calendar out = (Calendar)converter.fromString("2017-05-08T00:11:22Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("2017-05-08T00:11:22.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardOrdinalDateTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 20, 19, 11, 22);
         Calendar out = (Calendar)converter.fromString("2017-111T00:11:22Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("2017-111T00:11:22.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(1970, 0, 1, 13, 11, 22);
         Calendar out = (Calendar)converter.fromString("18:11:22Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("18:11:22.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardTTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(1970, 0, 1, 13, 11, 22);
         Calendar out = (Calendar)converter.fromString("T18:11:22Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("T18:11:22.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardWeekDateTime() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 4, 8, 13, 11, 22);
         Calendar out = (Calendar)converter.fromString("2017-W19-1T18:11:22Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 300);
         out = (Calendar)converter.fromString("2017-W19-1T18:11:22.300Z");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardDate() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         final Calendar out = (Calendar)converter.fromString("2017-04-21");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardOrdinalDate() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         final Calendar out = (Calendar)converter.fromString("2017-111");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardWeekDate() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         final Calendar out = (Calendar)converter.fromString("2017-W16-5");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
 
     }
 
+    @Test
     public void testParsesStandardDateTimeFragment() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(2017, 3, 21);
         expected.set(Calendar.HOUR, 11);
         Calendar out = (Calendar)converter.fromString("2017-04-21T11");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MINUTE, 22);
         out = (Calendar)converter.fromString("2017-04-21T11:22");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.SECOND, 33);
         out = (Calendar)converter.fromString("2017-04-21T11:22:33");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 44);
         out = (Calendar)converter.fromString("2017-04-21T11:22:33.044");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         out = (Calendar)converter.fromString("2017-04-21T11:22:33.044777888");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardTimeFragment() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(Calendar.HOUR, 11);
         Calendar out = (Calendar)converter.fromString("11");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MINUTE, 22);
         out = (Calendar)converter.fromString("11:22");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.SECOND, 33);
         out = (Calendar)converter.fromString("11:22:33");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MILLISECOND, 44);
         out = (Calendar)converter.fromString("11:22:33.044");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         out = (Calendar)converter.fromString("11:22:33.044777888");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardDateFragment() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         expected.set(Calendar.YEAR, 2017);
         Calendar out = (Calendar)converter.fromString("2017");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
         expected.set(Calendar.MONTH, 3);
         out = (Calendar)converter.fromString("2017-04");
-        assertEquals(expected.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(expected.getTime());
     }
 
+    @Test
     public void testParsesStandardWeekDateFragment() {
         final Calendar expected = Calendar.getInstance();
         expected.clear();
         if (!JVM.isVersion(8)) { // TODO: Java fails here, Joda-Time passes
             expected.set(2017, 3, 17);
             final Calendar out = (Calendar)converter.fromString("2017-W16");
-            assertEquals(expected.getTime(), out.getTime());
+            assertThat(out.getTime()).isEqualTo(expected.getTime());
         }
     }
 
+    @Test
     public void testCalendarWithExplicitTimeZone() {
         final Calendar timeInMoscow = Calendar.getInstance();
         timeInMoscow.set(2010, 6, 3, 10, 20, 36);
@@ -314,12 +340,13 @@ public class ISO8601GregorianCalendarConverterTest extends TestCase {
 
         final String converterXML = converter.toString(timeInMoscow);
         final Calendar out = (Calendar)converter.fromString(converterXML);
-        assertEquals(timeInMoscow.getTimeInMillis(), out.getTimeInMillis());
+        assertThat(out.getTimeInMillis()).isEqualTo(timeInMoscow.getTimeInMillis());
 
         out.setTimeZone(TimeZone.getTimeZone("Europe/Moscow"));
-        assertEquals(timeInMoscow.getTime(), out.getTime());
+        assertThat(out.getTime()).isEqualTo(timeInMoscow.getTime());
     }
 
+    @Test
     public void testIsThreadSafe() throws InterruptedException {
         final List<String> results = Collections.synchronizedList(new ArrayList<String>());
         final ISO8601GregorianCalendarConverter converter = new ISO8601GregorianCalendarConverter();
@@ -356,10 +383,11 @@ public class ISO8601GregorianCalendarConverterTest extends TestCase {
             }
         }
 
-        assertTrue("Nothing succeded", results.contains("PASS"));
-        assertFalse("At least one attempt failed", results.contains("FAIL"));
+        assertThat(results.contains("PASS")).as("Nothing succeded").isTrue();
+        assertThat(results.contains("FAIL")).as("At least one attempt failed").isFalse();
     }
 
+    @Test
     public void testCanLoadTimeWithDefaultDifferentLocaleForFormat() {
         final ISO8601GregorianCalendarConverter converter = new ISO8601GregorianCalendarConverter();
 
@@ -372,7 +400,7 @@ public class ISO8601GregorianCalendarConverterTest extends TestCase {
 
             final String converterXML = converter.toString(in);
             final Calendar out = (Calendar)converter.fromString(converterXML);
-            assertEquals(in.getTime(), out.getTime());
+            assertThat(out.getTime()).isEqualTo(in.getTime());
         } finally {
             Locale.setDefault(defaultLocale);
             Locale.setDefault(defaultLocaleForFormat);

@@ -11,96 +11,41 @@
  */
 package com.thoughtworks.xstream.io.path;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 
-public class PathTest extends TestCase {
+public class PathTest {
 
-    public static Test suite() {
-        final TestSuite result = new TestSuite(PathTest.class.getName());
-
-        addTest(result, //
-            "/a/b/c", //
-            "/a/b/c", //
-            ".", //
-            ".", //
-            true);
-
-        addTest(result, //
-            "/a", //
-            "/a/b/c", //
-            "b/c", //
-            "b[1]/c[1]", //
-            true);
-
-        addTest(result, //
-            "/a/b/c", //
-            "/a", //
-            "../..", //
-            "../..", //
-            false);
-
-        addTest(result, //
-            "/a/b/c", //
-            "/a/b/X", //
-            "../X", //
-            "../X[1]", //
-            false);
-
-        addTest(result, //
-            "/a/b/c", //
-            "/a/X/c", //
-            "../../X/c", //
-            "../../X[1]/c[1]", //
-            false);
-
-        addTest(result, //
-            "/a/b/c/d", //
-            "/a/X/c", //
-            "../../../X/c", //
-            "../../../X[1]/c[1]", //
-            false);
-
-        addTest(result, //
-            "/a/b/c", //
-            "/a/X/c/d", //
-            "../../X/c/d", //
-            "../../X[1]/c[1]/d[1]", //
-            false);
-
-        addTest(result, //
-            "/a/b/c[2]", //
-            "/a/b/c[3]", //
-            "../c[3]", //
-            "../c[3]", //
-            false);
-
-        addTest(result, //
-            "/a", //
-            "/a[1]", //
-            ".", //
-            ".", //
-            true);
-
-        return result;
+    @ParameterizedTest(name = "{0} - {1}")
+    @MethodSource("pathData")
+    void testPath(final String from, final String to, final String relative, final String explicit,
+            final boolean isAncestor) {
+        assertThat(new Path(from).relativeTo(new Path(to))).isEqualTo(new Path(relative));
+        assertThat(new Path(from).apply(new Path(relative))).isEqualTo(new Path(to));
+        assertThat(new Path(from).isAncestor(new Path(to))).isEqualTo(isAncestor);
+        assertThat(new Path(explicit)).isEqualTo(new Path(relative));
+        assertThat(explicit).isEqualTo(new Path(relative).explicit());
+        assertThat(new Path(explicit).toString()).isEqualTo(relative);
     }
 
-    private static void addTest(final TestSuite suite, final String from, final String to, final String relative,
-            final String explicit, final boolean isAncestor) {
-        final String testName = from + " - " + to;
-        suite.addTest(new TestCase(testName) {
-            @Override
-            protected void runTest() throws Throwable {
-                assertEquals(new Path(relative), new Path(from).relativeTo(new Path(to)));
-                assertEquals(new Path(to), new Path(from).apply(new Path(relative)));
-                assertEquals(isAncestor, new Path(from).isAncestor(new Path(to)));
-                assertEquals(new Path(relative), new Path(explicit));
-                assertEquals(new Path(relative).explicit(), explicit);
-                assertEquals(relative, new Path(explicit).toString());
-            }
-        });
+    private static Stream<Arguments> pathData() {
+        return Stream.of(
+            arguments("/a/b/c", "/a/b/c", ".", ".", true),
+            arguments("/a", "/a/b/c", "b/c", "b[1]/c[1]", true),
+            arguments("/a/b/c", "/a", "../..", "../..", false),
+            arguments("/a/b/c", "/a/b/X", "../X", "../X[1]", false),
+            arguments("/a/b/c", "/a/X/c", "../../X/c", "../../X[1]/c[1]", false),
+            arguments("/a/b/c/d", "/a/X/c", "../../../X/c", "../../../X[1]/c[1]", false),
+            arguments("/a/b/c", "/a/X/c/d", "../../X/c/d", "../../X[1]/c[1]/d[1]", false),
+            arguments("/a/b/c[2]", "/a/b/c[3]", "../c[3]", "../c[3]", false),
+            arguments("/a", "/a[1]", ".", ".", true));
     }
 
 }

@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.OwnerOfExternalizable;
 import com.thoughtworks.acceptance.objects.SomethingExternalizable;
 import com.thoughtworks.acceptance.objects.StandardObject;
@@ -23,6 +25,7 @@ import com.thoughtworks.acceptance.objects.StandardObject;
 
 public class ExternalizableTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testExternalizable() {
         xstream.alias("something", SomethingExternalizable.class);
 
@@ -39,6 +42,7 @@ public class ExternalizableTest extends AbstractAcceptanceTest {
         assertBothWays(in, expected);
     }
 
+    @Test
     public void testExternalizableAsFieldOfAnotherObject() {
         xstream.alias("something", SomethingExternalizable.class);
         xstream.alias("owner", OwnerOfExternalizable.class);
@@ -110,6 +114,7 @@ public class ExternalizableTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCircularExternalizable() {
         xstream.alias("elem", CircularExternalizable.class);
 
@@ -185,6 +190,7 @@ public class ExternalizableTest extends AbstractAcceptanceTest {
         };
     }
 
+    @Test
     public void testWithPrivateDefaultConstructor() {
         final String name1 = OtherOwner.class.getDeclaredClasses()[0].getName();
         final String name2 = OtherOwner.class.getDeclaredClasses()[1].getName();

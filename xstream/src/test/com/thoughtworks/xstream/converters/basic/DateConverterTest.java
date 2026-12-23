@@ -23,20 +23,23 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.core.JVM;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class DateConverterTest extends TestCase {
+public class DateConverterTest {
 
     private DateConverter converter = new DateConverter();
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
 
         // Ensure that this test always run as if it were in the IST timezone.
         // This prevents failures when running the tests in different zones.
@@ -45,12 +48,12 @@ public class DateConverterTest extends TestCase {
         TimeZoneChanger.change("IST");
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
-        super.tearDown();
     }
 
+    @Test
     public void testRetainsDetailDownToMillisecondLevel() {
         // setup
         final Date in = new Date();
@@ -60,44 +63,47 @@ public class DateConverterTest extends TestCase {
         final Date out = (Date)converter.fromString(text);
 
         // verify
-        assertEquals(in, out);
-        assertEquals(in.toString(), out.toString());
-        assertEquals(in.getTime(), out.getTime());
+        assertThat(out).isEqualTo(in);
+        assertThat(out.toString()).isEqualTo(in.toString());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
     }
 
+    @Test
     public void testUnmarshalsOldXStreamDatesThatLackMillisecond() {
         converter = new DateConverter((TimeZone)null); // use default TZ
         final Date expected = (Date)converter.fromString("2004-02-22 15:16:04.0 EST");
 
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04.0 EST"));
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04 EST"));
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04EST"));
+        assertThat(converter.fromString("2004-02-22 15:16:04.0 EST")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-22 15:16:04 EST")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-22 15:16:04EST")).isEqualTo(expected);
 
         TimeZone.setDefault(TimeZone.getTimeZone("EST")); // Need correct local time, no TZ info in string
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04.0 PM"));
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04PM"));
+        assertThat(converter.fromString("2004-02-22 15:16:04.0 PM")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-22 15:16:04PM")).isEqualTo(expected);
     }
 
+    @Test
     public void testUnmarshalsDatesWithDifferentTimeZones() {
         converter = new DateConverter(true); // Needed by JDK 5 running on Codehaus' Bamboo installation
         final Date expected = (Date)converter.fromString("2004-02-22 15:16:04.0 EST");
 
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04.0 EST"));
-        assertEquals(expected, converter.fromString("2004-02-22 15:16:04.0 GMT-05:00"));
-        assertEquals(expected, converter.fromString("2004-02-22 20:16:04.0 UTC"));
-        assertEquals(expected, converter.fromString("2004-02-23 01:46:04.0 IST"));
-        assertEquals(expected, converter.fromString("2004-02-23 01:46:04.0 GMT+05:30"));
+        assertThat(converter.fromString("2004-02-22 15:16:04.0 EST")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-22 15:16:04.0 GMT-05:00")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-22 20:16:04.0 UTC")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-23 01:46:04.0 IST")).isEqualTo(expected);
+        assertThat(converter.fromString("2004-02-23 01:46:04.0 GMT+05:30")).isEqualTo(expected);
 
         if (JVM.canParseISO8601TimeZoneInDateFormat()) {
             // W3C subset of ISO 8601 date time representations
-            assertEquals(expected, converter.fromString("2004-02-22T15:16:04-05:00"));
-            assertEquals(expected, converter.fromString("2004-02-22T20:16:04Z"));
-            assertEquals(expected, converter.fromString("2004-02-22T20:16:04.0Z"));
+            assertThat(converter.fromString("2004-02-22T15:16:04-05:00")).isEqualTo(expected);
+            assertThat(converter.fromString("2004-02-22T20:16:04Z")).isEqualTo(expected);
+            assertThat(converter.fromString("2004-02-22T20:16:04.0Z")).isEqualTo(expected);
             expected.setTime(expected.getTime() - 4000);
-            assertEquals(expected, converter.fromString("2004-02-22T15:16-05:00"));
+            assertThat(converter.fromString("2004-02-22T15:16-05:00")).isEqualTo(expected);
         }
     }
 
+    @Test
     public void testUnmarshalsDateWithDifferentDefaultTimeZones() throws ParseException {
         converter = new DateConverter((TimeZone)null); // use default TZ
         final Calendar cal = Calendar.getInstance();
@@ -105,30 +111,31 @@ public class DateConverterTest extends TestCase {
         cal.set(2004, Calendar.FEBRUARY, 23, 1, 46, 4);
         final Date date = cal.getTime();
         final String strIST = converter.toString(date);
-        assertEquals("2004-02-23 01:46:04.0 IST", strIST);
+        assertThat(strIST).isEqualTo("2004-02-23 01:46:04.0 IST");
         // select arbitrary TZ
         TimeZone.setDefault(TimeZone.getTimeZone("EST"));
         // compare parsed date with JDK implementation
         Date dateRetrieved = (Date)converter.fromString(strIST);
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S z");
         Date simpleDate = f.parse(strIST);
-        assertEquals(simpleDate, dateRetrieved);
+        assertThat(dateRetrieved).isEqualTo(simpleDate);
         // DateConverter does not get influenced by change of current TZ ...
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"));
         dateRetrieved = (Date)converter.fromString(strIST);
-        assertEquals(simpleDate, dateRetrieved);
+        assertThat(dateRetrieved).isEqualTo(simpleDate);
         // ... as well as the SimpleDateFormat
         f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S z");
         simpleDate = f.parse(strIST);
-        assertEquals(simpleDate, dateRetrieved);
-        assertEquals(date, f.parse("2004-02-22 20:16:04.0 UTC"));
+        assertThat(dateRetrieved).isEqualTo(simpleDate);
+        assertThat(f.parse("2004-02-22 20:16:04.0 UTC")).isEqualTo(date);
         // 'date' was created for IST time zone, so let parser return in IST
         f.setTimeZone(TimeZone.getTimeZone("IST"));
         simpleDate = f.parse(strIST);
-        assertEquals(date, simpleDate);
-        assertEquals(date, f.parse("2004-02-22 20:16:04.0 UTC"));
+        assertThat(simpleDate).isEqualTo(date);
+        assertThat(f.parse("2004-02-22 20:16:04.0 UTC")).isEqualTo(date);
     }
 
+    @Test
     public void testIsThreadSafe() throws InterruptedException {
         final List<String> results = Collections.synchronizedList(new ArrayList<String>());
         final DateConverter converter = new DateConverter();
@@ -165,23 +172,26 @@ public class DateConverterTest extends TestCase {
             }
         }
 
-        assertTrue("Nothing suceeded", results.contains("PASS"));
-        assertFalse("At least one attempt failed", results.contains("FAIL"));
+        assertThat(results.contains("PASS")).as("Nothing suceeded").isTrue();
+        assertThat(results.contains("FAIL")).as("At least one attempt failed").isFalse();
     }
 
+    @Test
     public void testDatesInNonLenientMode() {
         final String[] dateFormats = new String[]{"yyyyMMdd", "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd"};
         converter = new DateConverter("yyyy-MM-dd'T'HH:mm:ss.S'Z'", dateFormats);
         final Date expected = (Date)converter.fromString("2004-02-22T15:16:04.0Z");
-        assertEquals(expected, converter.fromString("2004-02-22T15:16:04Z"));
+        assertThat(converter.fromString("2004-02-22T15:16:04Z")).isEqualTo(expected);
     }
 
+    @Test
     public void testDatesInLenientMode() {
         converter = new DateConverter("yyyy-MM-dd HH:mm:ss.S z", new String[0], true);
         final Date expected = (Date)converter.fromString("2004-02-22 15:16:04.0 IST");
-        assertEquals(expected, converter.fromString("2004-02-21 39:16:04.0 IST"));
+        assertThat(converter.fromString("2004-02-21 39:16:04.0 IST")).isEqualTo(expected);
     }
 
+    @Test
     public void testDatesIn70sInTimeZoneGMT() throws ParseException {
         converter = new DateConverter((TimeZone)null); // use default TZ
 
@@ -202,29 +212,32 @@ public class DateConverterTest extends TestCase {
             actual[i] = format.format(converter.fromString(converted));
         }
 
-        assertEquals(Arrays.asList(expected).toString(), Arrays.asList(actual).toString());
+        assertThat(Arrays.asList(actual).toString()).isEqualTo(Arrays.asList(expected).toString());
     }
 
+    @Test
     public void testDatesWithAmbiguous3LetterTimeZones() {
         TimeZone.setDefault(TimeZone.getTimeZone("Australia/Brisbane")); // EST also used e.g. for America/Toronto
         final Date expected = new Date(0);
-        assertEquals(expected, converter.fromString(converter.toString(expected)));
+        assertThat(converter.fromString(converter.toString(expected))).isEqualTo(expected);
     }
 
+    @Test
     public void testDatesWithEpoche() {
         final Calendar cal = Calendar.getInstance();
         cal.setTimeZone(TimeZone.getTimeZone("UTC"));
-        assertEquals(GregorianCalendar.AD, cal.get(Calendar.ERA));
+        assertThat(cal.get(Calendar.ERA)).isEqualTo(GregorianCalendar.AD);
         cal.clear();
         cal.set(1, Calendar.JANUARY, 1);
         cal.add(Calendar.MILLISECOND, -1);
         final Date date = cal.getTime();
-        assertEquals("0001-12-31 BC 23:59:59.999 UTC", converter.toString(date));
-        assertEquals(date, converter.fromString("0001-12-31 BC 23:59:59.999 UTC"));
+        assertThat(converter.toString(date)).isEqualTo("0001-12-31 BC 23:59:59.999 UTC");
+        assertThat(converter.fromString("0001-12-31 BC 23:59:59.999 UTC")).isEqualTo(date);
         cal.add(Calendar.MILLISECOND, 1);
-        assertEquals(cal.getTime(), converter.fromString("0001-01-01 AD 00:00:00.000 UTC"));
+        assertThat(converter.fromString("0001-01-01 AD 00:00:00.000 UTC")).isEqualTo(cal.getTime());
     }
 
+    @Test
     public void testDatesWithEnglishLocaleOfDefault() {
         converter = new DateConverter(null, "EEEE, dd MMMM yyyy z", null, Locale.ENGLISH, TimeZone.getTimeZone("UTC"),
             false);
@@ -233,10 +246,11 @@ public class DateConverterTest extends TestCase {
         cal.clear();
         cal.set(2000, Calendar.JANUARY, 1);
         final Date date = cal.getTime();
-        assertEquals("Saturday, 01 January 2000 UTC", converter.toString(date));
-        assertEquals(date, converter.fromString("Saturday, 01 January 2000 UTC"));
+        assertThat(converter.toString(date)).isEqualTo("Saturday, 01 January 2000 UTC");
+        assertThat(converter.fromString("Saturday, 01 January 2000 UTC")).isEqualTo(date);
     }
 
+    @Test
     public void testDatesWithGermanLocale() {
         converter = new DateConverter(null, "EEEE, dd MMMM yyyy z", null, Locale.GERMAN, TimeZone.getTimeZone("UTC"),
             false);
@@ -245,7 +259,7 @@ public class DateConverterTest extends TestCase {
         cal.clear();
         cal.set(2000, Calendar.JANUARY, 1);
         final Date date = cal.getTime();
-        assertEquals("Samstag, 01 Januar 2000 UTC", converter.toString(date));
-        assertEquals(date, converter.fromString("Samstag, 01 Januar 2000 UTC"));
+        assertThat(converter.toString(date)).isEqualTo("Samstag, 01 Januar 2000 UTC");
+        assertThat(converter.fromString("Samstag, 01 Januar 2000 UTC")).isEqualTo(date);
     }
 }

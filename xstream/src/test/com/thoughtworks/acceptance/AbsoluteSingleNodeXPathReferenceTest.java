@@ -15,8 +15,13 @@ package com.thoughtworks.acceptance;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.mapper.Mapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest {
@@ -24,11 +29,13 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
     // tests inherited from superclass
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.setMode(XStream.SINGLE_NODE_XPATH_ABSOLUTE_REFERENCES);
     }
 
+    @Test
     public void testXmlContainsReferencePaths() {
 
         final Thing sameThing = new Thing("hello");
@@ -50,9 +57,10 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
             + "  </thing>\n"
             + "</list>";
 
-        assertEquals(expected, xstream.toXML(list));
+        assertThat(xstream.toXML(list)).isEqualTo(expected);
     }
 
+    @Test
     public void testCircularReferenceXml() {
         final Person bob = new Person("bob");
         final Person jane = new Person("jane");
@@ -68,9 +76,10 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
             + "  </likes>\n"
             + "</person>";
 
-        assertEquals(expected, xstream.toXML(bob));
+        assertThat(xstream.toXML(bob)).isEqualTo(expected);
     }
 
+    @Test
     public void testCircularReferenceToSelfXml() {
         final Person bob = new Person("bob");
         bob.likes = bob;
@@ -81,9 +90,10 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
             + "  <likes reference=\"/person[1]\"/>\n"
             + "</person>";
 
-        assertEquals(expected, xstream.toXML(bob));
+        assertThat(xstream.toXML(bob)).isEqualTo(expected);
     }
 
+    @Test
     public void testRing() {
         final LinkedElement tom = new LinkedElement("Tom");
         final LinkedElement dick = new LinkedElement("Dick");
@@ -105,9 +115,10 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
             + "  </next>\n"
             + "</elem>";
 
-        assertEquals(expected, xstream.toXML(tom));
+        assertThat(xstream.toXML(tom)).isEqualTo(expected);
     }
 
+    @Test
     public void testTree() {
         final TreeElement root = new TreeElement("X");
         final TreeElement left = new TreeElement("Y");
@@ -137,10 +148,11 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
             + "  </right>\n"
             + "</elem>";
 
-        assertEquals(expected, xstream.toXML(root));
+        assertThat(xstream.toXML(root)).isEqualTo(expected);
     }
 
     @Override
+    @Test
     public void testReplacedReference() {
         final String expectedXml = ""
             + "<element>\n"
@@ -157,6 +169,7 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
         replacedReference(expectedXml);
     }
 
+    @Test
     public void testCanReferenceDeserializedNullValues() {
         xstream.alias("test", Mapper.Null.class);
         final String xml = "" //
@@ -165,9 +178,9 @@ public class AbsoluteSingleNodeXPathReferenceTest extends AbstractReferenceTest 
             + "  <test reference=\"/list/test[1]\"/>\n"
             + "</list>";
         final List<?> list = xstream.fromXML(xml);
-        assertEquals(2, list.size());
-        assertNull(list.get(0));
-        assertNull(list.get(1));
+        assertThat(list.size()).isEqualTo(2);
+        assertThat(list.get(0)).isNull();
+        assertThat(list.get(1)).isNull();
     }
 
 }

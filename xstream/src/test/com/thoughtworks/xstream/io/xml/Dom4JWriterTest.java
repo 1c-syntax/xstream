@@ -12,11 +12,13 @@
 package com.thoughtworks.xstream.io.xml;
 
 import org.dom4j.Branch;
+import org.junit.jupiter.api.BeforeEach;
 
 
 public class Dom4JWriterTest extends AbstractDocumentWriterTest<Branch> {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         writer = new Dom4JWriter();

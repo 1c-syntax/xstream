@@ -13,11 +13,16 @@ package com.thoughtworks.xstream.converters.collections;
 
 import java.util.Properties;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class PropertiesConverterTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testConvertsPropertiesObjectToShortKeyValueElements() {
         final Properties properties = new Properties();
         properties.setProperty("hello", "world");
@@ -31,6 +36,7 @@ public class PropertiesConverterTest extends AbstractAcceptanceTest {
         assertBothWaysNormalized(properties, expected, "properties", "property", "@name");
     }
 
+    @Test
     public void testIncludesDefaultProperties() {
         final Properties defaults = new Properties();
         defaults.setProperty("host", "localhost");
@@ -40,8 +46,8 @@ public class PropertiesConverterTest extends AbstractAcceptanceTest {
         override.setProperty("port", "999");
 
         // sanity check
-        assertEquals("Unexpected overriden property", "999", override.getProperty("port"));
-        assertEquals("Unexpected default property", "localhost", override.getProperty("host"));
+        assertThat(override.getProperty("port")).as("Unexpected overriden property").isEqualTo("999");
+        assertThat(override.getProperty("host")).as("Unexpected default property").isEqualTo("localhost");
 
         final String expected = ""
             + "<properties>\n"
@@ -53,11 +59,12 @@ public class PropertiesConverterTest extends AbstractAcceptanceTest {
             + "</properties>";
 
         final Properties out = this.<Properties>assertBothWays(override, expected);
-        assertEquals("Unexpected overriden property", "999", out.getProperty("port"));
-        assertEquals("Unexpected default property", "localhost", out.getProperty("host"));
-        assertEquals(override, out);
+        assertThat(out.getProperty("port")).as("Unexpected overriden property").isEqualTo("999");
+        assertThat(out.getProperty("host")).as("Unexpected default property").isEqualTo("localhost");
+        assertThat(out).isEqualTo(override);
     }
 
+    @Test
     public void testCanSortElements() {
         final Properties defaults = new Properties();
         defaults.setProperty("host", "localhost");
@@ -79,8 +86,8 @@ public class PropertiesConverterTest extends AbstractAcceptanceTest {
 
         xstream.registerConverter(new PropertiesConverter(true));
         final Properties out = this.<Properties>assertBothWays(override, expected);
-        assertEquals("Unexpected overriden property", "999", out.getProperty("port"));
-        assertEquals("Unexpected default property", "localhost", out.getProperty("host"));
-        assertEquals(override, out);
+        assertThat(out.getProperty("port")).as("Unexpected overriden property").isEqualTo("999");
+        assertThat(out.getProperty("host")).as("Unexpected default property").isEqualTo("localhost");
+        assertThat(out).isEqualTo(override);
     }
 }

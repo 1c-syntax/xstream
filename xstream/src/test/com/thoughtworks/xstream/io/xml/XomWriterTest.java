@@ -13,10 +13,13 @@ package com.thoughtworks.xstream.io.xml;
 
 import nu.xom.Element;
 
+import org.junit.jupiter.api.BeforeEach;
+
 
 public class XomWriterTest extends AbstractDocumentWriterTest<Element> {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         writer = new XomWriter();

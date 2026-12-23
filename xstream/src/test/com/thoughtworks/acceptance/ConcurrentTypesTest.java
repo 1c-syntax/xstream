@@ -24,13 +24,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Original;
 import com.thoughtworks.acceptance.objects.Replaced;
 import com.thoughtworks.xstream.converters.collections.MapConverter;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class ConcurrentTypesTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testConcurrentHashMap() {
         final ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
         map.put("walnes", "joe");
@@ -42,15 +47,16 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "    <string>joe</string>\n"
             + "  </entry>\n"
             + "</concurrent-hash-map>";
-        assertEquals(xml, expected);
+        assertThat(expected).isEqualTo(xml);
         final ConcurrentHashMap<String, String> out = xstream.fromXML(xml);
-        assertEquals("{walnes=joe}", out.toString());
+        assertThat(out.toString()).isEqualTo("{walnes=joe}");
     }
 
     public static class DerivedConcurrentHashMap extends ConcurrentHashMap<Object, Object> {
         private static final long serialVersionUID = 1L;
     }
 
+    @Test
     public void testDerivedConcurrentHashMap() {
         xstream.alias("derived-map", DerivedConcurrentHashMap.class);
         xstream.registerConverter(new MapConverter(xstream.getMapper(), DerivedConcurrentHashMap.class));
@@ -69,42 +75,49 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
         assertBothWays(map, xml);
     }
 
+    @Test
     public void testAtomicBoolean() {
         final AtomicBoolean atomicBoolean = new AtomicBoolean();
         assertBothWays(atomicBoolean, "<atomic-boolean>" + atomicBoolean + "</atomic-boolean>");
     }
 
+    @Test
     public void testAtomicBooleanWithOldFormat() {
-        assertEquals(new AtomicBoolean(true).toString(), xstream.fromXML("" //
+        assertThat(xstream.fromXML("" //
             + "<java.util.concurrent.atomic.AtomicBoolean>\n" //
             + "  <value>1</value>\n" //
-            + "</java.util.concurrent.atomic.AtomicBoolean>").toString());
+            + "</java.util.concurrent.atomic.AtomicBoolean>").toString()).isEqualTo(new AtomicBoolean(true).toString());
     }
 
+    @Test
     public void testAtomicInteger() {
         final AtomicInteger atomicInteger = new AtomicInteger(42);
         assertBothWays(atomicInteger, "<atomic-int>" + atomicInteger + "</atomic-int>");
     }
 
+    @Test
     public void testAtomicIntegerWithOldFormat() {
-        assertEquals(new AtomicInteger(42).toString(), xstream.fromXML("" //
+        assertThat(xstream.fromXML("" //
             + "<java.util.concurrent.atomic.AtomicInteger>\n" //
             + "  <value>42</value>\n" //
-            + "</java.util.concurrent.atomic.AtomicInteger>").toString());
+            + "</java.util.concurrent.atomic.AtomicInteger>").toString()).isEqualTo(new AtomicInteger(42).toString());
     }
 
+    @Test
     public void testAtomicLong() {
         final AtomicLong atomicLong = new AtomicLong(42);
         assertBothWays(atomicLong, "<atomic-long>" + atomicLong + "</atomic-long>");
     }
 
+    @Test
     public void testAtomicLongWithOldFormat() {
-        assertEquals(new AtomicInteger(42).toString(), xstream.fromXML("" //
+        assertThat(xstream.fromXML("" //
             + "<java.util.concurrent.atomic.AtomicLong>\n" //
             + "  <value>42</value>\n" //
-            + "</java.util.concurrent.atomic.AtomicLong>").toString());
+            + "</java.util.concurrent.atomic.AtomicLong>").toString()).isEqualTo(new AtomicInteger(42).toString());
     }
 
+    @Test
     public void testAtomicReference() {
         final AtomicReference<String> atomicRef = new AtomicReference<>("test");
         assertBothWays(atomicRef, ("" //
@@ -114,18 +127,21 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
     }
 
     @SuppressWarnings("unchecked")
+    @Test
     public void testAtomicReferenceWithOldFormat() {
-        assertEquals(new AtomicReference<>("test").get(), ((AtomicReference<String>)xstream.fromXML("" //
+        assertThat(((AtomicReference<String>)xstream.fromXML("" //
             + "<java.util.concurrent.atomic.AtomicReference>\n" //
             + "  <value class='string'>test</value>\n" //
-            + "</java.util.concurrent.atomic.AtomicReference>")).get());
+            + "</java.util.concurrent.atomic.AtomicReference>")).get()).isEqualTo(new AtomicReference<>("test").get());
     }
 
+    @Test
     public void testEmptyAtomicReference() {
         final AtomicReference<?> atomicRef = new AtomicReference<>();
         assertBothWays(atomicRef, "<atomic-reference/>");
     }
 
+    @Test
     public void testAtomicReferenceWithAlias() {
         xstream.aliasField("junit", AtomicReference.class, "value");
         final AtomicReference<String> atomicRef = new AtomicReference<>("test");
@@ -135,6 +151,7 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "</atomic-reference>").replace('\'', '"'));
     }
 
+    @Test
     public void testAtomicReferenceWithReplaced() {
         xstream.alias("original", Original.class);
         xstream.alias("replaced", Replaced.class);
@@ -147,6 +164,7 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "</atomic-reference>").replace('\'', '"'));
     }
 
+    @Test
     public void testCopyOnWriteArrayList() {
         final CopyOnWriteArrayList<String> list = new CopyOnWriteArrayList<String>(Arrays.asList("A", "B", "C"));
         assertBothWays(list, ("" //
@@ -157,9 +175,10 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "</copy-on-write-array-list>").replace('\'', '"'));
     }
 
+    @Test
     public void testCopyOnWriteArrayListFormatJavaRuntime() {
         final CopyOnWriteArrayList<String> list = new CopyOnWriteArrayList<String>(Arrays.asList("A", "B", "C"));
-        assertEquals(list, xstream.fromXML(("" //
+        assertThat(xstream.<CopyOnWriteArrayList<String>>fromXML(("" //
             + "<java.util.concurrent.CopyOnWriteArrayList serialization='custom'>\n"
             + "  <java.util.concurrent.CopyOnWriteArrayList>\n"
             + "    <default/>\n"
@@ -168,9 +187,10 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "    <string>B</string>\n"
             + "    <string>C</string>\n"
             + "  </java.util.concurrent.CopyOnWriteArrayList>\n"
-            + "</java.util.concurrent.CopyOnWriteArrayList>").replace('\'', '"')));
+            + "</java.util.concurrent.CopyOnWriteArrayList>").replace('\'', '"'))).isEqualTo(list);
     }
 
+    @Test
     public void testCopyOnWriteArraySet() {
         final CopyOnWriteArraySet<String> set = new CopyOnWriteArraySet<String>(Arrays.asList("A"));
         assertBothWays(set, ("" //
@@ -179,10 +199,11 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "</copy-on-write-array-set>").replace('\'', '"'));
     }
 
+    @Test
     public void testCopyOnWriteArraySetFormatFromOldJavaRuntime() {
         final CopyOnWriteArraySet<String> set = new CopyOnWriteArraySet<String>(Arrays.asList("A", "B", "C"));
         // Versions before 8.482, 11.0.30, 17.0.18, 21.0.10 and 25.0.2
-        assertEquals(set, xstream.fromXML(("" //
+        assertThat(xstream.<CopyOnWriteArraySet<String>>fromXML(("" //
             + "<java.util.concurrent.CopyOnWriteArraySet>\n"
             + "  <al serialization='custom'>\n"
             + "    <java.util.concurrent.CopyOnWriteArrayList>\n"
@@ -193,13 +214,14 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "      <string>C</string>\n"
             + "    </java.util.concurrent.CopyOnWriteArrayList>\n"
             + "  </al>\n"
-            + "</java.util.concurrent.CopyOnWriteArraySet>").replace('\'', '"')));
+            + "</java.util.concurrent.CopyOnWriteArraySet>").replace('\'', '"'))).isEqualTo(set);
     }
 
+    @Test
     public void testCopyOnWriteArraySetFormatFromNewerJavaRuntime() {
         final CopyOnWriteArraySet<String> set = new CopyOnWriteArraySet<String>(Arrays.asList("A", "B", "C"));
         // Versions since 8.482, 11.0.30, 17.0.18, 21.0.10 and 25.0.2
-        assertEquals(set, xstream.fromXML(("" //
+        assertThat(xstream.<CopyOnWriteArraySet<String>>fromXML(("" //
             + "<java.util.concurrent.CopyOnWriteArraySet serialization='custom'>\n"
             + "  <unserializable-parents/>\n"
             + "  <java.util.concurrent.CopyOnWriteArraySet>\n"
@@ -215,6 +237,6 @@ public class ConcurrentTypesTest extends AbstractAcceptanceTest {
             + "      </al>\n"
             + "    </default>\n"
             + "  </java.util.concurrent.CopyOnWriteArraySet>\n"
-            + "</java.util.concurrent.CopyOnWriteArraySet>").replace('\'', '"')));
+            + "</java.util.concurrent.CopyOnWriteArraySet>").replace('\'', '"'))).isEqualTo(set);
     }
 }

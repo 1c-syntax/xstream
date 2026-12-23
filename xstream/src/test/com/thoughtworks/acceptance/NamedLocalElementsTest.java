@@ -19,11 +19,17 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Category;
 import com.thoughtworks.acceptance.objects.SampleMaps;
 import com.thoughtworks.xstream.converters.extended.NamedArrayConverter;
 import com.thoughtworks.xstream.converters.extended.NamedCollectionConverter;
 import com.thoughtworks.xstream.converters.extended.NamedMapConverter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -34,6 +40,7 @@ import com.thoughtworks.xstream.converters.extended.NamedMapConverter;
 public class NamedLocalElementsTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("category", Category.class);
@@ -43,6 +50,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         xstream.addDefaultImplementation(LinkedHashMap.class, Map.class);
     }
 
+    @Test
     public void testListElementsWithFinalType() {
         xstream.registerLocalConverter(Category.class, "products", new NamedCollectionConverter(xstream.getMapper(),
             "product", String.class));
@@ -66,6 +74,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(category, expected);
     }
 
+    @Test
     public void testListElementsWithSuperTypes() {
         xstream.registerLocalConverter(Category.class, "products", new NamedCollectionConverter(xstream.getMapper(),
             "product", Object.class));
@@ -89,6 +98,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(category, expected);
     }
 
+    @Test
     public void testListWithNullElements() {
         xstream.registerLocalConverter(Category.class, "products", new NamedCollectionConverter(xstream.getMapper(),
             "product", String.class));
@@ -114,6 +124,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(category, expected);
     }
 
+    @Test
     public void testMapElementsWithFinalType() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class));
@@ -141,6 +152,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsWithSuperType() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", Object.class, "price", Number.class));
@@ -168,6 +180,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapWithNullElements() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class));
@@ -195,6 +208,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapWithSwappedKeyAndValueElements() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class));
@@ -219,9 +233,10 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
             + "  </products>\n"
             + "</maps>";
 
-        assertEquals(maps, xstream.fromXML(xml));
+        assertThat(xstream.<SampleMaps<String, String, ?, ?>>fromXML(xml)).isEqualTo(maps);
     }
 
+    @Test
     public void testMapElementsUsingSameNames() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "test",
             "test", String.class, "test", String.class));
@@ -249,6 +264,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsWithoutEntry() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), null,
             "name", String.class, "domain", String.class));
@@ -272,6 +288,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapWithNullElementsWithoutEntry() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), null,
             "name", String.class, "domain", String.class));
@@ -295,6 +312,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapWithSwappedKeyAndValueElementsWithoutEntry() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), null,
             "name", String.class, "domain", String.class));
@@ -315,9 +333,10 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
             + "  </products>\n"
             + "</maps>";
 
-        assertEquals(maps, xstream.fromXML(xml));
+        assertThat(xstream.<SampleMaps<String, String, ?, ?>>fromXML(xml)).isEqualTo(maps);
     }
 
+    @Test
     public void testMapElementsUsingSameNamesWithoutEntry() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), null,
             "test", String.class, "test", String.class));
@@ -341,6 +360,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsUsingAttributesOnly() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class, true, true, xstream.getConverterLookup()));
@@ -362,6 +382,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsWithNullUsingAttributesOnly() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class, true, true, xstream.getConverterLookup()));
@@ -383,6 +404,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsUsingAttributeAndText() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, null, Date.class, true, false, xstream.getConverterLookup()));
@@ -408,6 +430,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsUsingAttributeForKeyOnly() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class, true, false, xstream.getConverterLookup()));
@@ -433,6 +456,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testMapElementsUsingAttributeForValueOnly() {
         xstream.registerLocalConverter(SampleMaps.class, "good", new NamedMapConverter(xstream.getMapper(), "product",
             "name", String.class, "domain", String.class, false, true, xstream.getConverterLookup()));
@@ -458,6 +482,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(maps, expected);
     }
 
+    @Test
     public void testInvalidMapConfiguration() {
         test(null, "key", "value", true, true);
         test(null, "key", "value", false, true);
@@ -488,6 +513,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         short[][] shortArrays;
     }
 
+    @Test
     public void testArrayWithFinalType() {
         xstream.registerLocalConverter(Arrays.class, "strings", new NamedArrayConverter(String[].class, xstream
             .getMapper(), "name"));
@@ -506,6 +532,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(arrays, expected);
     }
 
+    @Test
     public void testArrayWithSuperTypes() {
         xstream.registerLocalConverter(Arrays.class, "objects", new NamedArrayConverter(Object[].class, xstream
             .getMapper(), "item"));
@@ -525,6 +552,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(arrays, expected);
     }
 
+    @Test
     public void testArrayWithNullElement() {
         xstream.registerLocalConverter(Arrays.class, "strings", new NamedArrayConverter(String[].class, xstream
             .getMapper(), "name"));
@@ -544,6 +572,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(arrays, expected);
     }
 
+    @Test
     public void testArrayWithPrimitives() {
         xstream.registerLocalConverter(Arrays.class, "ints", new NamedArrayConverter(int[].class, xstream.getMapper(),
             "value"));
@@ -563,6 +592,7 @@ public class NamedLocalElementsTest extends AbstractAcceptanceTest {
         assertBothWays(arrays, expected);
     }
 
+    @Test
     public void testArrayWithPrimitiveArrays() {
         xstream.registerLocalConverter(Arrays.class, "shortArrays", new NamedArrayConverter(short[][].class, xstream
             .getMapper(), "values"));

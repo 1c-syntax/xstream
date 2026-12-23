@@ -17,7 +17,11 @@ import javax.swing.JTable;
 import javax.swing.LookAndFeel;
 import javax.swing.plaf.metal.MetalLookAndFeel;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class SwingTest extends AbstractAcceptanceTest {
@@ -29,6 +33,7 @@ public class SwingTest extends AbstractAcceptanceTest {
     }
 
     // JTable is one of the nastiest components to serialize. If this works, we're in good shape :)
+    @Test
     public void testJTable() {
         // Note: JTable does not have a sensible .equals() method, so we compare the XML instead.
         final JTable original = new JTable();
@@ -37,9 +42,10 @@ public class SwingTest extends AbstractAcceptanceTest {
         final JTable deserialized = (JTable)xstream.fromXML(originalXml);
         final String deserializedXml = xstream.toXML(deserialized);
 
-        assertEquals(originalXml, deserializedXml);
+        assertThat(deserializedXml).isEqualTo(originalXml);
     }
 
+    @Test
     public void testDefaultListModel() {
         final DefaultListModel<Object> original = new DefaultListModel<>();
         final JList<Object> list = new JList<>();
@@ -50,11 +56,12 @@ public class SwingTest extends AbstractAcceptanceTest {
         final DefaultListModel<Object> deserialized = xstream.fromXML(originalXml);
         final String deserializedXml = xstream.toXML(deserialized);
 
-        assertEquals(originalXml, deserializedXml);
+        assertThat(deserializedXml).isEqualTo(originalXml);
 
         list.setModel(deserialized);
     }
 
+    @Test
     public void testMetalLookAndFeel() {
         final LookAndFeel plaf = new MetalLookAndFeel();
         final String originalXml = xstream.toXML(plaf);

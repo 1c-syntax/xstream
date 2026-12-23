@@ -23,16 +23,19 @@ import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CyclicBarrier;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class FieldDictionaryTest extends TestCase {
+public class FieldDictionaryTest {
 
     private FieldDictionary fieldDictionary;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         fieldDictionary = new FieldDictionary();
     }
 
@@ -45,13 +48,14 @@ public class FieldDictionaryTest extends TestCase {
         private String e;
     }
 
+    @Test
     public void testListsFieldsInClassInDefinitionOrder() {
         final Iterator<Field> fields = fieldDictionary.fieldsFor(SomeClass.class);
-        assertEquals("a", getNonStaticFieldName(fields));
-        assertEquals("c", getNonStaticFieldName(fields));
-        assertEquals("b", getNonStaticFieldName(fields));
-        assertEquals("e", getNonStaticFieldName(fields));
-        assertFalse("No more fields should be present", fields.hasNext());
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("a");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("c");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("b");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("e");
+        assertThat(fields.hasNext()).as("No more fields should be present").isFalse();
     }
 
     @SuppressWarnings("unused")
@@ -59,14 +63,15 @@ public class FieldDictionaryTest extends TestCase {
         private String brilliant;
     }
 
+    @Test
     public void testIncludesFieldsInSuperClasses() {
         final Iterator<Field> fields = fieldDictionary.fieldsFor(SpecialClass.class);
-        assertEquals("a", getNonStaticFieldName(fields));
-        assertEquals("c", getNonStaticFieldName(fields));
-        assertEquals("b", getNonStaticFieldName(fields));
-        assertEquals("e", getNonStaticFieldName(fields));
-        assertEquals("brilliant", getNonStaticFieldName(fields));
-        assertFalse("No more fields should be present", fields.hasNext());
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("a");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("c");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("b");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("e");
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("brilliant");
+        assertThat(fields.hasNext()).as("No more fields should be present").isFalse();
     }
 
     private static String getNonStaticFieldName(final Iterator<Field> fields) {
@@ -89,20 +94,21 @@ public class FieldDictionaryTest extends TestCase {
         }
     }
 
+    @Test
     public void testIncludesOuterClassReferenceForInnerClass() {
         final Iterator<Field> fields = fieldDictionary.fieldsFor(InnerClass.class);
-        assertEquals("someThing", getNonStaticFieldName(fields));
+        assertThat(getNonStaticFieldName(fields)).isEqualTo("someThing");
         final Field innerField = fields.next();
-        assertEquals("this$0", innerField.getName());
-        assertEquals(FieldDictionaryTest.class, innerField.getType());
-        assertFalse("No more fields should be present", fields.hasNext());
+        assertThat(innerField.getName()).isEqualTo("this$0");
+        assertThat(innerField.getType()).isEqualTo(FieldDictionaryTest.class);
+        assertThat(fields.hasNext()).as("No more fields should be present").isFalse();
     }
 
     @SuppressWarnings("serial")
     private static class AssertNoDuplicateHashMap<K, V> extends ConcurrentHashMap<K, V> {
         @Override
         public V put(final K key, final V value) {
-            assertFalse("Attempt to insert duplicate key: " + key, containsKey(key));
+            assertThat(containsKey(key)).as("Attempt to insert duplicate key: " + key).isFalse();
             return super.put(key, value);
         }
     }
@@ -128,6 +134,7 @@ public class FieldDictionaryTest extends TestCase {
     static class JJ extends J { @SuppressWarnings("hiding") String j; }
     static class JJJ extends JJ { @SuppressWarnings("hiding") String j; }
 
+    @Test
     public void testSynchronizedAccessShouldEnsureEachClassAddedOnceToCache() throws Exception {
         AssertNoDuplicateHashMap<Class<?>, Map<String, Field>> assertNoDuplicateHashMap =
                 new AssertNoDuplicateHashMap<Class<?>, Map<String, Field>>();
@@ -161,7 +168,7 @@ public class FieldDictionaryTest extends TestCase {
             thread.join();
         }
 
-        assertEquals("Assertions failed or exceptions thrown", Collections.emptyList(), exceptions);
+        assertThat(exceptions).as("Assertions failed or exceptions thrown").isEqualTo(Collections.emptyList());
     }
 
     private List<Thread> createThreads(final CyclicBarrier gate, final List<Class<?>> types) {
@@ -181,13 +188,9 @@ public class FieldDictionaryTest extends TestCase {
                             fieldIterator.next();
                         }
                         
-                        if (type == FieldDictionaryTest.class) {
-                            assertEquals("fieldCount not equal for type " + type.getName(), 2, fieldCount);
-                        } else {
-                            int count = 0;
-                            for(Class<?> cls = type; cls != null; count++, cls = cls.getSuperclass());
-                            assertEquals("fieldCount not equal for type " + type.getName(), count-1, fieldCount);
-                        }
+                        int count = 0;
+                        for(Class<?> cls = type; cls != null; count++, cls = cls.getSuperclass());
+                        assertThat(fieldCount).as("fieldCount not equal for type " + type.getName()).isEqualTo(count-1);
                     } catch (final InterruptedException | BrokenBarrierException e) {
                         fail("Exception " + e.getClass());
                     }

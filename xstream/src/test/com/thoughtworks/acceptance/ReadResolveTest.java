@@ -18,8 +18,13 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StatusEnum;
 import com.thoughtworks.xstream.converters.ConversionException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -28,6 +33,7 @@ import com.thoughtworks.xstream.converters.ConversionException;
  */
 public class ReadResolveTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testReadResolveWithDefaultSerialization() throws IOException, ClassNotFoundException {
         final StatusEnum status = StatusEnum.STARTED;
 
@@ -42,18 +48,19 @@ public class ReadResolveTest extends AbstractAcceptanceTest {
         final ByteArrayInputStream bin = new ByteArrayInputStream(bArray);
         in = new ObjectInputStream(bin);
         rStatus = (StatusEnum)in.readObject();
-        assertNotNull(rStatus);
+        assertThat(rStatus).isNotNull();
 
-        assertSame(status, rStatus);
+        assertThat(rStatus).isSameAs(status);
     }
 
+    @Test
     public void testReadResolveWithXStream() {
         final StatusEnum status = StatusEnum.STARTED;
 
         final String xml = xstream.toXML(status);
         final StatusEnum rStatus = (StatusEnum)xstream.fromXML(xml);
 
-        assertSame(status, rStatus);
+        assertThat(rStatus).isSameAs(status);
     }
 
     public static class ResolveToNull implements Serializable {
@@ -69,6 +76,7 @@ public class ReadResolveTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testResolveToNull() throws IOException, ClassNotFoundException {
         final ResolveToNull obj = new ResolveToNull("test");
 
@@ -80,12 +88,13 @@ public class ReadResolveTest extends AbstractAcceptanceTest {
         ObjectInputStream in = null;
         final ByteArrayInputStream bin = new ByteArrayInputStream(bArray);
         in = new ObjectInputStream(bin);
-        assertNull(in.readObject());
+        assertThat(in.readObject()).isNull();
 
         xstream.alias("toNull", ResolveToNull.class);
-        assertNull(xstream.fromXML("<toNull><name>test</name></toNull>"));
+        assertThat(xstream.<ResolveToNull>fromXML("<toNull><name>test</name></toNull>")).isNull();
     }
 
+    @Test
     public void testOutOfMemoryInReadObject() {
         final String xml = ""
                 + "<java.util.PriorityQueue serialization='custom'>\n"

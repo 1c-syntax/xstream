@@ -19,24 +19,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class XmlArrayListTest extends TestCase {
+public class XmlArrayListTest {
     private MockedStrategy<String> strategy;
 
-    @Override
+    @BeforeEach
     public void setUp() throws Exception {
-        super.setUp();
         strategy = new MockedStrategy<String>();
     }
 
+    @Test
     public void testWritesASingleObject() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertTrue(strategy.map.containsValue("guilherme"));
+        assertThat(strategy.map.containsValue("guilherme")).isTrue();
     }
 
+    @Test
     public void testWritesASingleObjectInANegativePosition() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         try {
@@ -47,30 +52,34 @@ public class XmlArrayListTest extends TestCase {
         }
     }
 
+    @Test
     public void testWritesASingleObjectInFirstPosition() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertTrue(strategy.map.containsKey(Integer.valueOf(0)));
+        assertThat(strategy.map.containsKey(Integer.valueOf(0))).isTrue();
     }
 
+    @Test
     public void testWritesTwoObjects() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
-        assertTrue(strategy.map.containsValue("guilherme"));
-        assertTrue(strategy.map.containsValue("silveira"));
-        assertTrue(strategy.map.containsKey(Integer.valueOf(0)));
-        assertTrue(strategy.map.containsKey(Integer.valueOf(1)));
+        assertThat(strategy.map.containsValue("guilherme")).isTrue();
+        assertThat(strategy.map.containsValue("silveira")).isTrue();
+        assertThat(strategy.map.containsKey(Integer.valueOf(0))).isTrue();
+        assertThat(strategy.map.containsKey(Integer.valueOf(1))).isTrue();
     }
 
+    @Test
     public void testWritesTwoObjectsGuaranteesItsEnumerationOrder() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
-        assertEquals("guilherme", strategy.map.get(Integer.valueOf(0)));
-        assertEquals("silveira", strategy.map.get(Integer.valueOf(1)));
+        assertThat(strategy.map.get(Integer.valueOf(0))).isEqualTo("guilherme");
+        assertThat(strategy.map.get(Integer.valueOf(1))).isEqualTo("silveira");
     }
 
+    @Test
     public void testWritesASecondObjectInAPositionHigherThanTheListsSize() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         try {
@@ -82,133 +91,153 @@ public class XmlArrayListTest extends TestCase {
         }
     }
 
+    @Test
     public void testRemovesAWrittenObject() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertTrue(xmlList.remove("guilherme"));
-        assertFalse(strategy.map.containsValue("guilherme"));
+        assertThat(xmlList.remove("guilherme")).isTrue();
+        assertThat(strategy.map.containsValue("guilherme")).isFalse();
     }
 
+    @Test
     public void testRemovesAWrittenObjectImplyingInAChangeInTheList() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         final boolean changed = xmlList.remove("guilherme");
-        assertTrue(changed);
+        assertThat(changed).isTrue();
     }
 
+    @Test
     public void testRemovesAnInvalidObjectWithoutAffectingTheList() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         final boolean removed = xmlList.remove("guilherme");
-        assertFalse(removed);
+        assertThat(removed).isFalse();
     }
 
+    @Test
     public void testHasZeroLengthWhenInstantiated() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
-        assertEquals(0, xmlList.size());
+        assertThat(xmlList.size()).isEqualTo(0);
     }
 
+    @Test
     public void testHasOneItem() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertEquals(1, xmlList.size());
+        assertThat(xmlList.size()).isEqualTo(1);
     }
 
+    @Test
     public void testHasTwoItems() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
-        assertEquals(2, xmlList.size());
+        assertThat(xmlList.size()).isEqualTo(2);
     }
 
+    @Test
     public void testIsNotEmpty() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertFalse(xmlList.isEmpty());
+        assertThat(xmlList.isEmpty()).isFalse();
     }
 
+    @Test
     public void testDoesNotContainKey() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
-        assertFalse(xmlList.contains("guilherme"));
+        assertThat(xmlList.contains("guilherme")).isFalse();
     }
 
+    @Test
     public void testContainsKey() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertTrue(xmlList.contains("guilherme"));
+        assertThat(xmlList.contains("guilherme")).isTrue();
     }
 
+    @Test
     public void testGetsAnObject() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         final Object onlyValue = xmlList.iterator().next();
-        assertEquals("guilherme", onlyValue);
+        assertThat(onlyValue).isEqualTo("guilherme");
     }
 
+    @Test
     public void testGetsTheFirstObject() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertEquals("guilherme", xmlList.get(0));
+        assertThat(xmlList.get(0)).isEqualTo("guilherme");
     }
 
+    @Test
     public void testGetsTheSecondObject() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
-        assertEquals("silveira", xmlList.get(1));
+        assertThat(xmlList.get(1)).isEqualTo("silveira");
     }
 
+    @Test
     public void testInsertsAnObjectInTheMiddleOfTheList() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
         xmlList.add(1, "de azevedo");
-        assertEquals("guilherme", xmlList.get(0));
-        assertEquals("de azevedo", xmlList.get(1));
-        assertEquals("silveira", xmlList.get(2));
+        assertThat(xmlList.get(0)).isEqualTo("guilherme");
+        assertThat(xmlList.get(1)).isEqualTo("de azevedo");
+        assertThat(xmlList.get(2)).isEqualTo("silveira");
     }
 
+    @Test
     public void testIteratingGuaranteesItsEnumeration() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
         final Iterator<String> it = xmlList.iterator();
-        assertEquals("guilherme", it.next());
-        assertEquals("silveira", it.next());
+        assertThat(it.next()).isEqualTo("guilherme");
+        assertThat(it.next()).isEqualTo("silveira");
     }
 
+    @Test
     public void testIsEmpty() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
-        assertTrue(xmlList.isEmpty());
+        assertThat(xmlList.isEmpty()).isTrue();
     }
 
+    @Test
     public void testClearsItsObjects() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
         xmlList.clear();
-        assertEquals(0, xmlList.size());
+        assertThat(xmlList.size()).isEqualTo(0);
     }
 
+    @Test
     public void testPutsAllAddsTwoItems() {
         final Set<String> original = new HashSet<String>();
         original.add("guilherme");
         original.add("silveira");
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.addAll(original);
-        assertEquals(2, xmlList.size());
+        assertThat(xmlList.size()).isEqualTo(2);
     }
 
+    @Test
     public void testContainsASpecificValue() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
-        assertTrue(xmlList.contains("guilherme"));
+        assertThat(xmlList.contains("guilherme")).isTrue();
     }
 
+    @Test
     public void testDoesNotContainASpecificValue() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
-        assertFalse(xmlList.contains("zzzz"));
+        assertThat(xmlList.contains("zzzz")).isFalse();
     }
 
+    @Test
     public void testEntrySetContainsAllItems() {
         final Set<String> original = new HashSet<String>();
         original.add("guilherme");
@@ -216,20 +245,22 @@ public class XmlArrayListTest extends TestCase {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
-        assertTrue(xmlList.containsAll(original));
+        assertThat(xmlList.containsAll(original)).isTrue();
     }
 
     // actually an acceptance test?
+    @Test
     public void testIteratesOverEntryAndChecksWithAnotherInstance() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
         xmlList.add("silveira");
         final XmlArrayList<String> built = new XmlArrayList<String>(strategy);
         for (Object entry : xmlList) {
-            assertTrue(built.contains(entry));
+            assertThat(built.contains(entry)).isTrue();
         }
     }
 
+    @Test
     public void testIteratesOverEntrySetContainingTwoItems() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
@@ -238,9 +269,10 @@ public class XmlArrayListTest extends TestCase {
         for (String entry : xmlList) {
             built.add(entry);
         }
-        assertEquals(xmlList, built);
+        assertThat(built).isEqualTo(xmlList);
     }
 
+    @Test
     public void testRemovesAnItemThroughIteration() {
         final XmlArrayList<String> xmlList = new XmlArrayList<String>(strategy);
         xmlList.add("guilherme");
@@ -251,7 +283,7 @@ public class XmlArrayListTest extends TestCase {
                 iter.remove();
             }
         }
-        assertFalse(xmlList.contains("guilherme"));
+        assertThat(xmlList.contains("guilherme")).isFalse();
     }
 
     private static class MockedStrategy<V> implements PersistenceStrategy<Integer, V> {

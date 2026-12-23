@@ -17,9 +17,13 @@ import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.xstream.XStreamException;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class Dom4JReaderTest extends AbstractXMLReaderTest {
@@ -27,8 +31,7 @@ public class Dom4JReaderTest extends AbstractXMLReaderTest {
     // factory method
     @Override
     protected HierarchicalStreamReader createReader(final String xml) throws Exception {
-        final String prefix = getName().endsWith("ISOControlCharactersInValue") ? XML_1_1_HEADER : "";
-        return new Dom4JDriver().createReader(new StringReader(prefix + xml));
+        return new Dom4JDriver().createReader(new StringReader(xml));
     }
 
     @Override
@@ -36,6 +39,7 @@ public class Dom4JReaderTest extends AbstractXMLReaderTest {
         return super.getSpecialCharsInJavaNamesForXml10_4th();
     }
 
+    @Test
     public void testCanReadFromElementOfLargerDocument() throws DocumentException {
         final Document document = DocumentHelper
             .parseText(""
@@ -49,13 +53,14 @@ public class Dom4JReaderTest extends AbstractXMLReaderTest {
         final Element small = document.getRootElement().element("small");
 
         try (final HierarchicalStreamReader xmlReader = new Dom4JReader(small)) {
-            assertEquals("small", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("small");
             xmlReader.moveDown();
-            assertEquals("tiny", xmlReader.getNodeName());
+            assertThat(xmlReader.getNodeName()).isEqualTo("tiny");
         }
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalGeneralEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalGeneralEntity();
@@ -69,6 +74,7 @@ public class Dom4JReaderTest extends AbstractXMLReaderTest {
     }
 
     @Override
+    @Test
     public void testIsXXEVulnerableWithExternalParameterEntity() throws Exception {
         try {
             super.testIsXXEVulnerableWithExternalParameterEntity();
@@ -82,16 +88,27 @@ public class Dom4JReaderTest extends AbstractXMLReaderTest {
     }
 
     @Override
+    @Test
+    public void testISOControlCharactersInValue() throws Exception {
+        final HierarchicalStreamReader xmlReader = createReader(XML_1_1_HEADER + "<string>hello&#x4;-&#x96;world</string>");
+        assertThat(xmlReader.getValue()).isEqualTo("hello\u0004-\u0096world");
+        xmlReader.close();
+    }
+
+    @Override
+    @Test
     public void testNullCharacterInValue() throws Exception {
         // not possible, null value is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInValue() throws Exception {
         // not possible, character is invalid in XML
     }
 
     @Override
+    @Test
     public void testNonUnicodeCharacterInCDATA() throws Exception {
         // not possible, character is invalid in XML
     }

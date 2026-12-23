@@ -11,17 +11,28 @@
  */
 package com.thoughtworks.xstream.io.xml;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 
-import junit.framework.TestCase;
 
-
-public abstract class AbstractXMLWriterTest extends TestCase {
+public abstract class AbstractXMLWriterTest {
 
     protected HierarchicalStreamWriter writer;
 
+    /**
+     * Shim for the JUnit 3 lifecycle: subclasses override setUp() and call
+     * super.setUp(). After the JUnit 5 migration the base class has no lifecycle
+     * of its own: this method stays unannotated (no @BeforeEach here on purpose)
+     * and empty; the annotated overrides live in the subclasses.
+     */
+    protected void setUp() throws Exception {
+        // no-op
+    }
+
     protected abstract void assertXmlProducedIs(String expected);
 
+    @Test
     public void testProducesXmlElements() {
         writer.startNode("hello");
         writer.setValue("world");
@@ -30,6 +41,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
         assertXmlProducedIs("<hello>world</hello>");
     }
 
+    @Test
     public void testSupportsNestedElements() {
 
         writer.startNode("a");
@@ -53,6 +65,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
         assertXmlProducedIs("<a><b>one</b><b>two</b><c><d>three</d></c></a>");
     }
 
+    @Test
     public void testSupportsEmptyTags() {
         writer.startNode("empty");
         writer.endNode();
@@ -60,6 +73,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
         assertXmlProducedIs("<empty/>");
     }
 
+    @Test
     public void testSupportsAttributes() {
         writer.startNode("person");
         writer.addAttribute("firstname", "Joe");
@@ -69,6 +83,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
         assertXmlProducedIs("<person firstname=\"Joe\" lastname=\"Walnes\"/>");
     }
 
+    @Test
     public void testAttributesAreResettedForNewNode() {
         writer.startNode("work");
         writer.startNode("person");
@@ -84,6 +99,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
             "<work><person firstname=\"Joe\" lastname=\"Walnes\"/><project XStream=\"Codehaus\"/></work>");
     }
 
+    @Test
     public void testEscapesXmlUnfriendlyCharacters() {
         writer.startNode("evil");
         writer.addAttribute("attr", "w0000 $ <x\"x> &!;");
@@ -93,6 +109,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
         assertXmlProducedIs("<evil attr=\"w0000 $ &lt;x&quot;x&gt; &amp;!;\">w0000 $ &lt;xx&gt; &amp;!;</evil>");
     }
 
+    @Test
     public void testEscapesWhitespaceCharactersInValue() {
         writer.startNode("evil");
         writer.setValue("  one\ntwo\rthree\r\nfour\n\r  five\tsix  ");
@@ -105,6 +122,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
             + "&#xd;  five\tsix  </evil>");
     }
 
+    @Test
     public void testEscapesWhitespaceCharactersInAttribute() {
         writer.startNode("evil");
         writer.addAttribute("attr", "  one\ntwo\rthree\r\nfour\n\r  five\tsix  ");
@@ -113,6 +131,7 @@ public abstract class AbstractXMLWriterTest extends TestCase {
         assertXmlProducedIs("<evil attr=\"  one&#xa;two&#xd;three&#xd;&#xa;four&#xa;&#xd;  five&#x9;six  \"/>");
     }
 
+    @Test
     public void testSupportsEmptyNestedTags() {
         writer.startNode("parent");
         writer.startNode("child");

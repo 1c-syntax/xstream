@@ -20,8 +20,11 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 import org.hibernate.Session;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.xstream.hibernate.util.Hibernate;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -29,30 +32,36 @@ import com.thoughtworks.xstream.hibernate.util.Hibernate;
  */
 public class HibernateCollectionsTypeCompatibilityTest extends AbstractHibernateAcceptanceTest {
 
+    @Test
     public void testPersistentBag() throws Exception {
         assertXmlEquals(new ArrayList<>(), newHibernateCollection(Hibernate.PersistentBag, Collections
             .emptyList()));
     }
 
+    @Test
     public void testPersistentList() throws Exception {
         assertXmlEquals(new ArrayList<>(), newHibernateCollection(Hibernate.PersistentList, Collections
             .emptyList()));
     }
 
+    @Test
     public void testPersistentMap() throws Exception {
         assertXmlEquals(new HashMap<>(), newHibernateCollection(Hibernate.PersistentMap, Collections
             .emptyMap()));
     }
 
+    @Test
     public void testPersistentSet() throws Exception {
         assertXmlEquals(new HashSet<>(), newHibernateCollection(Hibernate.PersistentSet, Collections.emptySet()));
     }
 
+    @Test
     public void testPersistentSortedMap() throws Exception {
         assertXmlEquals(new TreeMap<>(), newHibernateCollection(Hibernate.PersistentSortedMap,
             new TreeMap<>()));
     }
 
+    @Test
     public void testPersistentSortedSet() throws Exception {
         assertXmlEquals(new TreeSet<>(), newHibernateCollection(Hibernate.PersistentSortedSet,
             new TreeSet<>()));
@@ -75,6 +84,6 @@ public class HibernateCollectionsTypeCompatibilityTest extends AbstractHibernate
     private void assertXmlEquals(final Object reference, final Object hibernateCollection) {
         final String expectedXml = xstream.toXML(reference);
         final String loadedXml = xstream.toXML(hibernateCollection);
-        assertEquals(expectedXml, loadedXml);
+        assertThat(loadedXml).isEqualTo(expectedXml);
     }
 }

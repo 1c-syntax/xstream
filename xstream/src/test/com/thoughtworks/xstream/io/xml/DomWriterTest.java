@@ -14,11 +14,15 @@ package com.thoughtworks.xstream.io.xml;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import com.thoughtworks.xstream.io.copy.HierarchicalStreamCopier;
 import com.thoughtworks.xstream.io.xml.xppdom.XppDom;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class DomWriterTest extends AbstractDocumentWriterTest<Element> {
@@ -26,6 +30,7 @@ public class DomWriterTest extends AbstractDocumentWriterTest<Element> {
     private Document document;
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
@@ -41,6 +46,7 @@ public class DomWriterTest extends AbstractDocumentWriterTest<Element> {
 
     // inherits tests from superclass
 
+    @Test
     public void testCanWriteIntoArbitraryNode() {
         final Element root = document.createElement("root");
         document.appendChild(root);
@@ -58,10 +64,11 @@ public class DomWriterTest extends AbstractDocumentWriterTest<Element> {
         assertDocumentProducedIs(xppA, xppB);
         try (final XppDomWriter xppDomWriter = new XppDomWriter()) {
             new HierarchicalStreamCopier().copy(createDocumentReaderFor(document.getDocumentElement()), xppDomWriter);
-            assertTrue(equals(xppRoot, xppDomWriter.getConfiguration()));
+            assertThat(equals(xppRoot, xppDomWriter.getConfiguration())).isTrue();
         }
     }
 
+    @Test
     public void testCanWriteIntoArbitraryNodeAgain() {
         final Element root = document.createElement("root");
         document.appendChild(root);
@@ -79,7 +86,7 @@ public class DomWriterTest extends AbstractDocumentWriterTest<Element> {
         assertDocumentProducedIs(xppA, xppB);
         try (final XppDomWriter xppDomWriter = new XppDomWriter()) {
             new HierarchicalStreamCopier().copy(createDocumentReaderFor(document.getDocumentElement()), xppDomWriter);
-            assertTrue(equals(xppRoot, xppDomWriter.getConfiguration()));
+            assertThat(equals(xppRoot, xppDomWriter.getConfiguration())).isTrue();
         }
     }
 }

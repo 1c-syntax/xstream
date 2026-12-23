@@ -40,15 +40,21 @@ import javax.security.auth.Subject;
 import javax.security.auth.x500.X500Principal;
 
 import org.jdom2.Element;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.xstream.converters.extended.SqlTimestampConverter;
 import com.thoughtworks.xstream.testutil.TestFixtureJar;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class ExtendedTypesTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.allowTypes(Element.class, Color.class);
@@ -60,11 +66,13 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
     }
 
     @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
         super.tearDown();
     }
 
+    @Test
     public void testAwtColor() {
         final Color color = new Color(0, 10, 20, 30);
 
@@ -79,16 +87,19 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         assertBothWays(color, expected);
     }
 
+    @Test
     public void testSqlTimestamp() {
         assertBothWays(new Timestamp(1000), "<sql-timestamp>1970-01-01 00:00:01</sql-timestamp>");
     }
 
+    @Test
     public void testSqlTimestampWithFraction() {
         final Timestamp timestamp = new Timestamp(1234);
         timestamp.setNanos(78900);
         assertBothWays(timestamp, "<sql-timestamp>1970-01-01 00:00:01.0000789</sql-timestamp>");
     }
 
+    @Test
     public void testSqlTimestampWithLocalTimeZone() {
         xstream.registerConverter(new SqlTimestampConverter(TimeZone.getDefault()));
         final Timestamp timestamp = new Timestamp(1234);
@@ -97,51 +108,56 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
     }
 
     @SuppressWarnings("deprecation")
+    @Test
     public void testSqlTime() {
         assertBothWays(new Time(14, 7, 33), "<sql-time>14:07:33</sql-time>");
     }
 
     @SuppressWarnings("deprecation")
+    @Test
     public void testSqlDate() {
         assertBothWays(new Date(78, 7, 25), "<sql-date>1978-08-25</sql-date>");
     }
 
+    @Test
     public void testFile() throws IOException {
         // using temp file to avoid OS specific or directory layout issues
         final File absFile = File.createTempFile("bleh", ".tmp");
         absFile.deleteOnExit();
-        assertTrue(absFile.isAbsolute());
+        assertThat(absFile.isAbsolute()).isTrue();
         String expectedXml = "<file>" + absFile.getPath() + "</file>";
         assertFilesBothWay(absFile, expectedXml);
 
         // test a relative file now
         final File relFile = new File("bloh.tmp");
         relFile.deleteOnExit();
-        assertFalse(relFile.isAbsolute());
+        assertThat(relFile.isAbsolute()).isFalse();
         expectedXml = "<file>" + relFile.getPath() + "</file>";
         assertFilesBothWay(relFile, expectedXml);
     }
 
     private void assertFilesBothWay(final File f, final String expectedXml) {
         final String resultXml = xstream.toXML(f);
-        assertEquals(expectedXml, resultXml);
+        assertThat(resultXml).isEqualTo(expectedXml);
         final File resultObj = xstream.fromXML(resultXml);
-        assertEquals(f, resultObj);
+        assertThat(resultObj).isEqualTo(f);
         // now comes the part that fails without a specific converter
         // in the case of a relative file, this will work, because we run the comparison test from the same working
         // directory
-        assertEquals(f.getAbsolutePath(), resultObj.getAbsolutePath());
+        assertThat(resultObj.getAbsolutePath()).isEqualTo(f.getAbsolutePath());
         // needed because File's equals method only
         // compares the path getAttribute, at least in the
         // win32 implementation
-        assertEquals(f.isAbsolute(), resultObj.isAbsolute());
+        assertThat(resultObj.isAbsolute()).isEqualTo(f.isAbsolute());
     }
 
+    @Test
     public void testLocale() {
         assertBothWays(new Locale("zh", "", ""), "<locale>zh</locale>");
         assertBothWays(new Locale("zh", "CN", ""), "<locale>zh_CN</locale>");
     }
 
+    @Test
     public void testCanHandleJDomElement() {
         // The jdom2 serialization form references the Content superclass state and the
         // Namespace serialization proxy, so those types have to be allowed as well.
@@ -175,15 +191,18 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         assertBothWays(element, expected);
     }
 
+    @Test
     public void testLocaleWithVariant() {
         assertBothWays(new Locale("zh", "CN", "cc"), "<locale>zh_CN_cc</locale>");
         assertBothWays(new Locale("zh", "", "cc"), "<locale>zh__cc</locale>");
     }
 
+    @Test
     public void testCurrency() {
         assertBothWays(Currency.getInstance("USD"), "<currency>USD</currency>");
     }
 
+    @Test
     public void testGregorianCalendar() {
         final Calendar in = Calendar.getInstance();
         in.setTimeZone(TimeZone.getTimeZone("AST"));
@@ -194,19 +213,21 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "  <timezone>AST</timezone>\n"
             + "</gregorian-calendar>";
         final Calendar out = assertBothWays(in, expected);
-        assertEquals(in.getTime(), out.getTime());
-        assertEquals(TimeZone.getTimeZone("AST"), out.getTimeZone());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
+        assertThat(out.getTimeZone()).isEqualTo(TimeZone.getTimeZone("AST"));
     }
 
+    @Test
     public void testGregorianCalendarCompat() { // compatibility to 1.1.2 and below
         final Calendar in = Calendar.getInstance();
         in.setTimeInMillis(44444);
         final String oldXML = "" + "<gregorian-calendar>\n" + "  <time>44444</time>\n" + "</gregorian-calendar>";
         final Calendar out = xstream.fromXML(oldXML);
-        assertEquals(in.getTime(), out.getTime());
-        assertEquals(TimeZone.getTimeZone("EST"), out.getTimeZone());
+        assertThat(out.getTime()).isEqualTo(in.getTime());
+        assertThat(out.getTimeZone()).isEqualTo(TimeZone.getTimeZone("EST"));
     }
 
+    @Test
     public void testRegexPattern() {
         // setup
         final Pattern pattern = Pattern.compile("^[ae]*$", Pattern.MULTILINE | Pattern.UNIX_LINES);
@@ -221,14 +242,15 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         final Pattern result = xstream.fromXML(actualXml);
 
         // verify
-        assertEquals(expectedXml, actualXml);
-        assertEquals(pattern.pattern(), result.pattern());
-        assertEquals(pattern.flags(), result.flags());
+        assertThat(actualXml).isEqualTo(expectedXml);
+        assertThat(result.pattern()).isEqualTo(pattern.pattern());
+        assertThat(result.flags()).isEqualTo(pattern.flags());
 
-        assertFalse("regex should not hava matched", result.matcher("oooo").matches());
-        assertTrue("regex should have matched", result.matcher("aeae").matches());
+        assertThat(result.matcher("oooo").matches()).as("regex should not hava matched").isFalse();
+        assertThat(result.matcher("aeae").matches()).as("regex should have matched").isTrue();
     }
 
+    @Test
     public void testSubject() {
         xstream.allowTypes(Subject.class);
         xstream.allowTypeHierarchy(Principal.class);
@@ -251,6 +273,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         assertBothWays(subject, expectedXml);
     }
 
+    @Test
     public void testCharset() {
         final Charset charset = Charset.forName("utf-8");
         final String expectedXml = "<charset>UTF-8</charset>";
@@ -258,6 +281,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         assertBothWays(charset, expectedXml);
     }
 
+    @Test
     public void testPathOfDefaultFileSystem() {
         assertBothWays(Paths.get("../a/relative/path"), "<path>../a/relative/path</path>");
         assertBothWays(Paths.get("/an/absolute/path"), "<path>/an/absolute/path</path>");
@@ -271,6 +295,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         assertBothWays(path, "<path>" + absolutePathName + "</path>");
     }
 
+    @Test
     public void testPathWithSpecialCharacters() {
         assertBothWays(Paths.get("with space"), "<path>with space</path>");
         assertBothWays(Paths.get("with+plus"), "<path>with+plus</path>");
@@ -278,6 +303,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         assertBothWays(Paths.get("with%20encoding"), "<path>with%20encoding</path>");
     }
 
+    @Test
     public void testPathOfNonDefaultFileSystem() throws IOException {
         final Map<String, String> env = new HashMap<>();
         env.put("create", "true");
@@ -291,6 +317,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testPathIsImmutable() {
         final Path[] array = new Path[2];
         array[0] = array[1] = Paths.get("same");
@@ -301,11 +328,13 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</path-array>");
     }
 
+    @Test
     public void testEmptyOptional() {
         final Optional<Object> optional = Optional.empty();
         assertBothWays(optional, "<optional/>");
     }
 
+    @Test
     public void testOptional() {
         final Optional<String> optional = Optional.of("test");
         assertBothWays(optional, ("" //
@@ -314,6 +343,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</optional>").replace('\'', '"'));
     }
 
+    @Test
     public void testOptionalWithAlias() {
         final Optional<String> optional = Optional.of("test");
         xstream.aliasField("junit", Optional.class, "value");
@@ -323,6 +353,7 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</optional>").replace('\'', '"'));
     }
 
+    @Test
     public void testOptionalIsRerenceable() {
         @SuppressWarnings("unchecked")
         final Optional<Object>[] array = new Optional[3];
@@ -338,31 +369,36 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</optional-array>").replace('\'', '"'));
     }
 
+    @Test
     public void testOptionalWithOldFormat() {
-        assertEquals(Optional.of("test"), xstream.fromXML("" //
+        assertThat(xstream.<Optional<String>>fromXML("" //
             + "<java.util.Optional>\n" //
             + "  <value class='string'>test</value>\n" //
-            + "</java.util.Optional>"));
+            + "</java.util.Optional>")).isEqualTo(Optional.of("test"));
     }
 
+    @Test
     public void testEmptyOptionalDouble() {
         final OptionalDouble optional = OptionalDouble.empty();
         assertBothWays(optional, "<optional-double></optional-double>");
     }
 
+    @Test
     public void testEmptyOptionalDoubleWithOldFormat() {
-        assertEquals(OptionalDouble.empty(), xstream.fromXML("" //
+        assertThat(xstream.<OptionalDouble>fromXML("" //
             + "<java.util.OptionalDouble>\n" //
             + "  <isPresent>false</isPresent>\n" //
             + "  <value>NaN</value>\n" //
-            + "</java.util.OptionalDouble>"));
+            + "</java.util.OptionalDouble>")).isEqualTo(OptionalDouble.empty());
     }
 
+    @Test
     public void testOptionalDouble() {
         final OptionalDouble optional = OptionalDouble.of(1.8);
         assertBothWays(optional, "<optional-double>1.8</optional-double>");
     }
 
+    @Test
     public void testOptionalDoubleIsImmutable() {
         final OptionalDouble[] array = new OptionalDouble[3];
         array[0] = array[2] = OptionalDouble.of(1.8);
@@ -375,32 +411,37 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</optional-double-array>");
     }
 
+    @Test
     public void testOptionalDoubleWithOldFormat() {
-        assertEquals(OptionalDouble.of(1.8), xstream.fromXML("" //
+        assertThat(xstream.<OptionalDouble>fromXML("" //
             + "<java.util.OptionalDouble>\n" //
             + "  <isPresent>true</isPresent>\n" //
             + "  <value>1.8</value>\n" //
-            + "</java.util.OptionalDouble>"));
+            + "</java.util.OptionalDouble>")).isEqualTo(OptionalDouble.of(1.8));
     }
 
+    @Test
     public void testEmptyOptionalInt() {
         final OptionalInt optional = OptionalInt.empty();
         assertBothWays(optional, "<optional-int></optional-int>");
     }
 
+    @Test
     public void testEmptyOptionalIntWithOldFormat() {
-        assertEquals(OptionalInt.empty(), xstream.fromXML("" //
+        assertThat(xstream.<OptionalInt>fromXML("" //
             + "<java.util.OptionalInt>\n" //
             + "  <isPresent>false</isPresent>\n" //
             + "  <value>0</value>\n" //
-            + "</java.util.OptionalInt>"));
+            + "</java.util.OptionalInt>")).isEqualTo(OptionalInt.empty());
     }
 
+    @Test
     public void testOptionalInt() {
         final OptionalInt optional = OptionalInt.of(42);
         assertBothWays(optional, "<optional-int>42</optional-int>");
     }
 
+    @Test
     public void testOptionalIntIsImmutable() {
         final OptionalInt[] array = new OptionalInt[3];
         array[0] = array[2] = OptionalInt.of(42);
@@ -413,32 +454,37 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</optional-int-array>");
     }
 
+    @Test
     public void testOptionalIntWithOldFormat() {
-        assertEquals(OptionalInt.of(42), xstream.fromXML("" //
+        assertThat(xstream.<OptionalInt>fromXML("" //
             + "<java.util.OptionalInt>\n" //
             + "  <isPresent>true</isPresent>\n" //
             + "  <value>42</value>\n" //
-            + "</java.util.OptionalInt>"));
+            + "</java.util.OptionalInt>")).isEqualTo(OptionalInt.of(42));
     }
 
+    @Test
     public void testEmptyOptionalLong() {
         final OptionalLong optional = OptionalLong.empty();
         assertBothWays(optional, "<optional-long></optional-long>");
     }
 
+    @Test
     public void testEmptyOptionalLongWithOldFormat() {
-        assertEquals(OptionalLong.empty(), xstream.fromXML("" //
+        assertThat(xstream.<OptionalLong>fromXML("" //
             + "<java.util.OptionalLong>\n" //
             + "  <isPresent>false</isPresent>\n" //
             + "  <value>0</value>\n" //
-            + "</java.util.OptionalLong>"));
+            + "</java.util.OptionalLong>")).isEqualTo(OptionalLong.empty());
     }
 
+    @Test
     public void testOptionalLong() {
         final OptionalLong optional = OptionalLong.of(2344556678888786L);
         assertBothWays(optional, "<optional-long>2344556678888786</optional-long>");
     }
 
+    @Test
     public void testOptionalLongIsImmutable() {
         final OptionalLong[] array = new OptionalLong[3];
         array[0] = array[2] = OptionalLong.of(2344556678888786L);
@@ -451,12 +497,13 @@ public class ExtendedTypesTest extends AbstractAcceptanceTest {
             + "</optional-long-array>");
     }
 
+    @Test
     public void testOptionalLongWithOldFormat() {
-        assertEquals(OptionalLong.of(2344556678888786L), xstream.fromXML("" //
+        assertThat(xstream.<OptionalLong>fromXML("" //
             + "<java.util.OptionalLong>\n" //
             + "  <isPresent>true</isPresent>\n" //
             + "  <value>2344556678888786</value>\n" //
-            + "</java.util.OptionalLong>"));
+            + "</java.util.OptionalLong>")).isEqualTo(OptionalLong.of(2344556678888786L));
     }
 
 }

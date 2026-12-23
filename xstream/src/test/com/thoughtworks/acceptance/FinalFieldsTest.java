@@ -11,11 +11,15 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.reflection.ObjectAccessException;
 import com.thoughtworks.xstream.converters.reflection.PureJavaReflectionProvider;
 import com.thoughtworks.xstream.core.JVM;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class FinalFieldsTest extends AbstractAcceptanceTest {
@@ -25,6 +29,7 @@ public class FinalFieldsTest extends AbstractAcceptanceTest {
         final int number = 9;
     }
 
+    @Test
     public void testSerializeFinalFieldsIfSupported() {
         xstream = new XStream(JVM.newReflectionProvider());
         setupSecurity(xstream);
@@ -36,6 +41,7 @@ public class FinalFieldsTest extends AbstractAcceptanceTest {
             + "</thing>");
     }
 
+    @Test
     public void testExceptionThrownUponSerializationIfNotSupport() {
         xstream = new XStream(new PureJavaReflectionProvider());
         xstream.alias("thing", ThingWithFinalField.class);
@@ -43,8 +49,8 @@ public class FinalFieldsTest extends AbstractAcceptanceTest {
         try {
             xstream.toXML(new ThingWithFinalField());
         } catch (final ObjectAccessException expectedException) {
-            assertEquals("Invalid final field " + ThingWithFinalField.class.getName() + ".number", expectedException
-                .getMessage());
+            assertThat(expectedException
+                .getMessage()).isEqualTo("Invalid final field " + ThingWithFinalField.class.getName() + ".number");
         }
     }
 }

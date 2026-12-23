@@ -10,22 +10,24 @@
  */
 package com.thoughtworks.xstream.converters.enums;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.enums.EnumMapperTest.TypeWithEnums;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class EnumCustomConverterTest extends TestCase {
+public class EnumCustomConverterTest {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
         xstream.allowTypes(TypeWithEnums.class);
         xstream.allowTypesByWildcard(this.getClass().getName() + "$*");
@@ -33,14 +35,16 @@ public class EnumCustomConverterTest extends TestCase {
         xstream.alias("polymorphic", PolymorphicEnum.class);
     }
 
+    @Test
     public void testCanBeUsedDirectly() {
         xstream.registerConverter(new PolymorphicEnumConverter<PolymorphicEnum>(PolymorphicEnum.class));
         final String expectedXml = "<polymorphic>b</polymorphic>";
         final PolymorphicEnum in = PolymorphicEnum.B;
-        assertEquals(expectedXml, xstream.toXML(in));
-        assertEquals(in, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
+        assertThat(xstream.<PolymorphicEnum>fromXML(expectedXml)).isEqualTo(in);
     }
 
+    @Test
     public void testCanBeUsedForMember() {
         xstream.registerConverter(new PolymorphicEnumConverter<PolymorphicEnum>(PolymorphicEnum.class));
         xstream.alias("type", TypeWithEnums.class);
@@ -54,12 +58,13 @@ public class EnumCustomConverterTest extends TestCase {
         in.poly = PolymorphicEnum.B;
         in.simple = SimpleEnum.GREEN;
         in.big = BigEnum.C3;
-        assertEquals(expectedXml, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
         final TypeWithEnums out = xstream.<TypeWithEnums>fromXML(expectedXml);
-        assertSame(out.poly, PolymorphicEnum.B);
-        assertSame(out.simple, SimpleEnum.GREEN);
+        assertThat(PolymorphicEnum.B).isSameAs(out.poly);
+        assertThat(SimpleEnum.GREEN).isSameAs(out.simple);
     }
 
+    @Test
     public void testCanBeUsedForAttribute() {
         xstream.registerConverter(new PolymorphicEnumConverter<PolymorphicEnum>(PolymorphicEnum.class));
         xstream.alias("type", TypeWithEnums.class);
@@ -73,12 +78,13 @@ public class EnumCustomConverterTest extends TestCase {
         in.poly = PolymorphicEnum.B;
         in.simple = SimpleEnum.GREEN;
         in.big = BigEnum.C3;
-        assertEquals(expectedXml, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
         final TypeWithEnums out = xstream.<TypeWithEnums>fromXML(expectedXml);
-        assertSame(out.poly, PolymorphicEnum.B);
-        assertSame(out.simple, SimpleEnum.GREEN);
+        assertThat(PolymorphicEnum.B).isSameAs(out.poly);
+        assertThat(SimpleEnum.GREEN).isSameAs(out.simple);
     }
 
+    @Test
     public void testCanBeUsedLocallyForAttribute() {
         xstream.registerLocalConverter(TypeWithEnums.class, "poly", new PolymorphicEnumConverter<PolymorphicEnum>(
             PolymorphicEnum.class));
@@ -93,10 +99,10 @@ public class EnumCustomConverterTest extends TestCase {
         in.poly = PolymorphicEnum.B;
         in.simple = SimpleEnum.GREEN;
         in.big = BigEnum.C3;
-        assertEquals(expectedXml, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
         final TypeWithEnums out = xstream.<TypeWithEnums>fromXML(expectedXml);
-        assertSame(out.poly, PolymorphicEnum.B);
-        assertSame(out.simple, SimpleEnum.GREEN);
+        assertThat(PolymorphicEnum.B).isSameAs(out.poly);
+        assertThat(SimpleEnum.GREEN).isSameAs(out.simple);
     }
 
     private final static class PolymorphicEnumConverter<T extends Enum<T>> extends EnumSingleValueConverter<T> {

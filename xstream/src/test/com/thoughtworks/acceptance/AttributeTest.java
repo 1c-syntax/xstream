@@ -15,6 +15,10 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.basic.AbstractSingleValueConverter;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
@@ -30,12 +34,14 @@ import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 public class AttributeTest extends AbstractAcceptanceTest {
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         TimeZoneChanger.change("GMT");
     }
 
     @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
         super.tearDown();
@@ -103,6 +109,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAllowsAttributeWithCustomConverterAndFieldName() {
         final One one = new One();
         one.two = new Two();
@@ -119,6 +126,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(one, expected);
     }
 
+    @Test
     public void testDoesNotAllowAttributeWithCustomConverterAndDifferentFieldName() {
         final One one = new One();
         one.two = new Two();
@@ -155,6 +163,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(four, expected);
     }
 
+    @Test
     public void testAllowsAttributeWithKnownConverterAndFieldName() throws Exception {
         final Three three = new Three();
         final DateFormat format = new SimpleDateFormat("dd/MM/yyyy");
@@ -167,6 +176,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(three, expected);
     }
 
+    @Test
     public void testAllowsAttributeWithArbitraryFieldType() {
         final One one = new One();
         one.two = new Two();
@@ -183,6 +193,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(one, expected);
     }
 
+    @Test
     public void testDoesNotAllowAttributeWithNullAttribute() {
         final One one = new One();
         one.two = new Two();
@@ -198,6 +209,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(one, expected);
     }
 
+    @Test
     public void testAllowsAttributeToBeAliased() {
         final One one = new One();
         one.two = new Two();
@@ -215,6 +227,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(one, expected);
     }
 
+    @Test
     public void testCanHandleNullValues() {
         final C c = new C(null, null, 0);
         xstream.alias("C", C.class);
@@ -227,6 +240,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(c, expected);
     }
 
+    @Test
     public void testCanHandlePrimitiveValues() {
         final C c = new C(null, null, 0);
         xstream.alias("C", C.class);
@@ -254,6 +268,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAllowsAnAttributeForASpecificField() {
         xstream.alias("camera", Camera.class);
         xstream.useAttributeFor(Camera.class, "name");
@@ -268,6 +283,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(camera, expected);
     }
 
+    @Test
     public void testAllowsAnAttributeForASpecificAliasedField() {
         xstream.alias("camera", Camera.class);
         xstream.aliasAttribute(Camera.class, "name", "model");
@@ -291,6 +307,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAllowsAnAttributeForASpecificFieldInASuperClass() {
         xstream.alias("camera", PersonalizedCamera.class);
         xstream.useAttributeFor(Camera.class, "name");
@@ -306,6 +323,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         assertBothWays(camera, expected);
     }
 
+    @Test
     public void testAllowsAnAttributeForAFieldOfASpecialTypeAlsoInASuperClass() {
         xstream.alias("camera", PersonalizedCamera.class);
         xstream.useAttributeFor("name", String.class);
@@ -339,6 +357,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAttributeNamedLikeTransientFieldDoesNotAbortDeserializationOfFollowingFields() {
         xstream.setMode(XStream.ID_REFERENCES);
         xstream.alias("transient", TransientIdField.class);
@@ -365,6 +384,7 @@ public class AttributeTest extends AbstractAcceptanceTest {
         }
     };
 
+    @Test
     public void testAttributeMayHaveXmlUnfriendlyName() {
         xstream.alias("person", Person.class);
         xstream.useAttributeFor(Person.class, "_name");

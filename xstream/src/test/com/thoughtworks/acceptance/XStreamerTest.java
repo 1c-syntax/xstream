@@ -22,11 +22,17 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.OpenSourceSoftware;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.XStreamer;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.security.TypePermission;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -37,6 +43,7 @@ public class XStreamerTest extends AbstractAcceptanceTest {
     private Transformer transformer;
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
 
@@ -50,6 +57,7 @@ public class XStreamerTest extends AbstractAcceptanceTest {
         private XStream myXStream;
     }
 
+    @Test
     public void testDetectsSelfMarshalling() {
         final ImplicitXStreamContainer c = new ImplicitXStreamContainer();
         c.myXStream = xstream;
@@ -57,10 +65,11 @@ public class XStreamerTest extends AbstractAcceptanceTest {
             xstream.toXML(c);
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertTrue(e.getMessage().contains("XStream instance"));
+            assertThat(e.getMessage().contains("XStream instance")).isTrue();
         }
     }
 
+    @Test
     public void testCanConvertAnotherInstance() throws TransformerException {
         final XStream x = createXStream();
         final String xml = normalizedXStreamXML(xstream.toXML(x));
@@ -69,9 +78,10 @@ public class XStreamerTest extends AbstractAcceptanceTest {
         }
         final XStream serialized = (XStream)xstream.fromXML(xml);
         final String xmlSerialized = normalizedXStreamXML(xstream.toXML(serialized));
-        assertEquals(xml, xmlSerialized);
+        assertThat(xmlSerialized).isEqualTo(xml);
     }
 
+    @Test
     public void testCanBeUsedAfterSerialization() throws TransformerException {
         final String xml = xstream.toXML(createXStream());
         for (final TypePermission permission : XStreamer.getDefaultPermissions()) {
@@ -81,11 +91,12 @@ public class XStreamerTest extends AbstractAcceptanceTest {
         testCanConvertAnotherInstance();
     }
 
+    @Test
     public void testCanSerializeSelfContained() throws ClassNotFoundException, ObjectStreamException {
         final OpenSourceSoftware oos = new OpenSourceSoftware("Walnes", "XStream", "BSD");
         xstream.alias("software", OpenSourceSoftware.class);
         final String xml = new XStreamer().toXML(xstream, oos);
-        assertEquals(oos, new XStreamer().fromXML(xml));
+        assertThat(new XStreamer().<OpenSourceSoftware>fromXML(xml)).isEqualTo(oos);
     }
 
     private String normalizedXStreamXML(final String xml) throws TransformerException {

@@ -14,22 +14,27 @@ import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
-public class SortableFieldKeySorterTest extends TestCase {
+public class SortableFieldKeySorterTest {
 
+    @Test
     public void testDoesNotAffectUnregisteredTypes() {
         final SortableFieldKeySorter sorter = new SortableFieldKeySorter();
         sorter.registerFieldOrder(Mother.class, new String[]{"field2", "field1"});
         sorter.registerFieldOrder(Child.class, new String[]{"field2", "field1"});
         final Map<FieldKey, Field> originalMap = buildMap(Base.class);
         final Map<FieldKey, Field> map = sorter.sort(Base.class, originalMap);
-        assertEquals(originalMap, map);
+        assertThat(map).isEqualTo(originalMap);
     }
 
+    @Test
     public void testIgnoresUnknownFields() {
         final SortableFieldKeySorter sorter = new SortableFieldKeySorter();
         final String[] fieldOrder = new String[]{"whatever", "field2", "field1", "field3"};
@@ -37,12 +42,13 @@ public class SortableFieldKeySorterTest extends TestCase {
         final Map<FieldKey, Field> originalMap = buildMap(Child.class);
         final Map<FieldKey, Field> map = sorter.sort(Child.class, originalMap);
         final Field[] fields = map.values().toArray(new Field[map.size()]);
-        assertEquals(fieldOrder.length - 1, fields.length);
+        assertThat(fields.length).isEqualTo(fieldOrder.length - 1);
         for (int i = 1; i < fieldOrder.length; i++) {
-            assertEquals(fieldOrder[i], fields[i - 1].getName());
+            assertThat(fields[i - 1].getName()).isEqualTo(fieldOrder[i]);
         }
     }
 
+    @Test
     public void testComplainsIfSomeFieldIsNotSpecified() {
         final SortableFieldKeySorter sorter = new SortableFieldKeySorter();
         sorter.registerFieldOrder(Base.class, new String[]{"field3"});
@@ -50,10 +56,11 @@ public class SortableFieldKeySorterTest extends TestCase {
             sorter.sort(Base.class, buildMap(Base.class));
             fail();
         } catch (final ConversionException ex) {
-            assertEquals(Base.class.getName(), ex.get("sort-type"));
+            assertThat(ex.get("sort-type")).isEqualTo(Base.class.getName());
         }
     }
 
+    @Test
     public void testSortsMapAccordingToDefinedFieldOrder() {
         final SortableFieldKeySorter sorter = new SortableFieldKeySorter();
         final String[] fieldOrder = new String[]{"field2", "field1", "field3"};
@@ -61,9 +68,9 @@ public class SortableFieldKeySorterTest extends TestCase {
         final Map<FieldKey, Field> originalMap = buildMap(Child.class);
         final Map<FieldKey, Field> map = sorter.sort(Child.class, originalMap);
         final Field[] fields = map.values().toArray(new Field[map.size()]);
-        assertEquals(fieldOrder.length, fields.length);
+        assertThat(fields.length).isEqualTo(fieldOrder.length);
         for (int i = 0; i < fieldOrder.length; i++) {
-            assertEquals(fieldOrder[i], fields[i].getName());
+            assertThat(fields[i].getName()).isEqualTo(fieldOrder[i]);
         }
     }
 

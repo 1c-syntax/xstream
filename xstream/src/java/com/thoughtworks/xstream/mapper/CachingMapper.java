@@ -37,17 +37,17 @@ public class CachingMapper extends MapperWrapper implements Caching {
     @Override
     public Class<?> realClass(final String elementName) {
         final Object cached = realClassCache.get(elementName);
-        if (cached != null) {
-            if (cached instanceof Class) {
-                return (Class<?>)cached;
-            } else if (cached instanceof XStreamException) {
-                throw (XStreamException)cached;
-            }
+        if (cached instanceof Class) {
+            return (Class<?>)cached;
+        } else if (cached instanceof XStreamException) {
+            throw (XStreamException)cached;
         }
 
+        // cache miss or an unexpected value (e.g. a stale success marker) — resolve anew
         try {
-            realClassCache.putIfAbsent(elementName, super.realClass(elementName));
-            return (Class<?>)realClassCache.get(elementName);
+            final Class<?> resolved = super.realClass(elementName);
+            realClassCache.putIfAbsent(elementName, resolved);
+            return resolved;
         } catch (final ForbiddenClassException | CannotResolveClassException e) {
             realClassCache.putIfAbsent(elementName, e);
             throw e;
@@ -57,18 +57,14 @@ public class CachingMapper extends MapperWrapper implements Caching {
     @Override
     public void checkPermissions(final Class<?> type) {
         final Object cached = realClassCache.get(type.getName());
-        if (cached != null) {
-            if (cached instanceof ForbiddenClassException) {
-                throw (XStreamException)cached;
-            }
-        } else {
-            try {
-                super.checkPermissions(type);
-            } catch (final ForbiddenClassException e) {
-                realClassCache.put(type.getName(), e);
-                throw e;
-            }
-            realClassCache.put(type.getName(), this);
+        if (cached instanceof ForbiddenClassException) {
+            throw (XStreamException)cached;
+        }
+        try {
+            super.checkPermissions(type);
+        } catch (final ForbiddenClassException e) {
+            realClassCache.put(type.getName(), e);
+            throw e;
         }
     }
 

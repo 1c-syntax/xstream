@@ -14,13 +14,19 @@ package com.thoughtworks.acceptance;
 import java.util.ArrayList;
 import java.util.LinkedList;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.acceptance.someobjects.WithList;
 import com.thoughtworks.xstream.converters.ConversionException;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 public class ConcreteClassesTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testDefaultImplementationOfInterface() {
 
         xstream.alias("with-list", WithList.class);
@@ -37,6 +43,7 @@ public class ConcreteClassesTest extends AbstractAcceptanceTest {
 
     }
 
+    @Test
     public void testAlternativeImplementationOfInterface() {
 
         xstream.alias("with-list", WithList.class);
@@ -72,6 +79,7 @@ public class ConcreteClassesTest extends AbstractAcceptanceTest {
         MyInterface field2;
     }
 
+    @Test
     public void testCustomInterfaceCanHaveMultipleImplementations() {
         xstream.alias("intf", MyInterface.class);
         xstream.alias("imp1", MyImp1.class);
@@ -93,14 +101,15 @@ public class ConcreteClassesTest extends AbstractAcceptanceTest {
             + "</h>";
 
         final String xml = xstream.toXML(in);
-        assertEquals(expected, xml);
+        assertThat(xml).isEqualTo(expected);
 
         final MyHolder out = xstream.fromXML(xml);
-        assertEquals(MyImp1.class, out.field1.getClass());
-        assertEquals(MyImp2.class, out.field2.getClass());
-        assertEquals(2, ((MyImp2)out.field2).y);
+        assertThat(out.field1.getClass()).isEqualTo(MyImp1.class);
+        assertThat(out.field2.getClass()).isEqualTo(MyImp2.class);
+        assertThat(((MyImp2)out.field2).y).isEqualTo(2);
     }
 
+    @Test
     public void testUnknownChildMatchingATypeThrowsConversionException() {
         xstream.alias("h", MyHolder.class);
 

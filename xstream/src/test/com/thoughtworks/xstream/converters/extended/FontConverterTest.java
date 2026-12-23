@@ -16,45 +16,56 @@ import java.awt.Toolkit;
 import java.awt.font.TextAttribute;
 import java.util.Map;
 
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.reflection.PureJavaReflectionProvider;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class FontConverterTest extends TestCase {
+public class FontConverterTest {
     private XStream xstream;
     private Font in;
 
-    public static Test suite() {
+    private static final boolean AVAILABLE = isAvailable();
+
+    @BeforeAll
+    static void assumeAvailable() {
+        Assumptions.assumeTrue(AVAILABLE, "optional dependency not available");
+    }
+
+    private static boolean isAvailable() {
         // Only try to run this test case if graphics environment is available
         try {
             new Font("Arial", Font.BOLD, 20);
-            return new TestSuite(FontConverterTest.class);
+            return true;
         } catch (final Throwable t) {
-            return new TestSuite();
+            return false;
         }
     }
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         // fonts should be serializable also with pure Java
         xstream = new XStream(new PureJavaReflectionProvider());
         xstream.allowTypes(Font.class, TextAttribute.class);
         in = new Font("Arial", Font.BOLD, 20);
     }
 
+    @Test
     public void testConvertsToFontThatEqualsOriginal() {
         // execute
         final Font out = (Font)xstream.fromXML(xstream.toXML(in));
 
         // assert
-        assertEquals(in, out);
+        assertThat(out).isEqualTo(in);
     }
 
+    @Test
     public void testProducesFontThatHasTheSameAttributes() {
         // execute
         final Font out = xstream.<Font>fromXML(xstream.toXML(in));
@@ -63,9 +74,10 @@ public class FontConverterTest extends TestCase {
         final Map<TextAttribute, ?> inAttributes = in.getAttributes();
         final Map<TextAttribute, ?> outAttributes = out.getAttributes();
 
-        assertEquals(inAttributes, outAttributes);
+        assertThat(outAttributes).isEqualTo(inAttributes);
     }
 
+    @Test
     public void testUnmarshalsCurrentFormat() {
         // XML representation since 1.4.5
         final String xml = (""
@@ -81,9 +93,10 @@ public class FontConverterTest extends TestCase {
         final Font out = xstream.<Font>fromXML(xml);
 
         // assert
-        assertEquals(in, out);
+        assertThat(out).isEqualTo(in);
     }
 
+    @Test
     public void testUnmarshalsOldFormat() {
         // XML representation pre 1.4.5
         final String xml = ""
@@ -122,9 +135,10 @@ public class FontConverterTest extends TestCase {
         final Font out = xstream.<Font>fromXML(xml);
 
         // assert
-        assertEquals(in, out);
+        assertThat(out).isEqualTo(in);
     }
 
+    @Test
     public void testCorrectlyInitializesFontToPreventJvmCrash() {
         // If a font has not been constructed in the correct way, the JVM crashes horribly through some internal
         // native code, whenever the font is rendered to screen.

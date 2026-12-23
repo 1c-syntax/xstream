@@ -17,10 +17,14 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamInclude;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -101,6 +105,7 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAreDetectedInParameterizedTypes() {
         final String xml = ""
             + "<param>\n"
@@ -113,6 +118,7 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
         assertBothWays(new ParameterizedContainer(), xml);
     }
 
+    @Test
     public void testAreDetectedInNestedParameterizedTypes() {
         final String xml = ""
             + "<param>\n"
@@ -127,6 +133,7 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
         assertBothWays(new DoubleParameterizedContainer(), xml);
     }
 
+    @Test
     public void testAreDetectedInArrays() {
         final InternalType[] internalTypes = new InternalType[]{new InternalType(), new InternalType()};
         final String xml = ""
@@ -141,6 +148,7 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
         assertBothWays(internalTypes, xml);
     }
 
+    @Test
     public void testAreDetectedInParametrizedArrays() {
         @SuppressWarnings("unchecked")
         final ParameterizedType<String>[] types = new ParameterizedType[]{
@@ -157,6 +165,7 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
         assertBothWays(types, xml);
     }
 
+    @Test
     public void testAreDetectedInJDKCollection() {
         final List<InternalType> list = new ArrayList<InternalType>();
         list.add(new InternalType());
@@ -169,6 +178,7 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
         assertBothWays(list, xml);
     }
 
+    @Test
     public void testForClassIsDetectedAtDeserialization() {
         // must preprocess annotations here
         xstream.processAnnotations(InternalType.class);
@@ -177,9 +187,10 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
             + "<second>\n" //
             + "  <aliased>value</aliased>\n" //
             + "</second>";
-        assertEquals(internalType, xstream.fromXML(xml));
+        assertThat(xstream.<InternalType>fromXML(xml)).isEqualTo(internalType);
     }
 
+    @Test
     public void testForClassInObjectStreamIsDetectedAtDeserialization() throws IOException, ClassNotFoundException {
         // must preprocess annotations here
         xstream.processAnnotations(InternalType.class);
@@ -193,13 +204,14 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
             + "  </second>\n"
             + "</root>";
         final ObjectInputStream in = xstream.createObjectInputStream(new StringReader(xml));
-        assertEquals(internalType, in.readObject());
+        assertThat(in.readObject()).isEqualTo(internalType);
         in.close();
     }
 
     @XStreamInclude({InternalType.class})
     interface Include {}
 
+    @Test
     public void testCanBeIncluded() {
         // must preprocess annotations from marker interface with inclusion
         xstream.processAnnotations(Include.class);
@@ -208,6 +220,6 @@ public class AnnotationsTest extends AbstractAcceptanceTest {
             + "<second>\n" //
             + "  <aliased>value</aliased>\n" //
             + "</second>";
-        assertEquals(internalType, xstream.fromXML(xml));
+        assertThat(xstream.<InternalType>fromXML(xml)).isEqualTo(internalType);
     }
 }

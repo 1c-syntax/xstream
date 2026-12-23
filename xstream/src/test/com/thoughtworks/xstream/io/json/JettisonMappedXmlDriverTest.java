@@ -23,6 +23,9 @@ import java.util.Date;
 import java.util.Properties;
 
 import org.codehaus.jettison.mapped.Configuration;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.acceptance.objects.Category;
@@ -33,7 +36,7 @@ import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.testutil.TimeZoneChanger;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -41,7 +44,7 @@ import junit.framework.TestCase;
  *
  * @author Dejan Bosanac
  */
-public class JettisonMappedXmlDriverTest extends TestCase {
+public class JettisonMappedXmlDriverTest {
 
     private final static String SIMPLE = "{'product':{'name':'Banana','id':123,'price':23}}".replace('\'', '"');
     private final static String HIERARCHY =
@@ -50,9 +53,8 @@ public class JettisonMappedXmlDriverTest extends TestCase {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         TimeZoneChanger.change("UTC");
         xstream = new XStream(new JettisonMappedXmlDriver());
         xstream.allowTypesByWildcard(AbstractAcceptanceTest.class.getPackage().getName() + ".*objects.**");
@@ -61,25 +63,27 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         xstream.alias("product", Product.class);
     }
 
-    @Override
+    @AfterEach
     protected void tearDown() throws Exception {
         TimeZoneChanger.reset();
-        super.tearDown();
     }
 
+    @Test
     public void testReadSimple() {
         final Product product = (Product)xstream.fromXML(SIMPLE);
-        assertEquals(product.getName(), "Banana");
-        assertEquals(product.getId(), "123");
-        assertEquals("" + product.getPrice(), "" + 23.00);
+        assertThat(product.getName()).isEqualTo("Banana");
+        assertThat(product.getId()).isEqualTo("123");
+        assertThat("" + product.getPrice()).isEqualTo("" + 23.00);
     }
 
+    @Test
     public void testWriteSimple() {
         final Product product = new Product("Banana", "123", 23.00);
         final String result = xstream.toXML(product);
-        assertEquals(SIMPLE, result);
+        assertThat(result).isEqualTo(SIMPLE);
     }
 
+    @Test
     public void testJettisonConfigured()
             throws ClassNotFoundException, InstantiationException, IllegalAccessException, NoSuchMethodException,
             InvocationTargetException {
@@ -94,10 +98,11 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         xstream.alias("product", Product.class);
         final Product product = new Product("Banana", "123", 23.00);
         final String result = xstream.toXML(product);
-        assertEquals("{'product':{'name':'Banana','id':'123','price':'23.0'}}".replace('\'', '"'), result);
-        assertEquals(product, xstream.fromXML(result));
+        assertThat(result).isEqualTo("{'product':{'name':'Banana','id':'123','price':'23.0'}}".replace('\'', '"'));
+        assertThat(xstream.<Object>fromXML(result)).isEqualTo(product);
     }
 
+    @Test
     public void testWriteHierarchy() {
         final Category<Product> category = new Category<Product>("fruit", "111");
         final ArrayList<Product> products = new ArrayList<Product>();
@@ -112,18 +117,20 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         products.add(mango);
         category.setProducts(products);
         final String result = xstream.toXML(category);
-        assertEquals(HIERARCHY, result);
+        assertThat(result).isEqualTo(HIERARCHY);
     }
 
+    @Test
     public void testHierarchyRead() {
         final Category<Product> parsedCategory = xstream.<Category<Product>>fromXML(HIERARCHY);
         final Product parsedBanana = parsedCategory.getProducts().get(0);
-        assertEquals("Banana", parsedBanana.getName());
-        assertEquals(3, parsedBanana.getTags().size());
-        assertEquals("yellow", parsedBanana.getTags().get(0));
-        assertEquals("tasty", parsedBanana.getTags().get(2));
+        assertThat(parsedBanana.getName()).isEqualTo("Banana");
+        assertThat(parsedBanana.getTags().size()).isEqualTo(3);
+        assertThat(parsedBanana.getTags().get(0)).isEqualTo("yellow");
+        assertThat(parsedBanana.getTags().get(2)).isEqualTo("tasty");
     }
 
+    @Test
     public void testObjectStream() throws IOException, ClassNotFoundException {
         final Product product = new Product("Banana", "123", 23.00);
         final StringWriter writer = new StringWriter();
@@ -131,13 +138,14 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         oos.writeObject(product);
         oos.close();
         final String json = writer.toString();
-        assertEquals("{\"oos\":" + SIMPLE + "}", json);
+        assertThat(json).isEqualTo("{\"oos\":" + SIMPLE + "}");
         try (final ObjectInputStream ois = xstream.createObjectInputStream(new StringReader(json))) {
             final Product parsedProduct = (Product)ois.readObject();
-            assertEquals(product.toString(), parsedProduct.toString());
+            assertThat(parsedProduct.toString()).isEqualTo(product.toString());
         }
     }
 
+    @Test
     public void testDoesHandleQuotesAndEscapes() {
         final String[] strings = new String[]{
             "last\"", "\"first", "\"between\"", "around \"\" it", "back\\slash", "forward/slash"};
@@ -149,55 +157,61 @@ public class JettisonMappedXmlDriverTest extends TestCase {
             + "#around \\\"\\\" it#,"
             + "#back\\\\slash#,"
             + "#forward\\/slash#]}]}").replace('#', '"');
-        assertEquals(expected, xstream.toXML(strings));
+        assertThat(xstream.toXML(strings)).isEqualTo(expected);
     }
 
+    @Test
     public void testDoesEscapeValuesAccordingRfc4627() {
         final String expected = "{'string':'\\u0000\\u0001\\u001f \uffee'}".replace('\'', '"');
-        assertEquals(expected, xstream.toXML("\u0000\u0001\u001f\u0020\uffee"));
+        assertThat(xstream.toXML("\u0000\u0001\u001f\u0020\uffee")).isEqualTo(expected);
     }
 
+    @Test
     public void testListWithOneSimpleObject() {
         final ArrayList<String> list1 = new ArrayList<String>();
         list1.add("one");
         final String json = xstream.toXML(list1);
-        assertEquals("{'list':[{'string':'one'}]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'list':[{'string':'one'}]}".replace('\'', '"'));
         final ArrayList<String> list2 = xstream.<ArrayList<String>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
+    @Test
     public void testListWithSimpleObjects() {
         final ArrayList<String> list1 = new ArrayList<String>();
         list1.add("one");
         list1.add("two");
         list1.add("three");
         final String json = xstream.toXML(list1);
-        assertEquals("{'list':[{'string':['one','two','three']}]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'list':[{'string':['one','two','three']}]}".replace('\'', '"'));
         final ArrayList<String> list2 = xstream.<ArrayList<String>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
+    @Test
     public void testListWithDifferentSimpleObjects() {
         final ArrayList<Object> list1 = new ArrayList<Object>();
         list1.add("one");
         list1.add(Integer.valueOf(2));
         list1.add(Float.valueOf(3.3f));
         final String json = xstream.toXML(list1);
-        assertEquals("{'list':[{'string':'one','int':2,'float':3.3}]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'list':[{'string':'one','int':2,'float':3.3}]}".replace('\'', '"'));
         final ArrayList<Object> list2 = xstream.<ArrayList<Object>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
+    @Test
     public void testSingletonListWithComplexObject() {
         final Product product = new Product("Banana", "123", 23.00);
         final ArrayList<Product> list1 = new ArrayList<Product>();
         list1.add(product);
         final String json = xstream.toXML(list1);
-        assertEquals("{'list':[{'product':{'name':'Banana','id':123,'price':23}}]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'list':[{'product':{'name':'Banana','id':123,'price':23}}]}".replace('\'', '"'));
         final ArrayList<Product> list2 = xstream.<ArrayList<Product>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
+    @Test
     public void testListWithComplexNestedObjects() {
         final ArrayList<Product> list1 = new ArrayList<Product>();
         list1.add(new Product("Banana", "123", 23.00));
@@ -207,19 +221,19 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         list1.get(1).setTags(tags);
         tags.add(new Product("Braeburn", "47.1", 10.00));
         final String json = xstream.toXML(list1);
-        assertEquals(
+        assertThat(json).isEqualTo(
             "{'list':[{'product':[{'name':'Banana','id':123,'price':23},{'name':'Apple','id':47,'price':11,'tags':[{'product':{'name':'Braeburn','id':47.1,'price':10}}]},{'name':'Orange','id':100,'price':42}]}]}"
-                .replace('\'', '"'), json);
+                .replace('\'', '"'));
         final ArrayList<Product> list2 = xstream.<ArrayList<Product>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
     public void todoTestEmptyList() {
         final ArrayList<?> list1 = new ArrayList<Object>();
         final String json = xstream.toXML(list1);
-        assertEquals("{'list':[]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'list':[]}".replace('\'', '"'));
         final ArrayList<?> list2 = xstream.<ArrayList<?>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
     public static class Topic extends StandardObject {
@@ -229,6 +243,7 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         Date createdOn;
     }
 
+    @Test
     public void testDefaultValue() {
         final Topic topic1 = new Topic();
         topic1.id = 4711;
@@ -236,34 +251,37 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         topic1.createdOn = new Timestamp(1000);
         xstream.alias("topic", Topic.class);
         final String json = xstream.toXML(topic1);
-        assertEquals(
+        assertThat(json).isEqualTo(
             "{'topic':{'id':4711,'description':'JSON','createdOn':{'@class':'sql-timestamp','$':'1970-01-01 00:00:01'}}}"
-                .replace('\'', '"'), json);
+                .replace('\'', '"'));
         final Topic topic2 = (Topic)xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(topic2));
+        assertThat(xstream.toXML(topic2)).isEqualTo(json);
     }
 
+    @Test
     public void testLongValueWithHighPrecision() {
         final Topic topic1 = new Topic();
         topic1.id = Long.MAX_VALUE;
         topic1.description = "JSON";
         xstream.alias("topic", Topic.class);
         final String json = xstream.toXML(topic1);
-        assertEquals("{'topic':{'id':9223372036854775807,'description':'JSON'}}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'topic':{'id':9223372036854775807,'description':'JSON'}}".replace('\'', '"'));
         final Topic topic2 = (Topic)xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(topic2));
+        assertThat(xstream.toXML(topic2)).isEqualTo(json);
     }
 
+    @Test
     public void testEmbeddedXml() {
         final ArrayList<String> list1 = new ArrayList<String>();
         list1.add("<xml attribute=\"foo\"><![CDATA[&quot;\"\'<>]]></xml>");
         final String json = xstream.toXML(list1);
-        assertEquals("{\"list\":[{\"string\":\"<xml attribute=\\\"foo\\\"><![CDATA[&quot;\\\"'<>]]><\\/xml>\"}]}",
-            json);
+        assertThat(json).isEqualTo(
+            "{\"list\":[{\"string\":\"<xml attribute=\\\"foo\\\"><![CDATA[&quot;\\\"'<>]]><\\/xml>\"}]}");
         final ArrayList<String> list2 = xstream.<ArrayList<String>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
+    @Test
     public void testArrayList() {
         final ArrayList<Object> list1 = new ArrayList<Object>();
         list1.add(Integer.valueOf(12));
@@ -271,7 +289,7 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         list1.add(Integer.valueOf(13));
         final String json = xstream.toXML(list1);
         final ArrayList<?> list2 = xstream.<ArrayList<?>>fromXML(json);
-        assertEquals(json, xstream.toXML(list2));
+        assertThat(xstream.toXML(list2)).isEqualTo(json);
     }
 
     private static class SpecialCharacters extends StandardObject {
@@ -280,41 +298,44 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         String _foo__$_;
     }
 
+    @Test
     public void testSpecialNames() {
         final SpecialCharacters sc = new SpecialCharacters();
         sc._foo__$_ = "bar";
         final String json = xstream.toXML(sc);
-        assertEquals(
+        assertThat(json).isEqualTo(
             "{'com.thoughtworks.xstream.io.json.JettisonMappedXmlDriverTest$SpecialCharacters':{'_foo__$_':'bar'}}"
-                .replace('\'', '"'), json);
+                .replace('\'', '"'));
         final SpecialCharacters sc2 = (SpecialCharacters)xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(sc2));
+        assertThat(xstream.toXML(sc2)).isEqualTo(json);
     }
 
+    @Test
     public void testProperties() {
         final Properties properties = new Properties();
         properties.setProperty("key.1", "Value 1");
         String json = xstream.toXML(properties);
-        assertEquals("{'properties':[{'property':{'@name':'key.1','@value':'Value 1'}}]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'properties':[{'property':{'@name':'key.1','@value':'Value 1'}}]}".replace('\'', '"'));
         Properties properties2 = (Properties)xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(properties2));
+        assertThat(xstream.toXML(properties2)).isEqualTo(json);
 
         properties.setProperty("key.2", "Value 2");
         json = xstream.toXML(properties);
-        assertEquals(
+        assertThat(json).isEqualTo(
             "{'properties':[{'property':[{'@name':'key.2','@value':'Value 2'},{'@name':'key.1','@value':'Value 1'}]}]}"
-                .replace('\'', '"'), json);
+                .replace('\'', '"'));
         properties2 = (Properties)xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(properties2));
+        assertThat(xstream.toXML(properties2)).isEqualTo(json);
     }
 
+    @Test
     public void testEmptyArray() {
         xstream.alias("exception", Exception.class);
         final Exception[] exceptions = new Exception[3];
         final String json = xstream.toXML(exceptions);
-        assertEquals("{'exception-array':[{'null':['','','']}]}".replace('\'', '"'), json);
+        assertThat(json).isEqualTo("{'exception-array':[{'null':['','','']}]}".replace('\'', '"'));
         final Exception[] exceptions2 = (Exception[])xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(exceptions2));
+        assertThat(xstream.toXML(exceptions2)).isEqualTo(json);
     }
 
     public void todoTestCanMarshalEmbeddedExternalizable() {
@@ -324,10 +345,10 @@ public class JettisonMappedXmlDriverTest extends TestCase {
         in.target = new SomethingExternalizable("Joe", "Walnes");
         final String json = xstream.toXML(in);
         // already wrong, Jettison reorders elements ...
-        assertEquals("{'owner':{'target':{'int':3,'string':['JoeWalnes','XStream'],'null':''}}}".replace('\'', '"'),
-            json);
+        assertThat(json).isEqualTo(
+            "{'owner':{'target':{'int':3,'string':['JoeWalnes','XStream'],'null':''}}}".replace('\'', '"'));
         final OwnerOfExternalizable owner = (OwnerOfExternalizable)xstream.fromXML(json);
-        assertEquals(json, xstream.toXML(owner));
-        assertEquals(in.target, owner.target);
+        assertThat(xstream.toXML(owner)).isEqualTo(json);
+        assertThat(owner.target).isEqualTo(in.target);
     }
 }

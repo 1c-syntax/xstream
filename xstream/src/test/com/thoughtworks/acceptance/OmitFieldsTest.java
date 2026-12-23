@@ -11,11 +11,16 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.mapper.Mapper;
 import com.thoughtworks.xstream.mapper.MapperWrapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 public class OmitFieldsTest extends AbstractAcceptanceTest {
@@ -27,6 +32,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         String neverIgnore;
     }
 
+    @Test
     public void testTransientFieldsAreOmittedByDefault() {
         final Thing in = new Thing();
         in.alwaysIgnore = "a";
@@ -42,14 +48,15 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.alias("thing", Thing.class);
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final Thing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testAdditionalFieldsCanBeExplicitlyOmitted() {
         final Thing in = new Thing();
         in.alwaysIgnore = "a";
@@ -65,12 +72,12 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "sometimesIgnore");
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final Thing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals(null, out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isNull();
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
     public static class DerivedThing extends Thing {
@@ -78,6 +85,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         String derived;
     }
 
+    @Test
     public void testInheritedFieldsCanBeExplicitlyOmittedThroughFacade() {
         final DerivedThing in = new DerivedThing();
         in.alwaysIgnore = "a";
@@ -95,15 +103,16 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "sometimesIgnore");
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final DerivedThing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals(null, out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
-        assertEquals("d", out.derived);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isNull();
+        assertThat(out.neverIgnore).isEqualTo("c");
+        assertThat(out.derived).isEqualTo("d");
     }
 
+    @Test
     public void testFieldsOfDerivedTypesCanBeExplicitlyOmittedThroughFacade() {
         final DerivedThing in = new DerivedThing();
         in.alwaysIgnore = "a";
@@ -121,13 +130,13 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(DerivedThing.class, "derived");
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final DerivedThing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
-        assertEquals(null, out.derived);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
+        assertThat(out.derived).isNull();
     }
 
     public static class AnotherThing extends StandardObject {
@@ -138,6 +147,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         String myCheese;
     }
 
+    @Test
     public void testFieldsCanBeIgnoredUsingCustomStrategy() {
         final AnotherThing in = new AnotherThing();
         in.stuff = "a";
@@ -173,15 +183,16 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.alias("thing", AnotherThing.class);
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final AnotherThing out = xstream.fromXML(actualXml);
-        assertEquals("a", out.stuff);
-        assertEquals("b", out.cheese);
-        assertEquals(null, out.myStuff);
-        assertEquals(null, out.myCheese);
+        assertThat(out.stuff).isEqualTo("a");
+        assertThat(out.cheese).isEqualTo("b");
+        assertThat(out.myStuff).isNull();
+        assertThat(out.myCheese).isNull();
     }
 
+    @Test
     public void testDeletedElementCanBeOmitted() {
         final String expectedXml = ""
             + "<thing>\n"
@@ -194,10 +205,11 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "meanwhileDeletedIgnore");
 
         final Thing out = xstream.fromXML(expectedXml);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testDeletedElementWithReferenceCanBeOmitted() {
         final String expectedXml = ""
             + "<thing>\n"
@@ -210,10 +222,11 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "meanwhileDeletedIgnore");
 
         final Thing out = xstream.fromXML(expectedXml);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testDeletedElementWithClassAttributeCanBeOmitted() {
         final String expectedXml = ""
             + "<thing>\n"
@@ -226,10 +239,11 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "meanwhileDeletedIgnore");
 
         final Thing out = xstream.fromXML(expectedXml);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testDeletedAttributeCanBeOmitted() {
         final String expectedXml = ""
             + "<thing meanwhileDeletedIgnore='c'>\n"
@@ -241,10 +255,11 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "meanwhileDeletedIgnore");
 
         final Thing out = xstream.fromXML(expectedXml);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testAttributeCanBeOmitted() {
         final String expectedXml = "<thing neverIgnore=\"c\"/>";
 
@@ -256,13 +271,14 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         in.alwaysIgnore = "a";
         in.sometimesIgnore = "b";
         in.neverIgnore = "c";
-        assertEquals(expectedXml, xstream.toXML(in));
+        assertThat(xstream.toXML(in)).isEqualTo(expectedXml);
 
         final Thing out = xstream.fromXML(expectedXml);
-        assertNull(out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.sometimesIgnore).isNull();
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testExistingFieldsCanBeExplicitlyOmittedAtDeserialization() {
         final String actualXml = ""
             + "<thing>\n"
@@ -274,11 +290,12 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "sometimesIgnore");
 
         final Thing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals(null, out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isNull();
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testExistingFieldsInDerivedClassesCanBeExplicitlyOmittedAtDeserialization() {
         final String actualXml = ""
             + "<thing>\n"
@@ -291,12 +308,13 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(DerivedThing.class, "derived");
 
         final DerivedThing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals("b", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
-        assertEquals(null, out.derived);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
+        assertThat(out.derived).isNull();
     }
 
+    @Test
     public void testExistingInheritedFieldsCanBeExplicitlyOmittedAtDeserialization() {
         final String actualXml = ""
             + "<thing>\n"
@@ -309,12 +327,13 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.omitField(Thing.class, "sometimesIgnore");
 
         final DerivedThing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals(null, out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
-        assertEquals("d", out.derived);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isNull();
+        assertThat(out.neverIgnore).isEqualTo("c");
+        assertThat(out.derived).isEqualTo("d");
     }
 
+    @Test
     public void testIgnoreUnknownElementsMatchingPattern() {
         final String actualXml = ""
             + "<thing>\n"
@@ -329,21 +348,22 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.ignoreUnknownElements("foo.*");
 
         final DerivedThing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals(null, out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
-        assertEquals("d", out.derived);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isNull();
+        assertThat(out.neverIgnore).isEqualTo("c");
+        assertThat(out.derived).isEqualTo("d");
 
         try {
             xstream.fromXML(actualXml.replaceAll("foobar", "unknown"));
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
             final String message = e.getMessage();
-            assertTrue(message, e.getMessage().substring(0, message.indexOf('\n')).endsWith(DerivedThing.class.getName()
-                + ".unknown"));
+            assertThat(e.getMessage().substring(0, message.indexOf('\n')).endsWith(DerivedThing.class.getName()
+                + ".unknown")).as(message).isTrue();
         }
     }
 
+    @Test
     public void testIgnoreAllUnknownElements() {
         final String actualXml = ""
             + "<thing>\n"
@@ -360,11 +380,12 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.ignoreUnknownElements();
 
         final Thing out = xstream.fromXML(actualXml);
-        assertEquals(null, out.alwaysIgnore);
-        assertEquals("a", out.sometimesIgnore);
-        assertEquals("c", out.neverIgnore);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.sometimesIgnore).isEqualTo("a");
+        assertThat(out.neverIgnore).isEqualTo("c");
     }
 
+    @Test
     public void testIgnoreNonExistingElementsMatchingTypeAlias() {
         xstream.alias("thing", Thing.class);
         xstream.ignoreUnknownElements("string");
@@ -377,6 +398,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         assertWithAsymmetricalXml(thing, provided, expected);
     }
 
+    @Test
     public void testIgnoredElementIsNotInstantiated() {
         xstream.alias("thing", Thing.class);
         xstream.ignoreUnknownElements("int");
@@ -403,6 +425,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testAnOmittedFieldMakesADefinedInAttributeSuperfluous() {
         final ThingAgain in = new ThingAgain();
         in.alwaysIgnore = "a";
@@ -420,13 +443,13 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
             + "</thing>";
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final ThingAgain out = xstream.fromXML(expectedXml);
-        assertNull(out.alwaysIgnore);
-        assertEquals("b", out.getHidden());
-        assertEquals("c", out.neverIgnore);
-        assertNull(out.sometimesIgnore);
+        assertThat(out.alwaysIgnore).isNull();
+        assertThat(out.getHidden()).isEqualTo("b");
+        assertThat(out.neverIgnore).isEqualTo("c");
+        assertThat(out.sometimesIgnore).isNull();
     }
 
     public static class Member {
@@ -450,6 +473,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testIgnoredHiddenElementsAreNotReferenced() {
         final Member member = new Member();
         member.name = "junit";
@@ -467,11 +491,11 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
             + "</child>";
 
         final String actualXml = xstream.toXML(child);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final Child out = xstream.fromXML(expectedXml);
-        assertNull(out.member);
-        assertEquals("junit", out.getHidden().name);
+        assertThat(out.member).isNull();
+        assertThat(out.getHidden().name).isEqualTo("junit");
     }
 
     public static class Wrapper {
@@ -479,6 +503,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         public Parent parent;
     }
 
+    @Test
     public void testIgnoredElementsAreNotReferenced() {
         final Member member = new Member();
         member.name = "junit";
@@ -500,13 +525,14 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
             + "</wrapper>";
 
         final String actualXml = xstream.toXML(wrapper);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final Wrapper out = xstream.fromXML(expectedXml);
-        assertNull(out.member);
-        assertEquals("junit", out.parent.member.name);
+        assertThat(out.member).isNull();
+        assertThat(out.parent.member.name).isEqualTo("junit");
     }
 
+    @Test
     public void testReferencedElementsCanBeOmitted() {
         final Member member = new Member();
         member.name = "junit";
@@ -525,9 +551,10 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
             + "</wrapper>";
 
         final Wrapper out = xstream.fromXML(expectedXml);
-        assertEquals("junit", out.member.name);
+        assertThat(out.member.name).isEqualTo("junit");
     }
 
+    @Test
     public void testReferencedElementsCanBeIgnored() {
         final Member member = new Member();
         member.name = "junit";
@@ -546,9 +573,10 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
             + "</wrapper>";
 
         final Wrapper out = xstream.fromXML(expectedXml);
-        assertEquals("junit", out.member.name);
+        assertThat(out.member.name).isEqualTo("junit");
     }
 
+    @Test
     public void testOmitFormerOuterClass() {
         final Thing in = new Thing();
         in.alwaysIgnore = "a";
@@ -565,7 +593,7 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
         xstream.aliasField("outer-class", Thing.class, "alwaysIgnore");
 
         final String actualXml = xstream.toXML(in);
-        assertEquals(expectedXml, actualXml);
+        assertThat(actualXml).isEqualTo(expectedXml);
 
         final String legacyXml = ""
             + "<thing>\n"
@@ -577,6 +605,6 @@ public class OmitFieldsTest extends AbstractAcceptanceTest {
             + "</thing>";
 
         final Thing out = xstream.fromXML(legacyXml);
-        assertEquals(in, out);
+        assertThat(out).isEqualTo(in);
     }
 }

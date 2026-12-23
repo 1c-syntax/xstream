@@ -15,8 +15,14 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.apache.commons.lang3.SystemUtils;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.xstream.XStream;
@@ -33,10 +39,8 @@ import com.thoughtworks.xstream.io.xml.XomDriver;
 import com.thoughtworks.xstream.io.xml.XppDomDriver;
 import com.thoughtworks.xstream.io.xml.XppDriver;
 
-import junit.framework.Assert;
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 
 /**
@@ -44,31 +48,17 @@ import junit.framework.TestSuite;
  * @author Guilherme Silveira
  * @author J&ouml;rg Schaible
  */
-public class EncodingTestSuite extends TestSuite {
+public class EncodingTestSuite {
 
     public static class TestObject extends StandardObject {
         private static final long serialVersionUID = 200801L;
         private String data;
     }
 
-    public EncodingTestSuite() {
-        super(EncodingTestSuite.class.getName());
-        addDriverTest(new Dom4JDriver());
-        addDriverTest(new DomDriver());
-        addDriverTest(new JDom2Driver());
-        addDriverTest(new StaxDriver());
-        if (!SystemUtils.IS_OS_WINDOWS) {
-            addDriverTest(new StandardStaxDriver());
-            addDriverTest(new WstxDriver());
-        }
-        addDriverTest(new KXml2DomDriver());
-        addDriverTest(new KXml2Driver());
-        addDriverTest(new XppDomDriver());
-        addDriverTest(new XppDriver());
-        addDriverTest(new XomDriver());
-    }
-
-    private void test(final HierarchicalStreamDriver driver, final String encoding) throws IOException {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("encodingData")
+    void test(final String testName, final HierarchicalStreamDriver driver, final String encoding)
+            throws IOException {
         final String headerLine = encoding != null ? "<?xml version=\"1.0\" encoding=\"" + encoding + "\"?>\n" : "";
         final String xmlData = headerLine // force code format
             + "<test>\n"
@@ -89,56 +79,60 @@ public class EncodingTestSuite extends TestSuite {
         writer.close();
 
         final String generated = encoding != null ? bos.toString(encoding) : bos.toString();
-        Assert.assertTrue("'" + obj.data + "' was not found", generated.indexOf(obj.data) > 0);
+        assertThat(generated.indexOf(obj.data) > 0).as("'" + obj.data + "' was not found").isTrue();
 
         final Object restored = xstream.fromXML(new ByteArrayInputStream(encoding != null
             ? xmlData.getBytes(encoding)
             : xmlData.getBytes()));
-        Assert.assertEquals(obj, restored);
+        assertThat(restored).isEqualTo(obj);
     }
 
-    private void addDriverTest(final HierarchicalStreamDriver driver) {
-        final String testName = getShortName(driver);
-        final String allEncodingTests = System.getProperty("xstream.test.encoding.all");
-        if ("true".equals(allEncodingTests)) {
-            // Native encoding normally fails on most systems!!
-            addTest(new TestCase(testName + "Native") {
-                @Override
-                protected void runTest() throws Throwable {
-                    test(driver, null);
-                }
-            });
-            // System encoding fails on US-ASCII systems, like Codehaus Bamboo
-            final String systemEncoding = System.getProperty("file.encoding");
-            addTest(new TestCase(testName + "With" + systemEncoding + "SystemEncoding") {
-                @Override
-                protected void runTest() throws Throwable {
-                    test(driver, systemEncoding);
-                }
-            });
+    /**
+     * Replaces the former JUnit 3 TestSuite construction: one invocation per
+     * driver and encoding variant, named exactly like the old TestCase instances. On
+     * non-Windows systems without the xstream.test.encoding.all property this yields
+     * 11 drivers x 2 encodings = 22 invocations (the oracle count).
+     */
+    private static Stream<Arguments> encodingData() {
+        final List<Arguments> result = new ArrayList<>();
+        for (final HierarchicalStreamDriver driver : drivers()) {
+            final String testName = getShortName(driver);
+            final String allEncodingTests = System.getProperty("xstream.test.encoding.all");
+            if ("true".equals(allEncodingTests)) {
+                // Native encoding normally fails on most systems!!
+                result.add(arguments(testName + "Native", driver, null));
+                // System encoding fails on US-ASCII systems, like Codehaus Bamboo
+                final String systemEncoding = System.getProperty("file.encoding");
+                result.add(arguments(testName + "With" + systemEncoding + "SystemEncoding", driver, systemEncoding));
+            }
+            result.add(arguments(testName + "WithUTF_8Encoding", driver, "UTF-8"));
+            result.add(arguments(testName + "WithIS0_8859_1Encoding", driver, "ISO-8859-1"));
         }
-        addTest(new TestCase(testName + "WithUTF_8Encoding") {
-            @Override
-            protected void runTest() throws Throwable {
-                test(driver, "UTF-8");
-            }
-        });
-        addTest(new TestCase(testName + "WithIS0_8859_1Encoding") {
-            @Override
-            protected void runTest() throws Throwable {
-                test(driver, "ISO-8859-1");
-            }
-        });
+        return result.stream();
     }
 
-    private String getShortName(final HierarchicalStreamDriver driver) {
-        String result = driver.getClass().getName();
-        result = result.substring(result.lastIndexOf('.') + 1);
+    private static List<HierarchicalStreamDriver> drivers() {
+        final List<HierarchicalStreamDriver> result = new ArrayList<>();
+        result.add(new Dom4JDriver());
+        result.add(new DomDriver());
+        result.add(new JDom2Driver());
+        result.add(new StaxDriver());
+        if (!SystemUtils.IS_OS_WINDOWS) {
+            result.add(new StandardStaxDriver());
+            result.add(new WstxDriver());
+        }
+        result.add(new KXml2DomDriver());
+        result.add(new KXml2Driver());
+        result.add(new XppDomDriver());
+        result.add(new XppDriver());
+        result.add(new XomDriver());
         return result;
     }
 
-    public static Test suite() {
-        return new EncodingTestSuite();
+    private static String getShortName(final HierarchicalStreamDriver driver) {
+        String result = driver.getClass().getName();
+        result = result.substring(result.lastIndexOf('.') + 1);
+        return result;
     }
 
 }

@@ -20,13 +20,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.Hardware;
 import com.thoughtworks.acceptance.objects.Software;
 import com.thoughtworks.acceptance.objects.StandardObject;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 public class MapTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testMapCanContainBasicObjects() {
         final Map<String, String> map = new HashMap<>();
         map.put("benny", "hill");
@@ -47,6 +52,7 @@ public class MapTest extends AbstractAcceptanceTest {
         assertBothWaysNormalized(map, expected, "map", "entry", "string[1]");
     }
 
+    @Test
     public void testMapCanContainCustomObjects() {
         final Map<Software, Hardware> map = new HashMap<>();
         map.put(new Software("microsoft", "windows"), new Hardware("x86", "p4"));
@@ -76,6 +82,7 @@ public class MapTest extends AbstractAcceptanceTest {
         Map<K, V> stuff = new HashMap<>();
     }
 
+    @Test
     public void testObjectCanContainMapAsField() {
         final ThingWithMap<String, String> t = new ThingWithMap<>();
         t.stuff.put("hi", "bye");
@@ -95,6 +102,7 @@ public class MapTest extends AbstractAcceptanceTest {
         assertBothWays(t, expected);
     }
 
+    @Test
     public void testSupportsOldHashtables() {
         final Hashtable<String, String> hashtable = new Hashtable<>();
         hashtable.put("hello", "world");
@@ -110,6 +118,7 @@ public class MapTest extends AbstractAcceptanceTest {
         assertBothWays(hashtable, expected);
     }
 
+    @Test
     public void testSupportsWeakHashMap() {
         final WeakHashMap<String, String> hashtable = new WeakHashMap<>();
         hashtable.put("hello", "world");
@@ -127,6 +136,7 @@ public class MapTest extends AbstractAcceptanceTest {
         final Hashtable<?, ?> m4 = new Hashtable<>();
     }
 
+    @Test
     public void testObjectCanContainDifferentMapImplementations() {
         xstream.alias("thing", ThingWithDifferentTypesOfMaps.class);
 
@@ -143,6 +153,7 @@ public class MapTest extends AbstractAcceptanceTest {
         assertBothWays(thing, expected);
     }
 
+    @Test
     public void testLinkedHashMapRetainsOrdering() {
         final Map<String, String> map = new LinkedHashMap<>();
         map.put("Z", "a");
@@ -166,11 +177,12 @@ public class MapTest extends AbstractAcceptanceTest {
             + "</linked-hash-map>");
 
         final Object[] keys = result.keySet().toArray();
-        assertEquals("Z", keys[0]);
-        assertEquals("C", keys[1]);
-        assertEquals("X", keys[2]);
+        assertThat(keys[0]).isEqualTo("Z");
+        assertThat(keys[1]).isEqualTo("C");
+        assertThat(keys[2]).isEqualTo("X");
     }
 
+    @Test
     public void testAllowsEntryToBeAliasedToSomethingElse() {
         final Map<String, String> map = new HashMap<>();
         map.put("benny", "hill");
@@ -196,14 +208,16 @@ public class MapTest extends AbstractAcceptanceTest {
         private static final long serialVersionUID = 200501L;
     }
 
+    @Test
     public void testSubclassesOfMapAreHandled() {
         final MyMap<String, String> myMap = new MyMap<>();
         myMap.put("hehe", "hoho");
         final String xml = xstream.toXML(myMap);
         final MyMap<String, String> myOtherMap = xstream.fromXML(xml);
-        assertEquals(myMap, myOtherMap);
+        assertThat(myOtherMap).isEqualTo(myMap);
     }
 
+    @Test
     public void testSynchronizedMap() {
         final String expected = ""
             + "<java.util.Collections_-SynchronizedMap serialization=\"custom\">\n"
@@ -218,6 +232,7 @@ public class MapTest extends AbstractAcceptanceTest {
         assertBothWays(Collections.synchronizedMap(new HashMap<Object, Object>()), expected);
     }
 
+    @Test
     public void testUnmodifiableMap() {
         final String expected = ""
             + "<java.util.Collections_-UnmodifiableMap>\n"
@@ -227,11 +242,13 @@ public class MapTest extends AbstractAcceptanceTest {
         assertBothWays(Collections.unmodifiableMap(new HashMap<Object, Object>()), expected);
     }
 
+    @Test
     public void testEmptyMap() {
         assertBothWays(Collections.EMPTY_MAP, "<empty-map/>");
         assertBothWays(Collections.emptyMap(), "<empty-map/>");
     }
 
+    @Test
     public void testEmptyMapIsImmutable() {
         final List<Map<?, ?>> list = new ArrayList<>();
         list.add(Collections.emptyMap());
@@ -243,10 +260,12 @@ public class MapTest extends AbstractAcceptanceTest {
             + "</list>");
     }
 
+    @Test
     public void testEmptyMapIsSingleton() {
-        assertSame(Collections.EMPTY_MAP, xstream.fromXML("<empty-map/>"));
+        assertThat(xstream.<Map>fromXML("<empty-map/>")).isSameAs(Collections.EMPTY_MAP);
     }
 
+    @Test
     public void testSingletonMap() {
         final String expected = ""
             + "<singleton-map>\n"

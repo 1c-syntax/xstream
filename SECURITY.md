@@ -2,11 +2,14 @@
 
 ## Supported Versions
 
-The 1.4.x version is actively maintained.
+The 1.5.x version is actively maintained. This project is a hardfork of
+[x-stream/xstream](https://github.com/x-stream/xstream); the Maven coordinates
+of the fork are `io.github.1c-syntax:xstream`.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.4.x   | :white_check_mark: |
+| 1.5.x   | :white_check_mark: |
+| 1.4.x   | :x:                |
 | < 1.4.0 | :x:                |
 
 ## Security Fixes in 1.5.0
@@ -25,9 +28,9 @@ The 1.5.0 hardfork fixes two vulnerabilities published on 17 December 2026 witho
 
 ## Reporting a Vulnerability
 
-If you have identified a security issue, please open a [new private security advisory](https://github.com/x-stream/xstream/security/advisories/new).
-Provide there all details to reproduce the problem with the latest XStream version.
+If you have identified a security issue, please open a [new private security advisory](https://github.com/1c-syntax/xstream/security/advisories/new)
+in this repository. Provide there all details to reproduce the problem with the latest XStream version.
 
 Note, that XStream cares about security issues with XStream itself or in combination with the Java runtime, but not with
-3rd party libraries. It is in the resposibility of each developer who brings those libraries together to setup the
+3rd party libraries. It is in the responsibility of each developer who brings those libraries together to setup the
 XStream Security Framework properly.

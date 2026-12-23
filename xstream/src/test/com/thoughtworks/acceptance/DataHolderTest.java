@@ -14,6 +14,8 @@ package com.thoughtworks.acceptance;
 import java.io.StringReader;
 import java.io.StringWriter;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.Converter;
 import com.thoughtworks.xstream.converters.DataHolder;
 import com.thoughtworks.xstream.converters.MarshallingContext;
@@ -22,6 +24,8 @@ import com.thoughtworks.xstream.core.util.DefaultDriver;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
 import com.thoughtworks.xstream.io.xml.PrettyPrintWriter;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 public class DataHolderTest extends AbstractAcceptanceTest {
@@ -52,6 +56,7 @@ public class DataHolderTest extends AbstractAcceptanceTest {
     }
 
     @SuppressWarnings("resource")
+    @Test
     public void testCanBePassedInToMarshallerExternally() {
         // setup
         xstream.registerConverter(new StringWithPrefixConverter());
@@ -64,9 +69,10 @@ public class DataHolderTest extends AbstractAcceptanceTest {
 
         // verify
         final String expected = "<string prefix=\"additional stuff\">something</string>";
-        assertEquals(expected, writer.toString());
+        assertThat(writer.toString()).isEqualTo(expected);
     }
 
+    @Test
     public void testCanBePassedInToUnmarshallerExternally() {
         // setup
         xstream.registerConverter(new StringWithPrefixConverter());
@@ -78,7 +84,7 @@ public class DataHolderTest extends AbstractAcceptanceTest {
             .<String>unmarshal(DefaultDriver.create().createReader(new StringReader(xml)), null, dataHolder);
 
         // verify
-        assertEquals("something", result);
-        assertEquals("yes", dataHolder.get("saw-this"));
+        assertThat(result).isEqualTo("something");
+        assertThat(dataHolder.get("saw-this")).isEqualTo("yes");
     }
 }

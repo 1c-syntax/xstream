@@ -13,21 +13,24 @@ package com.thoughtworks.xstream.converters.enums;
 
 import java.util.EnumMap;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class EnumMapConverterTest extends TestCase {
+public class EnumMapConverterTest {
 
     private XStream xstream;
 
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         xstream = new XStream();
     }
 
+    @Test
     public void testIncludesEnumTypeInSerializedForm() {
         xstream.alias("simple", SimpleEnum.class);
         final EnumMap<SimpleEnum, String> map = new EnumMap<SimpleEnum, String>(SimpleEnum.class);
@@ -46,8 +49,8 @@ public class EnumMapConverterTest extends TestCase {
             + "  </entry>\n"
             + "</enum-map>";
 
-        assertEquals(expectedXml, xstream.toXML(map));
-        assertEquals(map, xstream.fromXML(expectedXml));
+        assertThat(xstream.toXML(map)).isEqualTo(expectedXml);
+        assertThat(xstream.<EnumMap<SimpleEnum, String>>fromXML(expectedXml)).isEqualTo(map);
     }
 
 }

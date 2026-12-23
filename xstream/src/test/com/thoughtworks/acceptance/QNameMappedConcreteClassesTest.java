@@ -15,6 +15,8 @@ import java.util.ArrayList;
 
 import javax.xml.namespace.QName;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.someobjects.Handler;
 import com.thoughtworks.acceptance.someobjects.Protocol;
 import com.thoughtworks.acceptance.someobjects.WithList;
@@ -33,6 +35,7 @@ public class QNameMappedConcreteClassesTest extends AbstractAcceptanceTest {
     protected QNameMap qnameMap;
     protected String namespace = getDefaultNS(WithList.class);
 
+    @Test
     public void testUsingNamespace() {
         // lets register some qnames
         final QName qname = new QName(namespace, "withList", "w");
@@ -50,6 +53,7 @@ public class QNameMappedConcreteClassesTest extends AbstractAcceptanceTest {
         assertBothWays(withList, expected);
     }
 
+    @Test
     public void testUsingDefaultNamespace() {
         qnameMap.setDefaultNamespace(namespace);
         xstream.alias("withList", WithList.class);
@@ -65,6 +69,7 @@ public class QNameMappedConcreteClassesTest extends AbstractAcceptanceTest {
         assertBothWays(withList, expected);
     }
 
+    @Test
     public void testUsingDefaultNamespaceAndPrefix() {
         qnameMap.setDefaultNamespace(namespace);
         qnameMap.setDefaultPrefix("x");
@@ -82,6 +87,7 @@ public class QNameMappedConcreteClassesTest extends AbstractAcceptanceTest {
         assertBothWays(withList, expected);
     }
 
+    @Test
     public void testUsingDifferentNamespaces() {
         // lets register some qnames
         qnameMap.registerMapping(new QName(namespace, "withList", "w"), WithList.class);
@@ -98,6 +104,7 @@ public class QNameMappedConcreteClassesTest extends AbstractAcceptanceTest {
         assertBothWays(withList, expected);
     }
 
+    @Test
     public void testUsingDifferentNamespacesWithAliases() {
         xstream.alias("handler", X.class);
         xstream.alias("protocol", Y.class);
@@ -123,6 +130,7 @@ public class QNameMappedConcreteClassesTest extends AbstractAcceptanceTest {
         assertBothWays(x, expected);
     }
 
+    @Test
     public void testUsingDifferentNamespacesSameAliases() {
         xstream.alias("handler", X.class);
         xstream.aliasField("protocol", X.class, "innerObj");

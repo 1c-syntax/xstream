@@ -116,22 +116,6 @@ public class Base64Benchmark {
             public String encode(final byte[] data) {
                 return org.apache.commons.codec.binary.Base64.encodeBase64String(data);
             }
-        },
-        /**
-         * Codec of MiGBase64, repackaged by brsanthu.
-         */
-        migBase {
-
-            @Override
-            public byte[] decode(final String base64) {
-                return com.migcomponents.migbase64.Base64.decode(base64);
-            }
-
-            @Override
-            public String encode(final byte[] data) {
-                return com.migcomponents.migbase64.Base64.encodeToString(data, false);
-            }
-
         };
     }
 

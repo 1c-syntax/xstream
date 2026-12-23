@@ -15,9 +15,15 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.UUID;
 
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Offset.offset;
+
 
 public class BasicTypesTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testPrimitiveNumbers() {
         assertBothWays(Integer.valueOf(99), "<int>99</int>");
         assertBothWays(Integer.valueOf(-99), "<int>-99</int>");
@@ -28,27 +34,31 @@ public class BasicTypesTest extends AbstractAcceptanceTest {
         assertBothWays(Short.valueOf((short)123), "<short>123</short>");
     }
 
+    @Test
     public void testDifferentBaseIntegers() {
-        assertEquals(Integer.valueOf(255), xstream.fromXML("<int>0xFF</int>"));
-        assertEquals(Integer.valueOf(255), xstream.fromXML("<int>#FF</int>"));
-        assertEquals(Integer.valueOf(8), xstream.fromXML("<int>010</int>"));
-        assertEquals(Long.valueOf(01777777773427777777773L), xstream.fromXML("<long>01777777773427777777773</long>"));
+        assertThat(xstream.<Integer>fromXML("<int>0xFF</int>")).isEqualTo(Integer.valueOf(255));
+        assertThat(xstream.<Integer>fromXML("<int>#FF</int>")).isEqualTo(Integer.valueOf(255));
+        assertThat(xstream.<Integer>fromXML("<int>010</int>")).isEqualTo(Integer.valueOf(8));
+        assertThat(xstream.<Long>fromXML("<long>01777777773427777777773</long>")).isEqualTo(Long.valueOf(01777777773427777777773L));
     }
 
+    @Test
     public void testNegativeIntegersInHex() {
-        assertEquals(Byte.valueOf((byte)-1), xstream.fromXML("<byte>0xFF</byte>"));
-        assertEquals(Short.valueOf((short)-1), xstream.fromXML("<short>0xFFFF</short>"));
-        assertEquals(Integer.valueOf(-1), xstream.fromXML("<int>0xFFFFFFFF</int>"));
-        assertEquals(Long.valueOf(-1), xstream.fromXML("<long>0xFFFFFFFFFFFFFFFF</long>"));
+        assertThat(xstream.<Byte>fromXML("<byte>0xFF</byte>")).isEqualTo(Byte.valueOf((byte)-1));
+        assertThat(xstream.<Short>fromXML("<short>0xFFFF</short>")).isEqualTo(Short.valueOf((short)-1));
+        assertThat(xstream.<Integer>fromXML("<int>0xFFFFFFFF</int>")).isEqualTo(Integer.valueOf(-1));
+        assertThat(xstream.<Long>fromXML("<long>0xFFFFFFFFFFFFFFFF</long>")).isEqualTo(Long.valueOf(-1));
     }
 
+    @Test
     public void testNegativeIntegersInOctal() {
-        assertEquals(Byte.valueOf((byte)-1), xstream.fromXML("<byte>0377</byte>"));
-        assertEquals(Short.valueOf((short)-1), xstream.fromXML("<short>0177777</short>"));
-        assertEquals(Integer.valueOf(-1), xstream.fromXML("<int>037777777777</int>"));
-        assertEquals(Long.valueOf(-1), xstream.fromXML("<long>01777777777777777777777</long>"));
+        assertThat(xstream.<Byte>fromXML("<byte>0377</byte>")).isEqualTo(Byte.valueOf((byte)-1));
+        assertThat(xstream.<Short>fromXML("<short>0177777</short>")).isEqualTo(Short.valueOf((short)-1));
+        assertThat(xstream.<Integer>fromXML("<int>037777777777</int>")).isEqualTo(Integer.valueOf(-1));
+        assertThat(xstream.<Long>fromXML("<long>01777777777777777777777</long>")).isEqualTo(Long.valueOf(-1));
     }
 
+    @Test
     public void testOtherPrimitives() {
         assertBothWays(Character.valueOf('z'), "<char>z</char>");
         assertBothWays(Boolean.TRUE, "<boolean>true</boolean>");
@@ -56,55 +66,64 @@ public class BasicTypesTest extends AbstractAcceptanceTest {
         assertBothWays(Byte.valueOf((byte)44), "<byte>44</byte>");
     }
 
+    @Test
     public void testNullCharacter() {
-        assertEquals(Character.valueOf('\0'), xstream.fromXML("<char null=\"true\"/>")); // pre XStream 1.3
+        assertThat(xstream.<Character>fromXML("<char null=\"true\"/>")).isEqualTo(Character.valueOf('\0')); // pre XStream 1.3
         assertBothWays(Character.valueOf('\0'), "<char></char>");
     }
 
+    @Test
     public void testStrings() {
         assertBothWays("hello world", "<string>hello world</string>");
         assertBothWays("-0770", "<string>-0770</string>");
     }
 
+    @Test
     public void testStringBuffer() {
         final StringBuffer buffer = new StringBuffer();
         buffer.append("woo");
         final String xml = xstream.toXML(buffer);
-        assertEquals(xml, "<string-buffer>woo</string-buffer>");
+        assertThat(xml).isEqualTo("<string-buffer>woo</string-buffer>");
         final StringBuffer out = xstream.fromXML(xml);
-        assertEquals("woo", out.toString());
+        assertThat(out.toString()).isEqualTo("woo");
     }
 
+    @Test
     public void testBigInteger() {
         final BigInteger bigInteger = new BigInteger("1234567890123456");
         assertBothWays(bigInteger, "<big-int>1234567890123456</big-int>");
     }
 
+    @Test
     public void testBigDecimal() {
         final BigDecimal bigDecimal = new BigDecimal("1234567890123456.987654321");
         assertBothWays(bigDecimal, "<big-decimal>1234567890123456.987654321</big-decimal>");
     }
 
+    @Test
     public void testNull() {
         assertBothWays(null, "<null/>");
     }
 
+    @Test
     public void testNumberFormats() {
-        assertEquals(1.0, xstream.<Double>fromXML("<double>1</double>").doubleValue(), 0.001);
-        assertEquals(1.0f, xstream.<Float>fromXML("<float>1</float>").floatValue(), 0.001);
+        assertThat(xstream.<Double>fromXML("<double>1</double>").doubleValue()).isCloseTo(1.0, offset(0.001));
+        assertThat(xstream.<Float>fromXML("<float>1</float>").floatValue()).isCloseTo(1.0f, offset(0.001f));
     }
 
+    @Test
     public void testUUID() {
         final UUID uuid = UUID.randomUUID();
         assertBothWays(uuid, "<uuid>" + uuid + "</uuid>");
     }
 
+    @Test
     public void testStringBuilder() {
         final StringBuilder builder = new StringBuilder();
         builder.append("woo");
         final String xml = xstream.toXML(builder);
-        assertEquals(xml, "<string-builder>woo</string-builder>");
+        assertThat(xml).isEqualTo("<string-builder>woo</string-builder>");
         final StringBuilder out = xstream.fromXML(xml);
-        assertEquals("woo", out.toString());
+        assertThat(out.toString()).isEqualTo("woo");
     }
 }

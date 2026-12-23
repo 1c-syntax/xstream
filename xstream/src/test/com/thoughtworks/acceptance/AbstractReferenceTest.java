@@ -22,6 +22,9 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.objects.StandardObject;
 import com.thoughtworks.acceptance.someobjects.WithNamedList;
 import com.thoughtworks.xstream.converters.ConversionException;
@@ -29,9 +32,13 @@ import com.thoughtworks.xstream.converters.basic.AbstractSingleValueConverter;
 import com.thoughtworks.xstream.converters.enums.SimpleEnum;
 import com.thoughtworks.xstream.core.AbstractReferenceMarshaller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         xstream.alias("person", Person.class);
@@ -39,6 +46,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         xstream.allowTypesByWildcard(AbstractReferenceTest.class.getName() + "$*");
     }
 
+    @Test
     public void testReferencesAreWorking() {
 
         final Thing sameThing = new Thing("hello");
@@ -52,9 +60,10 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(list);
         final List<Thing> result = xstream.fromXML(xml);
 
-        assertEquals(list, result);
+        assertThat(result).isEqualTo(list);
     }
 
+    @Test
     public void testReferencesAreTheSameObjectWhenDeserialized() {
 
         final Thing sameThing = new Thing("hello");
@@ -72,13 +81,13 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final Thing t1 = result.get(1);
         final Thing t2 = result.get(2);
 
-        assertSame(t0, t1);
+        assertThat(t1).isSameAs(t0);
 
         t0.field = "bye";
 
-        assertEquals("bye", t0.field);
-        assertEquals("bye", t1.field);
-        assertEquals("hello", t2.field);
+        assertThat(t0.field).isEqualTo("bye");
+        assertThat(t1.field).isEqualTo("bye");
+        assertThat(t2.field).isEqualTo("hello");
 
     }
 
@@ -97,16 +106,18 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         public T s2 = s1;
     }
 
+    @Test
     public void testMultipleReferencesToObjectsWithNoChildren() {
         final MultRef<?> in = new MultRef<>();
-        assertSame(in.s1, in.s2);
+        assertThat(in.s2).isSameAs(in.s1);
 
         final String xml = xstream.toXML(in);
         final MultRef<?> out = xstream.fromXML(xml);
 
-        assertSame(out.s1, out.s2);
+        assertThat(out.s2).isSameAs(out.s1);
     }
 
+    @Test
     public void testReferencesNotUsedForImmutableValueTypes() throws URISyntaxException {
         final MultRef<URI> in = new MultRef<>();
         in.s1 = new URI("urn:xstream:1.5");
@@ -115,10 +126,14 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(in);
         final MultRef<Integer> out = xstream.fromXML(xml);
 
-        assertEquals(out.s1, out.s2);
-        assertNotSame(out.s1, out.s2);
+        // the MultRef<Integer> declaration is a deliberate lie (the fields deserialize
+        // back as URI); cast to Object so that no checkcast to Integer is emitted,
+        // exactly like the former junit3 assertEquals(Object, Object) comparison
+        assertThat((Object) out.s2).isEqualTo(out.s1);
+        assertThat((Object) out.s2).isNotSameAs(out.s1);
     }
 
+    @Test
     public void testReferencesUsedForMutableValueTypes() {
         final MultRef<StringBuffer> in = new MultRef<>();
         in.s1 = new StringBuffer("hi");
@@ -130,10 +145,11 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final StringBuffer buffer = out.s2;
         buffer.append("bye");
 
-        assertEquals("hibye", out.s1.toString());
-        assertSame(out.s1, out.s2);
+        assertThat(out.s1.toString()).isEqualTo("hibye");
+        assertThat(out.s2).isSameAs(out.s1);
     }
 
+    @Test
     public void testReferencesToImplicitCollectionIsNotPossible() {
         xstream.alias("strings", WithNamedList.class);
         xstream.addImplicitCollection(WithNamedList.class, "things");
@@ -154,6 +170,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testReferencesToElementsOfImplicitCollectionIsPossible() {
         xstream.alias("strings", WithNamedList.class);
         xstream.addImplicitCollection(WithNamedList.class, "things");
@@ -167,9 +184,10 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(wls);
         final WithNamedList<Object>[] out = xstream.fromXML(xml);
 
-        assertSame(out[0], out[1].things.get(0));
+        assertThat(out[1].things.get(0)).isSameAs(out[0]);
     }
 
+    @Test
     public void testReferencesToElementsOfNthImplicitCollectionIsPossible() {
         xstream.alias("strings", WithNamedList.class);
         xstream.addImplicitCollection(WithNamedList.class, "things");
@@ -183,9 +201,10 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(wls);
         final WithNamedList<Object>[] out = xstream.fromXML(xml);
 
-        assertSame(out[1], out[2].things.get(0));
+        assertThat(out[2].things.get(0)).isSameAs(out[1]);
     }
 
+    @Test
     public void testThrowsForInvalidReference() {
         final String xml = "" //
             + "<list>\n"
@@ -199,7 +218,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals("foo", e.get("reference"));
+            assertThat(e.get("reference")).isEqualTo("foo");
         }
     }
 
@@ -236,6 +255,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCircularReference() {
         final Person bob = new Person("bob");
         final Person jane = new Person("jane");
@@ -245,15 +265,16 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(bob);
 
         final Person bobOut = xstream.fromXML(xml);
-        assertEquals("bob", bobOut.firstname);
+        assertThat(bobOut.firstname).isEqualTo("bob");
         final Person janeOut = bobOut.likes;
 
-        assertEquals("jane", janeOut.firstname);
+        assertThat(janeOut.firstname).isEqualTo("jane");
 
-        assertSame(bobOut.likes, janeOut);
-        assertSame(bobOut, janeOut.likes);
+        assertThat(janeOut).isSameAs(bobOut.likes);
+        assertThat(janeOut.likes).isSameAs(bobOut);
     }
 
+    @Test
     public void testCircularReferenceToSelf() {
         final Person bob = new Person("bob");
         bob.likes = bob;
@@ -261,10 +282,11 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final String xml = xstream.toXML(bob);
 
         final Person bobOut = xstream.fromXML(xml);
-        assertEquals("bob", bobOut.firstname);
-        assertSame(bobOut, bobOut.likes);
+        assertThat(bobOut.firstname).isEqualTo("bob");
+        assertThat(bobOut.likes).isSameAs(bobOut);
     }
 
+    @Test
     public void testDeepCircularReferences() {
         final Person bob = new Person("bob");
         final Person jane = new Person("jane");
@@ -286,19 +308,19 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final Person annOut = bobOut.loathes;
         final Person pooOut = annOut.loathes;
 
-        assertEquals("bob", bobOut.firstname);
-        assertEquals("jane", janeOut.firstname);
-        assertEquals("ann", annOut.firstname);
-        assertEquals("poo", pooOut.firstname);
+        assertThat(bobOut.firstname).isEqualTo("bob");
+        assertThat(janeOut.firstname).isEqualTo("jane");
+        assertThat(annOut.firstname).isEqualTo("ann");
+        assertThat(pooOut.firstname).isEqualTo("poo");
 
-        assertSame(janeOut, bobOut.likes);
-        assertSame(annOut, bobOut.loathes);
-        assertSame(janeOut, annOut.likes);
-        assertSame(pooOut, annOut.loathes);
-        assertSame(janeOut, pooOut.likes);
-        assertSame(annOut, pooOut.loathes);
-        assertSame(janeOut, janeOut.likes);
-        assertSame(bobOut, janeOut.loathes);
+        assertThat(bobOut.likes).isSameAs(janeOut);
+        assertThat(bobOut.loathes).isSameAs(annOut);
+        assertThat(annOut.likes).isSameAs(janeOut);
+        assertThat(annOut.loathes).isSameAs(pooOut);
+        assertThat(pooOut.likes).isSameAs(janeOut);
+        assertThat(pooOut.loathes).isSameAs(annOut);
+        assertThat(janeOut.likes).isSameAs(janeOut);
+        assertThat(janeOut.loathes).isSameAs(bobOut);
     }
 
     public static class WeirdThing implements Serializable {
@@ -330,6 +352,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testWeirdCircularReference() {
         // I cannot fully explain what's special about WeirdThing, however without ensuring that
         // a reference is only
@@ -358,7 +381,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final WeirdThing out = xstream.fromXML(xml);
 
         // verify
-        assertSame(out, out.anotherObject);
+        assertThat(out.anotherObject).isSameAs(out);
     }
 
     public static class TreeData implements Serializable {
@@ -441,9 +464,9 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         xstream.alias("element", TreeData.class);
         xstream.alias("anonymous-element", parent.children.get(0).getClass());
 
-        assertEquals(expectedXml, xstream.toXML(parent));
+        assertThat(xstream.toXML(parent)).isEqualTo(expectedXml);
         final TreeData clone = xstream.fromXML(expectedXml);
-        assertEquals(parent, clone);
+        assertThat(clone).isEqualTo(parent);
     }
 
     static class Email extends StandardObject {
@@ -467,6 +490,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         Email main;
     }
 
+    @Test
     public void testReferenceElementInImplicitCollection() {
         final EmailList emails = new EmailList();
         emails.addresses.add(new Email("private@joewalnes.com"));
@@ -477,7 +501,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
 
         xstream.addImplicitCollection(EmailList.class, "addresses", "address", Email.class);
         final String xml = xstream.toXML(emails);
-        assertEquals(emails, xstream.fromXML(xml));
+        assertThat(xstream.<EmailList>fromXML(xml)).isEqualTo(emails);
     }
 
     static class EmailArray extends StandardObject {
@@ -486,6 +510,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         Email main;
     }
 
+    @Test
     public void testReferenceElementInImplicitArrays() {
         final EmailArray emails = new EmailArray();
         final Email alias = new Email("joe.walnes@thoughtworks.com");
@@ -496,9 +521,10 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
 
         xstream.addImplicitArray(EmailArray.class, "addresses", "address");
         final String xml = xstream.toXML(emails);
-        assertEquals(emails, xstream.fromXML(xml));
+        assertThat(xstream.<EmailArray>fromXML(xml)).isEqualTo(emails);
     }
 
+    @Test
     public void testImmutableInstancesAreNotReferenced() {
         xstream.addImmutableType(Thing.class, false);
 
@@ -517,10 +543,11 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final Thing t1 = result.get(1);
         result.get(2);
 
-        assertEquals(t0, t1);
-        assertNotSame(t0, t1);
+        assertThat(t1).isEqualTo(t0);
+        assertThat(t1).isNotSameAs(t0);
     }
 
+    @Test
     public void testImmutableInstancesCanBeDereferenced() {
 
         final Thing sameThing = new Thing("hello");
@@ -539,7 +566,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(Thing.class.getName(), e.get("referenced-type"));
+            assertThat(e.get("referenced-type")).isEqualTo(Thing.class.getName());
         }
 
         xstream.addImmutableType(Thing.class, true);
@@ -550,9 +577,9 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final Thing t1 = result.get(1);
         final Thing t2 = result.get(2);
 
-        assertSame(t0, t1);
-        assertNotSame(t0, t2);
-        assertEquals(t0, t2);
+        assertThat(t1).isSameAs(t0);
+        assertThat(t2).isNotSameAs(t0);
+        assertThat(t2).isEqualTo(t0);
     }
 
     private static class ThingConverter extends AbstractSingleValueConverter {
@@ -573,6 +600,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testImmutableEnumInstancesCanBeDereferenced() {
 
         final Thing green = new Thing("GREEN");
@@ -591,7 +619,7 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
             xstream.fromXML(xml);
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(SimpleEnum.class.getName(), e.get("referenced-type"));
+            assertThat(e.get("referenced-type")).isEqualTo(SimpleEnum.class.getName());
         }
 
         xstream.addImmutableType(SimpleEnum.class, true);
@@ -601,6 +629,6 @@ public abstract class AbstractReferenceTest extends AbstractAcceptanceTest {
         final SimpleEnum se0 = result.get(0);
         final SimpleEnum se1 = result.get(1);
 
-        assertSame(se0, se1);
+        assertThat(se1).isSameAs(se0);
     }
 }

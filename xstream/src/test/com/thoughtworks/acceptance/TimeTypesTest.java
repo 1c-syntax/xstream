@@ -49,7 +49,12 @@ import java.time.temporal.TemporalField;
 import java.time.temporal.ValueRange;
 import java.time.temporal.WeekFields;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.converters.ConversionException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
@@ -59,6 +64,7 @@ import com.thoughtworks.xstream.converters.ConversionException;
  * @author J&ouml;rg Schaible
  */
 public class TimeTypesTest extends AbstractAcceptanceTest {
+    @Test
     public void testFixedClock() {
         assertBothWays(Clock.fixed(Instant.parse("2017-02-15T18:49:25Z"), ZoneOffset.of("Z")), "" //
             + "<fixed-clock>\n"
@@ -67,6 +73,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</fixed-clock>");
     }
 
+    @Test
     public void testOffsetClock() {
         assertBothWays(Clock.offset(Clock.systemUTC(), Duration.ofHours(1)), "" //
             + "<offset-clock>\n"
@@ -77,6 +84,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</offset-clock>");
     }
 
+    @Test
     public void testSystemClock() {
         assertBothWays(Clock.systemUTC(), "" //
             + "<system-clock>\n"
@@ -88,6 +96,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</system-clock>");
     }
 
+    @Test
     public void testTickClock() {
         assertBothWays(Clock.tick(Clock.systemUTC(), Duration.ofMillis(42)), "" //
             + "<tick-clock>\n"
@@ -98,6 +107,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</tick-clock>");
     }
 
+    @Test
     public void testDuration() {
         assertBothWays(Duration.ofDays(1000), "<duration>PT24000H</duration>");
         assertBothWays(Duration.ofHours(50), "<duration>PT50H</duration>");
@@ -112,25 +122,28 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
         assertBothWays(Duration.ofSeconds(-30001), "<duration>PT-8H-20M-1S</duration>");
     }
 
+    @Test
     public void testDurationConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<duration>PT77XS</duration>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(Duration.class.getName(), e.get("class"));
-            assertEquals("PT77XS", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(Duration.class.getName());
+            assertThat(e.get("value")).isEqualTo("PT77XS");
         }
     }
 
+    @Test
     public void testDurationWithOldFormat() {
-        assertEquals(Duration.ofSeconds(7777), xstream.fromXML("" //
+        assertThat(xstream.<Duration>fromXML("" //
             + "<java.time.Duration resolves-to=\"java.time.Ser\">\n"
             + "  <byte>1</byte>\n"
             + "  <long>7777</long>\n"
             + "  <int>0</int>\n"
-            + "</java.time.Duration>"));
+            + "</java.time.Duration>")).isEqualTo(Duration.ofSeconds(7777));
     }
 
+    @Test
     public void testDurationIsImmutable() {
         final Duration[] array = new Duration[2];
         array[0] = array[1] = Duration.ofHours(50);
@@ -141,6 +154,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</duration-array>");
     }
 
+    @Test
     public void testInstant() {
         assertBothWays(Instant.from(ZonedDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.of("Z"))),
             "<instant>2017-07-30T20:40:00Z</instant>");
@@ -160,25 +174,28 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             "<instant>2017-07-30T20:40:00.000000100Z</instant>");
     }
 
+    @Test
     public void testInstantConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<instant>2017-07-30X20:40:00Z</instant>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(Instant.class.getName(), e.get("class"));
-            assertEquals("2017-07-30X20:40:00Z", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(Instant.class.getName());
+            assertThat(e.get("value")).isEqualTo("2017-07-30X20:40:00Z");
         }
     }
 
+    @Test
     public void testInstantWithOldFormat() {
-        assertEquals(Instant.parse("2017-02-15T18:49:25Z"), xstream.fromXML("" //
+        assertThat(xstream.<Instant>fromXML("" //
             + "<java.time.Instant resolves-to=\"java.time.Ser\">\n"
             + "  <byte>2</byte>\n"
             + "  <long>1487184565</long>\n"
             + "  <int>0</int>\n"
-            + "</java.time.Instant>"));
+            + "</java.time.Instant>")).isEqualTo(Instant.parse("2017-02-15T18:49:25Z"));
     }
 
+    @Test
     public void testInstantIsImmutable() {
         final Instant[] array = new Instant[2];
         array[0] = array[1] = Instant.from(ZonedDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.of("Z")));
@@ -189,6 +206,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</instant-array>");
     }
 
+    @Test
     public void testPeriod() {
         assertBothWays(Period.ofDays(1000), "<period>P1000D</period>");
         assertBothWays(Period.ofWeeks(70), "<period>P490D</period>");
@@ -197,29 +215,32 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
         assertBothWays(Period.of(-5, 70, -45), "<period>P-5Y70M-45D</period>");
         assertBothWays(Period.ofYears(0), "<period>P0D</period>");
         assertBothWays(Period.of(1, 0, 2), "<period>P1Y2D</period>");
-        assertEquals(Period.ofDays(21), xstream.fromXML("<period>P3W</period>"));
+        assertThat(xstream.<Period>fromXML("<period>P3W</period>")).isEqualTo(Period.ofDays(21));
     }
 
+    @Test
     public void testPeriodConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<period>P1YXD</period>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(Period.class.getName(), e.get("class"));
-            assertEquals("P1YXD", e.get("period"));
+            assertThat(e.get("class")).isEqualTo(Period.class.getName());
+            assertThat(e.get("period")).isEqualTo("P1YXD");
         }
     }
 
+    @Test
     public void testPeriodWithOldFormat() {
-        assertEquals(Period.ofDays(7777), xstream.fromXML("" //
+        assertThat(xstream.<Period>fromXML("" //
             + "<java.time.Period resolves-to=\"java.time.Ser\">\n"
             + "  <byte>14</byte>\n"
             + "  <int>0</int>\n"
             + "  <int>0</int>\n"
             + "  <int>7777</int>\n"
-            + "</java.time.Period>"));
+            + "</java.time.Period>")).isEqualTo(Period.ofDays(7777));
     }
 
+    @Test
     public void testPeriodIsImmutable() {
         final Period[] array = new Period[2];
         array[0] = array[1] = Period.ofDays(1);
@@ -230,30 +251,34 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</period-array>");
     }
 
+    @Test
     public void testLocalDate() {
         assertBothWays(LocalDate.of(2017, 10, 30), "<local-date>2017-10-30</local-date>");
     }
 
+    @Test
     public void testLocalDateConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<local-date>2017-13-30</local-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(LocalDate.class.getName(), e.get("class"));
-            assertEquals("2017-13-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(LocalDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("2017-13-30");
         }
     }
 
+    @Test
     public void testLocalDateWithOldFormat() {
-        assertEquals(LocalDate.of(2017, 10, 30), xstream.fromXML("" //
+        assertThat(xstream.<LocalDate>fromXML("" //
             + "<java.time.LocalDate resolves-to=\"java.time.Ser\">\n"
             + "  <byte>3</byte>\n"
             + "  <int>2017</int>\n"
             + "  <byte>10</byte>\n"
             + "  <byte>30</byte>\n"
-            + "</java.time.LocalDate>"));
+            + "</java.time.LocalDate>")).isEqualTo(LocalDate.of(2017, 10, 30));
     }
 
+    @Test
     public void testLocalDateIsImmutable() {
         final LocalDate[] array = new LocalDate[2];
         array[0] = array[1] = LocalDate.of(2017, 10, 30);
@@ -264,6 +289,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</local-date-array>");
     }
 
+    @Test
     public void testLocalDateTime() {
         assertBothWays(LocalDateTime.of(2017, 7, 30, 20, 40), "<local-date-time>2017-07-30T20:40:00</local-date-time>");
         assertBothWays(LocalDateTime.of(2017, 10, 30, 20, 40, 15),
@@ -272,22 +298,24 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             "<local-date-time>2017-10-30T20:40:15.123456789</local-date-time>");
         assertBothWays(LocalDateTime.of(2017, 10, 30, 20, 40, 15, 9),
             "<local-date-time>2017-10-30T20:40:15.000000009</local-date-time>");
-        assertEquals(LocalDateTime.of(2017, 7, 30, 20, 40), xstream.fromXML(
-            "<local-date-time>2017-07-30T20:40</local-date-time>"));
+        assertThat(xstream.<LocalDateTime>fromXML(
+            "<local-date-time>2017-07-30T20:40</local-date-time>")).isEqualTo(LocalDateTime.of(2017, 7, 30, 20, 40));
     }
 
+    @Test
     public void testLocalDateTimeConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<local-date-time>2017-13-30T20:40:00</local-date-time>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(LocalDateTime.class.getName(), e.get("class"));
-            assertEquals("2017-13-30T20:40:00", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(LocalDateTime.class.getName());
+            assertThat(e.get("value")).isEqualTo("2017-13-30T20:40:00");
         }
     }
 
+    @Test
     public void testLocalDateTimeWithOldFormat() {
-        assertEquals(LocalDateTime.of(2017, 7, 30, 20, 40), xstream.fromXML("" //
+        assertThat(xstream.<LocalDateTime>fromXML("" //
             + "<java.time.LocalDateTime resolves-to=\"java.time.Ser\">\n"
             + "  <byte>5</byte>\n"
             + "  <int>2017</int>\n"
@@ -295,9 +323,10 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "  <byte>30</byte>\n"
             + "  <byte>20</byte>\n"
             + "  <byte>-41</byte>\n"
-            + "</java.time.LocalDateTime>"));
+            + "</java.time.LocalDateTime>")).isEqualTo(LocalDateTime.of(2017, 7, 30, 20, 40));
     }
 
+    @Test
     public void testLocalDateTimeIsImmutable() {
         final LocalDateTime[] array = new LocalDateTime[2];
         array[0] = array[1] = LocalDateTime.of(2017, 7, 30, 20, 40);
@@ -308,6 +337,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</local-date-time-array>");
     }
 
+    @Test
     public void testLocalTime() {
         assertBothWays(LocalTime.of(10, 30), "<local-time>10:30:00</local-time>");
         assertBothWays(LocalTime.of(10, 30, 20), "<local-time>10:30:20</local-time>");
@@ -315,28 +345,31 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
         assertBothWays(LocalTime.of(10, 30, 20, 9), "<local-time>10:30:20.000000009</local-time>");
         assertBothWays(LocalTime.of(10, 30, 20, 1000000), "<local-time>10:30:20.001</local-time>");
         assertBothWays(LocalTime.of(10, 30, 20, 100000000), "<local-time>10:30:20.1</local-time>");
-        assertEquals(LocalTime.of(10, 30), xstream.fromXML("<local-time>10:30</local-time>"));
+        assertThat(xstream.<LocalTime>fromXML("<local-time>10:30</local-time>")).isEqualTo(LocalTime.of(10, 30));
     }
 
+    @Test
     public void testLocalTimeConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<local-time>10:30:77</local-time>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(LocalTime.class.getName(), e.get("class"));
-            assertEquals("10:30:77", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(LocalTime.class.getName());
+            assertThat(e.get("value")).isEqualTo("10:30:77");
         }
     }
 
+    @Test
     public void testLocalTimeWithOldFormat() {
-        assertEquals(LocalTime.of(10, 30), xstream.fromXML("" //
+        assertThat(xstream.<LocalTime>fromXML("" //
             + "<java.time.LocalTime resolves-to=\"java.time.Ser\">\n"
             + "  <byte>4</byte>\n"
             + "  <byte>10</byte>\n"
             + "  <byte>-31</byte>\n"
-            + "</java.time.LocalTime>"));
+            + "</java.time.LocalTime>")).isEqualTo(LocalTime.of(10, 30));
     }
 
+    @Test
     public void testLocalTimeIsImmutable() {
         final LocalTime array[] = new LocalTime[2];
         array[0] = array[1] = LocalTime.of(10, 30);
@@ -347,38 +380,44 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</local-time-array>");
     }
 
+    @Test
     public void testDayOfWeek() {
         assertBothWays(DayOfWeek.MONDAY, "<day-of-week>MONDAY</day-of-week>");
     }
 
+    @Test
     public void testMonth() {
         assertBothWays(Month.FEBRUARY, "<month>FEBRUARY</month>");
     }
 
+    @Test
     public void testMonthDay() {
         assertBothWays(MonthDay.of(1, 13), "<month-day>--01-13</month-day>");
         assertBothWays(MonthDay.of(2, 29), "<month-day>--02-29</month-day>");
     }
 
+    @Test
     public void testMonthDayConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<month-day>--00-13</month-day>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(MonthDay.class.getName(), e.get("class"));
-            assertEquals("--00-13", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(MonthDay.class.getName());
+            assertThat(e.get("value")).isEqualTo("--00-13");
         }
     }
 
+    @Test
     public void testMonthDayWithOldFormat() {
-        assertEquals(MonthDay.of(Month.JANUARY, 13), xstream.fromXML("" //
+        assertThat(xstream.<MonthDay>fromXML("" //
             + "<java.time.MonthDay resolves-to=\"java.time.Ser\">\n"
             + "  <byte>13</byte>\n"
             + "  <byte>1</byte>\n"
             + "  <byte>13</byte>\n"
-            + "</java.time.MonthDay>"));
+            + "</java.time.MonthDay>")).isEqualTo(MonthDay.of(Month.JANUARY, 13));
     }
 
+    @Test
     public void testMonthDayIsImmutable() {
         final MonthDay array[] = new MonthDay[2];
         array[0] = array[1] = MonthDay.of(Month.APRIL, 10);
@@ -389,6 +428,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</month-day-array>");
     }
 
+    @Test
     public void testOffsetDateTime() {
         assertBothWays(OffsetDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.ofHours(0)),
             "<offset-date-time>2017-07-30T20:40:00Z</offset-date-time>");
@@ -406,24 +446,26 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             "<offset-date-time>2017-10-30T20:40:15.1+01:00</offset-date-time>");
         assertBothWays(OffsetDateTime.of(2017, 10, 30, 20, 40, 15, 123456789, ZoneOffset.ofHoursMinutesSeconds(1, 30,
             15)), "<offset-date-time>2017-10-30T20:40:15.123456789+01:30:15</offset-date-time>");
-        assertEquals(OffsetDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.ofHours(0)), xstream.fromXML(
-            "<offset-date-time>2017-07-30T20:40Z</offset-date-time>"));
-        assertEquals(OffsetDateTime.of(2017, 10, 30, 20, 40, 15, 100000000, ZoneOffset.ofHours(1)), xstream.fromXML(
-            "<offset-date-time>2017-10-30T20:40:15.100+01:00</offset-date-time>"));
+        assertThat(xstream.<OffsetDateTime>fromXML(
+            "<offset-date-time>2017-07-30T20:40Z</offset-date-time>")).isEqualTo(OffsetDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.ofHours(0)));
+        assertThat(xstream.<OffsetDateTime>fromXML(
+            "<offset-date-time>2017-10-30T20:40:15.100+01:00</offset-date-time>")).isEqualTo(OffsetDateTime.of(2017, 10, 30, 20, 40, 15, 100000000, ZoneOffset.ofHours(1)));
     }
 
+    @Test
     public void testOffsetDateTimeConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<offset-date-time>2017-07-30T27:40:00Z</offset-date-time>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(OffsetDateTime.class.getName(), e.get("class"));
-            assertEquals("2017-07-30T27:40:00Z", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(OffsetDateTime.class.getName());
+            assertThat(e.get("value")).isEqualTo("2017-07-30T27:40:00Z");
         }
     }
 
+    @Test
     public void testOffsetDateTimeWithOldFormat() {
-        assertEquals(OffsetDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.ofHours(0)), xstream.fromXML("" //
+        assertThat(xstream.<OffsetDateTime>fromXML("" //
             + "<java.time.OffsetDateTime resolves-to=\"java.time.Ser\">\n"
             + "  <byte>10</byte>\n"
             + "  <int>2017</int>\n"
@@ -432,9 +474,10 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "  <byte>20</byte>\n"
             + "  <byte>-41</byte>\n"
             + "  <byte>0</byte>\n"
-            + "</java.time.OffsetDateTime>"));
+            + "</java.time.OffsetDateTime>")).isEqualTo(OffsetDateTime.of(2017, 7, 30, 20, 40, 0, 0, ZoneOffset.ofHours(0)));
     }
 
+    @Test
     public void testOffsetDateTimeIsImmutable() {
         final OffsetDateTime array[] = new OffsetDateTime[2];
         array[0] = array[1] = OffsetDateTime.of(2017, 7, 30, 20, 40, 15, 0, ZoneOffset.ofHours(1));
@@ -445,6 +488,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</offset-date-time-array>");
     }
 
+    @Test
     public void testOffsetTime() {
         assertBothWays(OffsetTime.of(20, 40, 0, 0, ZoneOffset.ofHours(0)), "<offset-time>20:40:00Z</offset-time>");
         assertBothWays(OffsetTime.of(20, 40, 15, 0, ZoneOffset.ofHours(0)), "<offset-time>20:40:15Z</offset-time>");
@@ -460,32 +504,35 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             "<offset-time>20:40:15.1+01:00</offset-time>");
         assertBothWays(OffsetTime.of(20, 40, 15, 123456789, ZoneOffset.ofHoursMinutesSeconds(1, 30, 15)),
             "<offset-time>20:40:15.123456789+01:30:15</offset-time>");
-        assertEquals(OffsetTime.of(20, 40, 0, 0, ZoneOffset.ofHours(0)), xstream.fromXML(
-            "<offset-time>20:40Z</offset-time>"));
-        assertEquals(OffsetTime.of(20, 40, 15, 100000000, ZoneOffset.ofHours(1)), xstream.fromXML(
-            "<offset-time>20:40:15.100+01:00</offset-time>"));
+        assertThat(xstream.<OffsetTime>fromXML(
+            "<offset-time>20:40Z</offset-time>")).isEqualTo(OffsetTime.of(20, 40, 0, 0, ZoneOffset.ofHours(0)));
+        assertThat(xstream.<OffsetTime>fromXML(
+            "<offset-time>20:40:15.100+01:00</offset-time>")).isEqualTo(OffsetTime.of(20, 40, 15, 100000000, ZoneOffset.ofHours(1)));
     }
 
+    @Test
     public void testOffsetTimeConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<offset-time>20:77:00Z</offset-time>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(OffsetTime.class.getName(), e.get("class"));
-            assertEquals("20:77:00Z", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(OffsetTime.class.getName());
+            assertThat(e.get("value")).isEqualTo("20:77:00Z");
         }
     }
 
+    @Test
     public void testOffsetTimeWithOldFormat() {
-        assertEquals(OffsetTime.of(20, 40, 0, 0, ZoneOffset.ofHours(0)), xstream.fromXML("" //
+        assertThat(xstream.<OffsetTime>fromXML("" //
             + "<java.time.OffsetTime resolves-to=\"java.time.Ser\">\n"
             + "  <byte>9</byte>\n"
             + "  <byte>20</byte>\n"
             + "  <byte>-41</byte>\n"
             + "  <byte>0</byte>\n"
-            + "</java.time.OffsetTime>"));
+            + "</java.time.OffsetTime>")).isEqualTo(OffsetTime.of(20, 40, 0, 0, ZoneOffset.ofHours(0)));
     }
 
+    @Test
     public void testOffsetTimeIsImmutable() {
         final OffsetTime array[] = new OffsetTime[2];
         array[0] = array[1] = OffsetTime.of(20, 40, 15, 0, ZoneOffset.ofHours(1));
@@ -496,30 +543,34 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</offset-time-array>");
     }
 
+    @Test
     public void testYear() {
         assertBothWays(Year.of(2017), "<year>2017</year>");
         assertBothWays(Year.of(0), "<year>0</year>");
         assertBothWays(Year.of(-1), "<year>-1</year>");
     }
 
+    @Test
     public void testYearConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<year>Z</year>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(Year.class.getName(), e.get("class"));
-            assertEquals("Z", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(Year.class.getName());
+            assertThat(e.get("value")).isEqualTo("Z");
         }
     }
 
+    @Test
     public void testYearWithOldFormat() {
-        assertEquals(Year.of(2017), xstream.fromXML("" //
+        assertThat(xstream.<Year>fromXML("" //
             + "<java.time.Year resolves-to=\"java.time.Ser\">\n"
             + "  <byte>11</byte>\n"
             + "  <int>2017</int>\n"
-            + "</java.time.Year>"));
+            + "</java.time.Year>")).isEqualTo(Year.of(2017));
     }
 
+    @Test
     public void testYearIsImmutable() {
         final Year array[] = new Year[2];
         array[0] = array[1] = Year.of(2017);
@@ -530,31 +581,35 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</year-array>");
     }
 
+    @Test
     public void testYearMonth() {
         assertBothWays(YearMonth.of(2017, 2), "<year-month>2017-02</year-month>");
         assertBothWays(YearMonth.of(0, 2), "<year-month>0000-02</year-month>");
         assertBothWays(YearMonth.of(-1, 2), "<year-month>-0001-02</year-month>");
     }
 
+    @Test
     public void testYearMonthConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<year-month>Z-02</year-month>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(YearMonth.class.getName(), e.get("class"));
-            assertEquals("Z-02", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(YearMonth.class.getName());
+            assertThat(e.get("value")).isEqualTo("Z-02");
         }
     }
 
+    @Test
     public void testYearMonthWithOldFormat() {
-        assertEquals(YearMonth.of(2017, 2), xstream.fromXML("" //
+        assertThat(xstream.<YearMonth>fromXML("" //
             + "<java.time.YearMonth resolves-to=\"java.time.Ser\">\n"
             + "  <byte>12</byte>\n"
             + "  <int>2017</int>\n"
             + "  <byte>2</byte>\n"
-            + "</java.time.YearMonth>"));
+            + "</java.time.YearMonth>")).isEqualTo(YearMonth.of(2017, 2));
     }
 
+    @Test
     public void testYearMonthIsImmutable() {
         final YearMonth array[] = new YearMonth[2];
         array[0] = array[1] = YearMonth.of(2017, 2);
@@ -565,6 +620,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</year-month-array>");
     }
 
+    @Test
     public void testZonedDateTime() {
         assertBothWays(ZonedDateTime.of(2017, 10, 30, 20, 40, 0, 0, ZoneId.of("Europe/London")),
             "<zoned-date-time>2017-10-30T20:40:00Z[Europe/London]</zoned-date-time>");
@@ -580,24 +636,26 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             "<zoned-date-time>2017-10-30T20:40:15.001+01:00[Europe/Paris]</zoned-date-time>");
         assertBothWays(ZonedDateTime.of(2017, 10, 30, 20, 40, 15, 100000000, ZoneId.of("Europe/Paris")),
             "<zoned-date-time>2017-10-30T20:40:15.1+01:00[Europe/Paris]</zoned-date-time>");
-        assertEquals(ZonedDateTime.of(2017, 10, 30, 20, 40, 0, 0, ZoneId.of("Europe/London")), xstream.fromXML(
-            "<zoned-date-time>2017-10-30T20:40Z[Europe/London]</zoned-date-time>"));
-        assertEquals(ZonedDateTime.of(2017, 10, 30, 20, 40, 15, 100000000, ZoneId.of("Europe/Paris")), xstream.fromXML(
-            "<zoned-date-time>2017-10-30T20:40:15.100+01:00[Europe/Paris]</zoned-date-time>"));
+        assertThat(xstream.<ZonedDateTime>fromXML(
+            "<zoned-date-time>2017-10-30T20:40Z[Europe/London]</zoned-date-time>")).isEqualTo(ZonedDateTime.of(2017, 10, 30, 20, 40, 0, 0, ZoneId.of("Europe/London")));
+        assertThat(xstream.<ZonedDateTime>fromXML(
+            "<zoned-date-time>2017-10-30T20:40:15.100+01:00[Europe/Paris]</zoned-date-time>")).isEqualTo(ZonedDateTime.of(2017, 10, 30, 20, 40, 15, 100000000, ZoneId.of("Europe/Paris")));
     }
 
+    @Test
     public void testZonedDateTimeConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<zoned-date-time>2017-10-30T20:40:00Z[Europe/Bonn]</zoned-date-time>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(ZonedDateTime.class.getName(), e.get("class"));
-            assertEquals("2017-10-30T20:40:00Z[Europe/Bonn]", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(ZonedDateTime.class.getName());
+            assertThat(e.get("value")).isEqualTo("2017-10-30T20:40:00Z[Europe/Bonn]");
         }
     }
 
+    @Test
     public void testZonedDateTimeWithOldFormat() {
-        assertEquals(ZonedDateTime.of(2017, 10, 30, 20, 40, 0, 0, ZoneId.of("Europe/London")), xstream.fromXML("" //
+        assertThat(xstream.<ZonedDateTime>fromXML("" //
             + "<java.time.ZonedDateTime resolves-to=\"java.time.Ser\">\n"
             + "  <byte>6</byte>\n"
             + "  <int>2017</int>\n"
@@ -608,9 +666,10 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "  <byte>0</byte>\n"
             + "  <byte>7</byte>\n"
             + "  <string>Europe/London</string>\n"
-            + "</java.time.ZonedDateTime>"));
+            + "</java.time.ZonedDateTime>")).isEqualTo(ZonedDateTime.of(2017, 10, 30, 20, 40, 0, 0, ZoneId.of("Europe/London")));
     }
 
+    @Test
     public void testZonedDateTimeIsImmutable() {
         final ZonedDateTime array[] = new ZonedDateTime[2];
         array[0] = array[1] = ZonedDateTime.of(2017, 10, 30, 20, 40, 15, 0, ZoneId.of("Europe/Paris"));
@@ -621,6 +680,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</zoned-date-time-array>");
     }
 
+    @Test
     public void testZoneOffest() {
         assertBothWays(ZoneOffset.of("Z"), "<zone-id>Z</zone-id>");
         assertBothWays(ZoneOffset.ofTotalSeconds(7777), "<zone-id>+02:09:37</zone-id>");
@@ -629,32 +689,35 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
         assertBothWays(ZoneId.of("CET"), "<zone-id>CET</zone-id>");
     }
 
+    @Test
     public void testZoneIdConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<zone-id>X</zone-id>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(ZoneId.class.getName(), e.get("class"));
-            assertEquals("X", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(ZoneId.class.getName());
+            assertThat(e.get("value")).isEqualTo("X");
         }
         try {
             xstream.fromXML("<zone-id>Europe/X</zone-id>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(ZoneId.class.getName(), e.get("class"));
-            assertEquals("Europe/X", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(ZoneId.class.getName());
+            assertThat(e.get("value")).isEqualTo("Europe/X");
         }
     }
 
+    @Test
     public void testZoneOffestWithOldFormat() {
-        assertEquals(ZoneOffset.ofTotalSeconds(7777), xstream.fromXML("" //
+        assertThat(xstream.<ZoneOffset>fromXML("" //
             + "<java.time.ZoneOffset resolves-to=\"java.time.Ser\">\n"
             + "  <byte>8</byte>\n"
             + "  <byte>127</byte>\n"
             + "  <int>7777</int>\n"
-            + "</java.time.ZoneOffset>"));
+            + "</java.time.ZoneOffset>")).isEqualTo(ZoneOffset.ofTotalSeconds(7777));
     }
 
+    @Test
     public void testZoneOffestIsImmutable() {
         final ZoneOffset[] array = new ZoneOffset[2];
         array[0] = array[1] = ZoneOffset.of("Z");
@@ -665,19 +728,22 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</zone-id-array>");
     }
 
+    @Test
     public void testZoneRegion() {
         assertBothWays(ZoneId.of("America/Caracas"), "<zone-id>America/Caracas</zone-id>");
         assertBothWays(ZoneId.of("Europe/Berlin"), "<zone-id>Europe/Berlin</zone-id>");
     }
 
+    @Test
     public void testZoneRegionWithOldFormat() {
-        assertEquals(ZoneId.of("America/Caracas"), xstream.fromXML("" //
+        assertThat(xstream.<ZoneId>fromXML("" //
             + "<java.time.ZoneRegion resolves-to=\"java.time.Ser\">\n"
             + "  <byte>7</byte>\n"
             + "  <string>America/Caracas</string>\n"
-            + "</java.time.ZoneRegion>"));
+            + "</java.time.ZoneRegion>")).isEqualTo(ZoneId.of("America/Caracas"));
     }
 
+    @Test
     public void testZoneRegionIsImmutable() {
         final ZoneId[] array = new ZoneId[2];
         array[0] = array[1] = ZoneId.of("Europe/Rome");
@@ -688,29 +754,33 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</zone-id-array>");
     }
 
+    @Test
     public void testChronology() {
         assertBothWays(IsoChronology.INSTANCE, "<chronology>ISO</chronology>");
         assertBothWays(JapaneseChronology.INSTANCE, "<chronology>Japanese</chronology>");
     }
 
+    @Test
     public void testChronologyConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<chronology>Z</chronology>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(Chronology.class.getName(), e.get("class"));
-            assertEquals("Z", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(Chronology.class.getName());
+            assertThat(e.get("value")).isEqualTo("Z");
         }
     }
 
+    @Test
     public void testChronologyWithOldFormat() {
-        assertSame(IsoChronology.INSTANCE, xstream.fromXML("" //
+        assertThat(xstream.<Chronology>fromXML("" //
             + "<java.time.chrono.IsoChronology resolves-to=\"java.time.chrono.Ser\">\n"
             + "  <byte>1</byte>\n"
             + "  <string>ISO</string>\n"
-            + "</java.time.chrono.IsoChronology>"));
+            + "</java.time.chrono.IsoChronology>")).isSameAs(IsoChronology.INSTANCE);
     }
 
+    @Test
     public void testChronologyIsImmutable() {
         final Chronology[] array = new Chronology[2];
         array[0] = array[1] = IsoChronology.INSTANCE;
@@ -721,13 +791,15 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</chronology-array>");
     }
 
+    @Test
     public void testHijrahDate() {
         assertBothWays(HijrahChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)),
             "<hijrah-date>Hijrah-umalqura AH 1438-11-07</hijrah-date>");
     }
 
+    @Test
     public void testHijrahDateWithOldFormat() {
-        assertEquals(HijrahChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)), xstream.fromXML("" //
+        assertThat(xstream.<HijrahDate>fromXML("" //
             + "<java.time.chrono.HijrahDate resolves-to=\"java.time.chrono.Ser\">\n"
             + "  <byte>6</byte>\n"
             + "  <java.time.chrono.HijrahChronology resolves-to=\"java.time.chrono.Ser\">\n"
@@ -737,33 +809,35 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "  <int>1438</int>\n"
             + "  <byte>11</byte>\n"
             + "  <byte>7</byte>\n"
-            + "</java.time.chrono.HijrahDate>"));
+            + "</java.time.chrono.HijrahDate>")).isEqualTo(HijrahChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)));
     }
 
+    @Test
     public void testHijrahDateConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<hijrah-date>Hijrah-X AH 1438-11-07</hijrah-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(HijrahDate.class.getName(), e.get("class"));
-            assertEquals("Hijrah-X AH 1438-11-07", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(HijrahDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Hijrah-X AH 1438-11-07");
         }
         try {
             xstream.fromXML("<hijrah-date>Hijrah-umalqura X 1438-11-07</hijrah-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(HijrahDate.class.getName(), e.get("class"));
-            assertEquals("Hijrah-umalqura X 1438-11-07", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(HijrahDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Hijrah-umalqura X 1438-11-07");
         }
         try {
             xstream.fromXML("<hijrah-date>Hijrah-umalqura AH 1438-42-07</hijrah-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(HijrahDate.class.getName(), e.get("class"));
-            assertEquals("Hijrah-umalqura AH 1438-42-07", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(HijrahDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Hijrah-umalqura AH 1438-42-07");
         }
     }
 
+    @Test
     public void testHijrahDateIsImmutable() {
         final HijrahDate[] array = new HijrahDate[2];
         array[0] = array[1] = HijrahChronology.INSTANCE.date(LocalDate.of(2017, 7, 30));
@@ -774,49 +848,54 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</hijrah-date-array>");
     }
 
+    @Test
     public void testHijrahEra() {
         assertBothWays(HijrahEra.AH, "<hijrah-era>AH</hijrah-era>");
     }
 
+    @Test
     public void testJapaneseDate() {
         assertBothWays(JapaneseChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)),
             "<japanese-date>Japanese Heisei 29-07-30</japanese-date>");
     }
 
+    @Test
     public void testJapaneseDateWithOldFormat() {
-        assertEquals(JapaneseChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)), xstream.fromXML("" //
+        assertThat(xstream.<JapaneseDate>fromXML("" //
             + "<java.time.chrono.JapaneseDate resolves-to=\"java.time.chrono.Ser\">\n"
             + "  <byte>4</byte>\n"
             + "  <int>2017</int>\n"
             + "  <byte>7</byte>\n"
             + "  <byte>30</byte>\n"
-            + "</java.time.chrono.JapaneseDate>"));
+            + "</java.time.chrono.JapaneseDate>")).isEqualTo(JapaneseChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)));
     }
 
+    @Test
     public void testJapaneseDateConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<japanese-date>Chinese Heisei 29-07-30</japanese-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(JapaneseDate.class.getName(), e.get("class"));
-            assertEquals("Chinese Heisei 29-07-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(JapaneseDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Chinese Heisei 29-07-30");
         }
         try {
             xstream.fromXML("<japanese-date>Japanese Mitsubishi 29-07-30</japanese-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(JapaneseDate.class.getName(), e.get("class"));
-            assertEquals("Japanese Mitsubishi 29-07-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(JapaneseDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Japanese Mitsubishi 29-07-30");
         }
         try {
             xstream.fromXML("<japanese-date>Japanese Heisei 29-13-30</japanese-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(JapaneseDate.class.getName(), e.get("class"));
-            assertEquals("Japanese Heisei 29-13-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(JapaneseDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Japanese Heisei 29-13-30");
         }
     }
 
+    @Test
     public void testJapaneseDateIsImmutable() {
         final JapaneseDate[] array = new JapaneseDate[2];
         array[0] = array[1] = JapaneseChronology.INSTANCE.date(LocalDate.of(2017, 7, 30));
@@ -827,28 +906,32 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</japanese-date-array>");
     }
 
+    @Test
     public void testJapaneseEra() {
         assertBothWays(JapaneseEra.TAISHO, "<japanese-era>Taisho</japanese-era>");
     }
 
+    @Test
     public void testJapaneseEraWithOldFormat() {
-        assertEquals(JapaneseEra.TAISHO, xstream.fromXML("" //
+        assertThat(xstream.<JapaneseEra>fromXML("" //
             + "<java.time.chrono.JapaneseEra resolves-to=\"java.time.chrono.Ser\">\n"
             + "  <byte>5</byte>\n"
             + "  <byte>0</byte>\n"
-            + "</java.time.chrono.JapaneseEra>"));
+            + "</java.time.chrono.JapaneseEra>")).isEqualTo(JapaneseEra.TAISHO);
     }
 
+    @Test
     public void testJapaneseEraConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<japanese-era>NEMO</japanese-era>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(JapaneseEra.class.getName(), e.get("class"));
-            assertEquals("NEMO", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(JapaneseEra.class.getName());
+            assertThat(e.get("value")).isEqualTo("NEMO");
         }
     }
 
+    @Test
     public void testJapaneseEraIsImmutable() {
         final JapaneseEra[] array = new JapaneseEra[2];
         array[0] = array[1] = JapaneseEra.SHOWA;
@@ -859,45 +942,49 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</japanese-era-array>");
     }
 
+    @Test
     public void testMinguoDate() {
         assertBothWays(MinguoChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)),
             "<minguo-date>Minguo ROC 106-07-30</minguo-date>");
     }
 
+    @Test
     public void testMinguoDateWithOldFormat() {
-        assertEquals(MinguoChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)), xstream.fromXML("" //
+        assertThat(xstream.<MinguoDate>fromXML("" //
             + "<java.time.chrono.MinguoDate resolves-to=\"java.time.chrono.Ser\">\n"
             + "  <byte>7</byte>\n"
             + "  <int>106</int>\n"
             + "  <byte>7</byte>\n"
             + "  <byte>30</byte>\n"
-            + "</java.time.chrono.MinguoDate>"));
+            + "</java.time.chrono.MinguoDate>")).isEqualTo(MinguoChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)));
     }
 
+    @Test
     public void testMinguoDateConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<minguo-date>Chinese ROC 106-07-30</minguo-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(MinguoDate.class.getName(), e.get("class"));
-            assertEquals("Chinese ROC 106-07-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(MinguoDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Chinese ROC 106-07-30");
         }
         try {
             xstream.fromXML("<minguo-date>Minguo X 106-07-30</minguo-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(MinguoDate.class.getName(), e.get("class"));
-            assertEquals("Minguo X 106-07-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(MinguoDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Minguo X 106-07-30");
         }
         try {
             xstream.fromXML("<minguo-date>Minguo ROC 106-13-30</minguo-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(MinguoDate.class.getName(), e.get("class"));
-            assertEquals("Minguo ROC 106-13-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(MinguoDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Minguo ROC 106-13-30");
         }
     }
 
+    @Test
     public void testMinguoDateIsImmutable() {
         final MinguoDate[] array = new MinguoDate[2];
         array[0] = array[1] = MinguoChronology.INSTANCE.date(LocalDate.of(2017, 7, 30));
@@ -908,49 +995,54 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</minguo-date-array>");
     }
 
+    @Test
     public void testMinguoEra() {
         assertBothWays(MinguoEra.ROC, "<minguo-era>ROC</minguo-era>");
     }
 
+    @Test
     public void testThaiBuddhistDate() {
         assertBothWays(ThaiBuddhistChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)),
             "<thai-buddhist-date>ThaiBuddhist BE 2560-07-30</thai-buddhist-date>");
     }
 
+    @Test
     public void testThaiBuddhistDateWithOldFormat() {
-        assertEquals(ThaiBuddhistChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)), xstream.fromXML("" //
+        assertThat(xstream.<ThaiBuddhistDate>fromXML("" //
             + "<java.time.chrono.ThaiBuddhistDate resolves-to=\"java.time.chrono.Ser\">\n"
             + "  <byte>8</byte>\n"
             + "  <int>2560</int>\n"
             + "  <byte>7</byte>\n"
             + "  <byte>30</byte>\n"
-            + "</java.time.chrono.ThaiBuddhistDate>"));
+            + "</java.time.chrono.ThaiBuddhistDate>")).isEqualTo(ThaiBuddhistChronology.INSTANCE.date(LocalDate.of(2017, 7, 30)));
     }
 
+    @Test
     public void testThaiBuddhistDateConversionExceptionContainsInvalidValue() {
         try {
             xstream.fromXML("<thai-buddhist-date>Chinese BE 2560-07-30</thai-buddhist-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(ThaiBuddhistDate.class.getName(), e.get("class"));
-            assertEquals("Chinese BE 2560-07-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(ThaiBuddhistDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("Chinese BE 2560-07-30");
         }
         try {
             xstream.fromXML("<thai-buddhist-date>ThaiBuddhist X 2560-07-30</thai-buddhist-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(ThaiBuddhistDate.class.getName(), e.get("class"));
-            assertEquals("ThaiBuddhist X 2560-07-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(ThaiBuddhistDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("ThaiBuddhist X 2560-07-30");
         }
         try {
             xstream.fromXML("<thai-buddhist-date>ThaiBuddhist BE 2560-13-30</thai-buddhist-date>");
             fail("Thrown " + ConversionException.class.getName() + " expected");
         } catch (final ConversionException e) {
-            assertEquals(ThaiBuddhistDate.class.getName(), e.get("class"));
-            assertEquals("ThaiBuddhist BE 2560-13-30", e.get("value"));
+            assertThat(e.get("class")).isEqualTo(ThaiBuddhistDate.class.getName());
+            assertThat(e.get("value")).isEqualTo("ThaiBuddhist BE 2560-13-30");
         }
     }
 
+    @Test
     public void testThaiBuddhistDateIsImmutable() {
         final ThaiBuddhistDate[] array = new ThaiBuddhistDate[2];
         array[0] = array[1] = ThaiBuddhistChronology.INSTANCE.date(LocalDate.of(2017, 7, 30));
@@ -961,18 +1053,22 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</thai-buddhist-date-array>");
     }
 
+    @Test
     public void testThaiBuddhistEra() {
         assertBothWays(ThaiBuddhistEra.BE, "<thai-buddhist-era>BE</thai-buddhist-era>");
     }
 
+    @Test
     public void testChronoField() {
         assertBothWays(ChronoField.ERA, "<chrono-field>ERA</chrono-field>");
     }
 
+    @Test
     public void testChronoUnit() {
         assertBothWays(ChronoUnit.DECADES, "<chrono-unit>DECADES</chrono-unit>");
     }
 
+    @Test
     public void testIsoFields() {
         assertBothWays(IsoFields.DAY_OF_QUARTER, "<iso-field>DAY_OF_QUARTER</iso-field>");
         assertBothWays(IsoFields.QUARTER_OF_YEAR, "<iso-field>QUARTER_OF_YEAR</iso-field>");
@@ -982,6 +1078,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
         assertBothWays(IsoFields.WEEK_OF_WEEK_BASED_YEAR, "<iso-field>WEEK_OF_WEEK_BASED_YEAR</iso-field>");
     }
 
+    @Test
     public void testIsoFieldsAreImmutable() {
         final Object[] array = new Object[4];
         array[0] = array[1] = IsoFields.DAY_OF_QUARTER;
@@ -995,12 +1092,14 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</object-array>");
     }
 
+    @Test
     public void testJulianFields() {
         assertBothWays(JulianFields.JULIAN_DAY, "<julian-field>JULIAN_DAY</julian-field>");
         assertBothWays(JulianFields.MODIFIED_JULIAN_DAY, "<julian-field>MODIFIED_JULIAN_DAY</julian-field>");
         assertBothWays(JulianFields.RATA_DIE, "<julian-field>RATA_DIE</julian-field>");
     }
 
+    @Test
     public void testJulianFieldsAreImmutable() {
         final TemporalField[] array = new TemporalField[2];
         array[0] = array[1] = JulianFields.JULIAN_DAY;
@@ -1011,6 +1110,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</java.time.temporal.TemporalField-array>");
     }
 
+    @Test
     public void testValueRange() {
         assertBothWays(ValueRange.of(0, 1, 30, 45), "" //
             + "<temporal-value-range>\n"
@@ -1021,6 +1121,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</temporal-value-range>");
     }
 
+    @Test
     public void testValueRangeWithAlias() {
         xstream.aliasField("max", ValueRange.class, "maxLargest");
         xstream.aliasField("max-s", ValueRange.class, "maxSmallest");
@@ -1035,8 +1136,9 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</temporal-value-range>");
     }
 
+    @Test
     public void testValueRangeWithOldFormat() {
-        assertEquals(ValueRange.of(0, 1, 30, 45), xstream.fromXML("" //
+        assertThat(xstream.<ValueRange>fromXML("" //
             + "<java.time.temporal.ValueRange serialization=\"custom\">\n"
             + "  <java.time.temporal.ValueRange>\n"
             + "    <default>\n"
@@ -1046,9 +1148,10 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "      <minSmallest>0</minSmallest>\n"
             + "    </default>\n"
             + "  </java.time.temporal.ValueRange>\n"
-            + "</java.time.temporal.ValueRange>"));
+            + "</java.time.temporal.ValueRange>")).isEqualTo(ValueRange.of(0, 1, 30, 45));
     }
 
+    @Test
     public void testWeekFields() {
         assertBothWays(WeekFields.of(DayOfWeek.TUESDAY, 2), "" //
             + "<week-fields>\n"
@@ -1062,6 +1165,7 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</week-fields>");
     }
 
+    @Test
     public void testWeekFieldsWithFieldAlias() {
         xstream.aliasField("days", WeekFields.class, "minimalDays");
         xstream.aliasField("week-day", WeekFields.class, "firstDayOfWeek");
@@ -1072,8 +1176,9 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "</week-fields>");
     }
 
+    @Test
     public void testWeekFieldsWithOldFormat() {
-        assertEquals(WeekFields.of(DayOfWeek.TUESDAY, 2), xstream.fromXML("" //
+        assertThat(xstream.<WeekFields>fromXML("" //
             + "<java.time.temporal.WeekFields serialization=\"custom\">\n"
             + "  <java.time.temporal.WeekFields>\n"
             + "    <default>\n"
@@ -1081,6 +1186,6 @@ public class TimeTypesTest extends AbstractAcceptanceTest {
             + "      <firstDayOfWeek>TUESDAY</firstDayOfWeek>\n"
             + "    </default>\n"
             + "  </java.time.temporal.WeekFields>\n"
-            + "</java.time.temporal.WeekFields>"));
+            + "</java.time.temporal.WeekFields>")).isEqualTo(WeekFields.of(DayOfWeek.TUESDAY, 2));
     }
 }

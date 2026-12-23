@@ -11,24 +11,27 @@
  */
 package com.thoughtworks.xstream.converters.extended;
 
-import com.thoughtworks.xstream.XStream;
-
-import junit.framework.TestCase;
-
 import java.util.Calendar;
 import java.util.TimeZone;
+
+import org.junit.jupiter.api.Test;
+
+import com.thoughtworks.xstream.XStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class GregorianCalendarConverterTest extends TestCase {
+public class GregorianCalendarConverterTest {
 
+    @Test
     public void testCalendar() {
         final Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         final XStream xstream = new XStream();
         final String xml = xstream.toXML(cal);
         final Calendar serialized = xstream.<Calendar>fromXML(xml);
-        assertEquals(cal, serialized);
+        assertThat(serialized).isEqualTo(cal);
     }
 
 }

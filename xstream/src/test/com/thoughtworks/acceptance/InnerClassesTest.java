@@ -11,17 +11,22 @@
  */
 package com.thoughtworks.acceptance;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.security.WildcardTypePermission;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class InnerClassesTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testSerializedInnerClassMaintainsReferenceToOuterClass() {
         xstream.allowTypes(Outer.class, Outer.Inner.class);
 
         final Outer outer = new Outer("THE-OUTER-NAME", "THE-INNER-NAME");
         final Outer.Inner inner = outer.getInner();
 
-        assertEquals("Hello from THE-INNER-NAME (inside THE-OUTER-NAME)", inner.getMessage());
+        assertThat(inner.getMessage()).isEqualTo("Hello from THE-INNER-NAME (inside THE-OUTER-NAME)");
 
         final String xml = xstream.toXML(inner);
 
@@ -33,11 +38,11 @@ public class InnerClassesTest extends AbstractAcceptanceTest {
             + "    <outerName>THE-OUTER-NAME</outerName>\n"
             + "  </outer-class>\n"
             + "</com.thoughtworks.acceptance.Outer_-Inner>";
-        assertEquals(expectedXml, xml);
+        assertThat(xml).isEqualTo(expectedXml);
 
         final Outer.Inner newInner = (Outer.Inner)xstream.fromXML(xml);
 
-        assertEquals("Hello from THE-INNER-NAME (inside THE-OUTER-NAME)", newInner.getMessage());
+        assertThat(newInner.getMessage()).isEqualTo("Hello from THE-INNER-NAME (inside THE-OUTER-NAME)");
     }
 
     @SuppressWarnings("unused")
@@ -114,6 +119,7 @@ public class InnerClassesTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testNestedDynamicTypes() {
         xstream.alias("inner", OuterType.InnerType.class);
 

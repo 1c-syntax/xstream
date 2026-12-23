@@ -13,36 +13,41 @@ package com.thoughtworks.xstream.io;
 import java.io.IOException;
 import java.io.StringWriter;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.io.xml.CompactWriter;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 
 /**
  * @author J&ouml;rg Schaible
  */
-public class StatefulWriterTest extends TestCase {
+public class StatefulWriterTest {
 
     private StatefulWriter writer;
     private StringWriter stringWriter;
 
     @SuppressWarnings("resource")
-    @Override
+    @BeforeEach
     protected void setUp() throws Exception {
-        super.setUp();
         stringWriter = new StringWriter();
         writer = new StatefulWriter(new CompactWriter(stringWriter));
     }
 
+    @Test
     public void testDelegatesAllCalls() {
         writer.startNode("junit");
         writer.addAttribute("test", "true");
         writer.setValue("foo");
         writer.endNode();
         writer.close();
-        assertEquals("<junit test=\"true\">foo</junit>", stringWriter.toString());
+        assertThat(stringWriter.toString()).isEqualTo("<junit test=\"true\">foo</junit>");
     }
 
+    @Test
     public void testKeepsBlance() {
         writer.startNode("junit");
         writer.endNode();
@@ -50,16 +55,17 @@ public class StatefulWriterTest extends TestCase {
             writer.endNode();
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
     }
 
+    @Test
     public void testCanOnlyWriteAttributesToOpenNode() {
         try {
             writer.addAttribute("test", "true");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
         writer.startNode("junit");
         writer.setValue("text");
@@ -67,17 +73,18 @@ public class StatefulWriterTest extends TestCase {
             writer.addAttribute("test", "true");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
         writer.endNode();
         try {
             writer.addAttribute("test", "true");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
     }
 
+    @Test
     public void testCanWriteAttributesOnlyOnce() {
         writer.startNode("junit");
         writer.addAttribute("test", "true");
@@ -85,17 +92,18 @@ public class StatefulWriterTest extends TestCase {
             writer.addAttribute("test", "true");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
         writer.endNode();
     }
 
+    @Test
     public void testCanWriteValueOnlyToOpenNode() {
         try {
             writer.setValue("test");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
         writer.startNode("junit");
         writer.endNode();
@@ -103,10 +111,11 @@ public class StatefulWriterTest extends TestCase {
             writer.setValue("test");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
     }
 
+    @Test
     public void testCannotOpenNodeInValue() {
         writer.startNode("junit");
         writer.setValue("test");
@@ -114,10 +123,11 @@ public class StatefulWriterTest extends TestCase {
             writer.startNode("junit");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IllegalStateException);
+            assertThat(e.getCause() instanceof IllegalStateException).isTrue();
         }
     }
 
+    @Test
     public void testCanCloseInFinally() {
         try {
             writer.endNode();
@@ -127,45 +137,48 @@ public class StatefulWriterTest extends TestCase {
         }
     }
 
+    @Test
     public void testCannotWriteAfterClose() {
         writer.close();
         try {
             writer.startNode("junit");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IOException);
+            assertThat(e.getCause() instanceof IOException).isTrue();
         }
         try {
             writer.addAttribute("junit", "test");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IOException);
+            assertThat(e.getCause() instanceof IOException).isTrue();
         }
         try {
             writer.setValue("test");
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IOException);
+            assertThat(e.getCause() instanceof IOException).isTrue();
         }
         try {
             writer.endNode();
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IOException);
+            assertThat(e.getCause() instanceof IOException).isTrue();
         }
         try {
             writer.flush();
             fail("Thrown " + StreamException.class.getName() + " expected");
         } catch (final StreamException e) {
-            assertTrue(e.getCause() instanceof IOException);
+            assertThat(e.getCause() instanceof IOException).isTrue();
         }
     }
 
+    @Test
     public void testCanCloseTwice() {
         writer.close();
         writer.close();
     }
 
+    @Test
     public void testCaresAboutNestingLevelWritingAttributes() {
         writer.startNode("junit");
         writer.addAttribute("test", "true");

@@ -13,6 +13,10 @@ package com.thoughtworks.acceptance;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 /**
  * Test XStream 1.3 compatibility.
@@ -21,6 +25,7 @@ import java.util.TreeSet;
  */
 public class XStream13CompatibilityTest extends AbstractAcceptanceTest {
 
+    @Test
     public void testCanReadOldTreeSet() {
         final String in = ""
             + "<tree-set>\n"
@@ -31,9 +36,10 @@ public class XStream13CompatibilityTest extends AbstractAcceptanceTest {
         final TreeSet<String> expected = new TreeSet<>();
         expected.add("two");
         expected.add("one");
-        assertEquals(expected, xstream.fromXML(in));
+        assertThat(xstream.<TreeSet<String>>fromXML(in)).isEqualTo(expected);
     }
 
+    @Test
     public void testCanReadOldTreeMap() {
         final String in = ""
             + "<tree-map>\n"
@@ -50,6 +56,6 @@ public class XStream13CompatibilityTest extends AbstractAcceptanceTest {
         final TreeMap<String, Integer> expected = new TreeMap<>();
         expected.put("two", Integer.valueOf(2));
         expected.put("one", Integer.valueOf(1));
-        assertEquals(expected, xstream.fromXML(in));
+        assertThat(xstream.<TreeMap<String, Integer>>fromXML(in)).isEqualTo(expected);
     }
 }

@@ -16,11 +16,15 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.XMLStreamWriter;
 
+import org.junit.jupiter.api.Test;
+
 import com.ctc.wstx.stax.WstxInputFactory;
 import com.ctc.wstx.stax.WstxOutputFactory;
 import com.thoughtworks.acceptance.AbstractAcceptanceTest;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.StreamException;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**
@@ -48,6 +52,7 @@ public class StaxDriverTest extends AbstractAcceptanceTest {
         }
     }
 
+    @Test
     public void testCanOverloadStaxReaderAndWriterInstantiation() {
         final String staxInput = System.getProperty(XMLInputFactory.class.getName());
         final String staxOutput = System.getProperty(XMLOutputFactory.class.getName());
@@ -57,8 +62,8 @@ public class StaxDriverTest extends AbstractAcceptanceTest {
             final MyStaxDriver driver = new MyStaxDriver();
             xstream = new XStream(driver);
             assertBothWays("Hi", "<?xml version='1.0' encoding='UTF-8'?><string>Hi</string>");
-            assertTrue(driver.createStaxReaderCalled);
-            assertTrue(driver.createStaxWriterCalled);
+            assertThat(driver.createStaxReaderCalled).isTrue();
+            assertThat(driver.createStaxWriterCalled).isTrue();
         } finally {
             if (staxInput != null) {
                 System.setProperty(XMLInputFactory.class.getName(), staxInput);

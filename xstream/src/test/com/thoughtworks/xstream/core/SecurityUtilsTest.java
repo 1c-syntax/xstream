@@ -13,19 +13,22 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.Converter;
 import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.security.InputManipulationException;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Regression tests for CVE-2026-154294: collection updates faster than one second must accumulate into the
  * DoS budget as well (previously only whole seconds were counted, so a series of sub-second updates bypassed
  * the collectionUpdateLimit).
  */
-public class SecurityUtilsTest extends TestCase {
+public class SecurityUtilsTest {
 
     private static final class StubContext implements UnmarshallingContext {
         private final Map<Object, Object> data = new HashMap<Object, Object>();
@@ -65,12 +68,12 @@ public class SecurityUtilsTest extends TestCase {
     private StubContext newContextWithLimit(final int limitSeconds) {
         final StubContext context = new StubContext();
         context.put(XStream.COLLECTION_UPDATE_LIMIT, Integer.valueOf(limitSeconds));
-        context.put(XStream.COLLECTION_UPDATE_SECONDS, Integer.valueOf(0));
         context.put(XStream.COLLECTION_UPDATE_MILLIS, Long.valueOf(0));
         return context;
     }
 
     /** A series of sub-second updates (~300 ms each) must accumulate the budget and be intercepted. */
+    @Test
     public void testSubSecondCollectionUpdatesAccumulate() {
         final StubContext context = newContextWithLimit(1);
         try {
@@ -79,11 +82,13 @@ public class SecurityUtilsTest extends TestCase {
             }
             fail("InputManipulationException expected");
         } catch (final InputManipulationException e) {
-            assertTrue("Message must keep the seconds semantics", e.getMessage().contains("exceeds 1 seconds"));
+            assertThat(e.getMessage().contains("exceeds 1 seconds")).as("Message must keep the seconds semantics")
+                .isTrue();
         }
     }
 
     /** Within the limit no exception must be thrown (protection against over-triggering). */
+    @Test
     public void testWithinLimitNotTriggered() {
         final StubContext context = newContextWithLimit(5);
         for (int i = 0; i < 4; i++) {

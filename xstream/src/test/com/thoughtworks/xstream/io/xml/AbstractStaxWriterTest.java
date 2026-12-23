@@ -14,6 +14,9 @@ import java.io.StringWriter;
 
 import javax.xml.namespace.QName;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.thoughtworks.acceptance.someobjects.X;
 import com.thoughtworks.acceptance.someobjects.Y;
 import com.thoughtworks.xstream.XStream;
@@ -30,6 +33,7 @@ public abstract class AbstractStaxWriterTest extends AbstractXMLWriterTest {
     protected abstract StaxDriver getStaxDriver();
 
     @Override
+    @BeforeEach
     protected void setUp() throws Exception {
         super.setUp();
         staxDriver = getStaxDriver();
@@ -44,6 +48,7 @@ public abstract class AbstractStaxWriterTest extends AbstractXMLWriterTest {
         testInput.innerObj.yField = "ooo";
     }
 
+    @Test
     public void testNamespacedXmlWithPrefix() throws Exception {
         final QNameMap qnameMap = new QNameMap();
         final QName qname = new QName("http://foo.com", "alias", "foo");
@@ -60,6 +65,7 @@ public abstract class AbstractStaxWriterTest extends AbstractXMLWriterTest {
         marshalWithBothRepairingModes(qnameMap, expected);
     }
 
+    @Test
     public void testNamespacedXmlWithoutPrefix() throws Exception {
         final QNameMap qnameMap = new QNameMap();
         final QName qname = new QName("http://foo.com", "bar");
@@ -76,6 +82,7 @@ public abstract class AbstractStaxWriterTest extends AbstractXMLWriterTest {
         marshalWithBothRepairingModes(qnameMap, expected);
     }
 
+    @Test
     public void testNamespacedXmlWithPrefixTwice() throws Exception {
         final QNameMap qnameMap = new QNameMap();
         QName qname = new QName("http://foo.com", "alias", "foo");
@@ -98,6 +105,7 @@ public abstract class AbstractStaxWriterTest extends AbstractXMLWriterTest {
         marshalWithBothRepairingModes(qnameMap, expected);
     }
 
+    @Test
     public void testNamespacedXmlWithSameAlias() throws Exception {
         final QNameMap qnameMap = new QNameMap();
         qnameMap.setDefaultNamespace("http://foobar.com");

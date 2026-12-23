@@ -13,11 +13,14 @@ package com.thoughtworks.xstream.io.naming;
 import java.util.HashMap;
 import java.util.Map;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
-public class StaticNameCoderTest extends TestCase {
+public class StaticNameCoderTest {
 
+    @Test
     public void testMappingIsNotSharedBetweenNodesAndAttributes() {
         final Map<String, String> nodes = new HashMap<>();
         final Map<String, String> attributes = new HashMap<>();
@@ -26,12 +29,13 @@ public class StaticNameCoderTest extends TestCase {
 
         final NameCoder nameCoder = new StaticNameCoder(nodes, attributes);
 
-        assertEquals("A", nameCoder.encodeNode("node1"));
-        assertEquals("attribute1", nameCoder.encodeNode("attribute1"));
-        assertEquals("B", nameCoder.encodeAttribute("attribute1"));
-        assertEquals("node1", nameCoder.encodeAttribute("node1"));
+        assertThat(nameCoder.encodeNode("node1")).isEqualTo("A");
+        assertThat(nameCoder.encodeNode("attribute1")).isEqualTo("attribute1");
+        assertThat(nameCoder.encodeAttribute("attribute1")).isEqualTo("B");
+        assertThat(nameCoder.encodeAttribute("node1")).isEqualTo("node1");
     }
 
+    @Test
     public void testMappingIsSharedWhenAttributesAreNull() {
         final Map<String, String> nodes = new HashMap<>();
         nodes.put("node1", "A");
@@ -39,12 +43,13 @@ public class StaticNameCoderTest extends TestCase {
 
         final NameCoder nameCoder = new StaticNameCoder(nodes, null);
 
-        assertEquals("A", nameCoder.encodeNode("node1"));
-        assertEquals("B", nameCoder.encodeNode("attribute1"));
-        assertEquals("B", nameCoder.encodeAttribute("attribute1"));
-        assertEquals("A", nameCoder.encodeAttribute("node1"));
+        assertThat(nameCoder.encodeNode("node1")).isEqualTo("A");
+        assertThat(nameCoder.encodeNode("attribute1")).isEqualTo("B");
+        assertThat(nameCoder.encodeAttribute("attribute1")).isEqualTo("B");
+        assertThat(nameCoder.encodeAttribute("node1")).isEqualTo("A");
     }
 
+    @Test
     public void testMappingIsSymmetrical() {
         final Map<String, String> nodes = new HashMap<>();
         final Map<String, String> attributes = new HashMap<>();
@@ -53,10 +58,11 @@ public class StaticNameCoderTest extends TestCase {
 
         final NameCoder nameCoder = new StaticNameCoder(nodes, attributes);
 
-        assertEquals("node1", nameCoder.decodeNode(nameCoder.encodeNode("node1")));
-        assertEquals("attribute1", nameCoder.decodeAttribute(nameCoder.encodeAttribute("attribute1")));
+        assertThat(nameCoder.decodeNode(nameCoder.encodeNode("node1"))).isEqualTo("node1");
+        assertThat(nameCoder.decodeAttribute(nameCoder.encodeAttribute("attribute1"))).isEqualTo("attribute1");
     }
 
+    @Test
     public void testUnmappedNodesAndAttributes() {
         final Map<String, String> nodes = new HashMap<>();
         final Map<String, String> attributes = new HashMap<>();
@@ -65,12 +71,13 @@ public class StaticNameCoderTest extends TestCase {
 
         final NameCoder nameCoder = new StaticNameCoder(nodes, attributes);
 
-        assertEquals("A", nameCoder.encodeNode("node1"));
-        assertEquals("node2", nameCoder.encodeNode("node2"));
-        assertEquals("B", nameCoder.encodeAttribute("attribute1"));
-        assertEquals("attribute2", nameCoder.encodeAttribute("attribute2"));
+        assertThat(nameCoder.encodeNode("node1")).isEqualTo("A");
+        assertThat(nameCoder.encodeNode("node2")).isEqualTo("node2");
+        assertThat(nameCoder.encodeAttribute("attribute1")).isEqualTo("B");
+        assertThat(nameCoder.encodeAttribute("attribute2")).isEqualTo("attribute2");
     }
 
+    @Test
     public void testParametersByReference() {
         final Map<String, String> nodes = new HashMap<>();
         final Map<String, String> attributes = new HashMap<>();
@@ -82,9 +89,9 @@ public class StaticNameCoderTest extends TestCase {
         nodes.put("node2", "C");
         attributes.put("attribute2", "D");
 
-        assertEquals("A", nameCoder.encodeNode("node1"));
-        assertEquals("B", nameCoder.encodeAttribute("attribute1"));
-        assertEquals("node2", nameCoder.encodeNode("node2"));
-        assertEquals("attribute2", nameCoder.encodeAttribute("attribute2"));
+        assertThat(nameCoder.encodeNode("node1")).isEqualTo("A");
+        assertThat(nameCoder.encodeAttribute("attribute1")).isEqualTo("B");
+        assertThat(nameCoder.encodeNode("node2")).isEqualTo("node2");
+        assertThat(nameCoder.encodeAttribute("attribute2")).isEqualTo("attribute2");
     }
 }
